@@ -1,3 +1,5 @@
+import { publicAsset } from '@/shared/config'
+
 interface SpeakerToggleProps {
   isMuted: boolean
   onToggle: () => void
@@ -16,10 +18,10 @@ export default function SpeakerToggle({ isMuted, onToggle }: SpeakerToggleProps)
       <input id="checkboxInput" type="checkbox" checked={isMuted} onChange={onToggle} />
       <label className="toggleSwitch" htmlFor="checkboxInput">
         <div className="speaker">
-          <img src="/img/normal-speaker.svg" alt="Voz activada" />
+          <img src={publicAsset('img/normal-speaker.svg')} alt="Voz activada" />
         </div>
         <div className="mute-speaker">
-          <img src="/img/muted-speaker.svg" alt="Voz silenciada" />
+          <img src={publicAsset('img/muted-speaker.svg')} alt="Voz silenciada" />
         </div>
       </label>
       <span className="tooltiptext">{isMuted ? 'Activar síntesis de voz' : 'Silenciar síntesis de voz'}</span>

@@ -11,3 +11,8 @@ export const SEARCH_DELAY_MS = 300
 // Tiempo mínimo del spinner al cambiar de página. La API local responde al instante
 // y, si no, el icono parpadea y la lista desaparece un momento.
 export const SPINNER_MIN_MS = 600
+
+/** Construye la URL de un archivo de public/ respetando el base de Vite. */
+export function publicAsset(path: string): string {
+  return `${import.meta.env.BASE_URL}${path.replace(/^\/+/, '')}`
+}

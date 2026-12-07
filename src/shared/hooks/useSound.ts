@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { publicAsset } from '@/shared/config'
 
 /** Nombres de los .mp3 disponibles en public/sound/. */
 export type SoundName = 'clean' | 'eliminate' | 'send_message'
@@ -23,8 +24,8 @@ export function useSound() {
   }, [isMuted])
 
   const playSound = useCallback((soundName: SoundName) => {
-    // "/sound/..." apunta a la carpeta public/sound del proyecto.
-    const audio = new Audio(`/sound/${soundName}.mp3`)
+    // publicAsset respeta el base de Vite (en GitHub Pages la app vive en una subcarpeta).
+    const audio = new Audio(publicAsset(`sound/${soundName}.mp3`))
     audio.play().catch((error) => console.error('Error playing sound:', error))
   }, [])
 

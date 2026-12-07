@@ -1,10 +1,12 @@
+import { publicAsset } from '@/shared/config'
+
 export default function Header() {
   return (
     <header>
       <div className="header header__content">
         <img
           className="product-header__img"
-          src="/img/hearts.svg"
+          src={publicAsset('img/hearts.svg')}
           alt="Three hearts icon representing customer satisfaction"
           loading="lazy"
         />

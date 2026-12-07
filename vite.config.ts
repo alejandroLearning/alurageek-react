@@ -3,7 +3,10 @@ import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vitest/config'
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ command }) => ({
+  // En producción el sitio vive en https://usuario.github.io/alurageek-react/,
+  // así que los assets deben pedirse desde esa subcarpeta. En local se usa "/".
+  base: command === 'build' ? '/alurageek-react/' : '/',
   plugins: [react()],
   resolve: {
     // "@" apunta siempre a src/, sin importar desde qué carpeta se importe.
@@ -25,4 +28,4 @@ export default defineConfig({
     clearMocks: true,
     restoreMocks: true,
   },
-})
+}))

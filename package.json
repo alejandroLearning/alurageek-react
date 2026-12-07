@@ -37,5 +37,5 @@
     "vite": "^8.4.0",
     "vitest": "^5.1.2"
   },
-  "description": "AluraGeek migrado a React + Vite, usando json-server como API local"
+  "description": "AluraGeek migrado a React + Vite, con json-server en local y mockAPI en producción"
 }
