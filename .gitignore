@@ -5,7 +5,8 @@ node_modules
 dist
 dist-ssr
 
-# Variables de entorno personales (el archivo ".env" sí se sube porque no tiene secretos)
+# Variables de entorno personales (solo se sube la plantilla .env.example)
+.env
 *.local
 
 # Logs
