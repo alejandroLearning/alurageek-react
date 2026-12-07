@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { ITEMS_PER_PAGE } from '../../config/config'
 import Pagination from '../ui/Pagination'
 import Spinner from '../ui/Spinner'
@@ -29,13 +29,15 @@ export default function ProductsSection({
 }) {
   const slotRef = useRef(null)
   // Alto de la lista antes de mostrar el spinner, para que la página no se encoja.
-  const reservedHeight = useRef(0)
+  // Es estado (no ref) porque se usa durante el render.
+  const [reservedHeight, setReservedHeight] = useState(0)
 
   useLayoutEffect(() => {
     if (!loading && slotRef.current) {
-      reservedHeight.current = slotRef.current.offsetHeight
+      const height = slotRef.current.offsetHeight
+      setReservedHeight((current) => (current === height ? current : height))
     }
-  })
+  }, [loading])
 
   // Qué mostramos en el área de la lista, según el estado actual:
   let content
@@ -67,7 +69,7 @@ export default function ProductsSection({
       <div
         ref={slotRef}
         className="product-list-slot"
-        style={loading && reservedHeight.current > 0 ? { minHeight: reservedHeight.current } : undefined}
+        style={loading && reservedHeight > 0 ? { minHeight: reservedHeight } : undefined}
       >
         {content}
       </div>
