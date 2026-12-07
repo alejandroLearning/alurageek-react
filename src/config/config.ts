@@ -3,7 +3,7 @@
 
 // import.meta.env lee las variables del archivo ".env" (solo las que empiezan con VITE_).
 // El "??" significa: "si no existe la variable, usa este valor por defecto".
-export const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3001'
+export const API_URL: string = import.meta.env.VITE_API_URL ?? 'http://localhost:3001'
 
 // Productos que se muestran por página (en tu app original también eran 6).
 export const ITEMS_PER_PAGE = 6

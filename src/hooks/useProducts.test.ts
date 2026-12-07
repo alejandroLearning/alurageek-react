@@ -1,6 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { getTotalCount, listProducts, searchProducts } from '../services/productService'
+import type { Product } from '../types/product'
 import { useProducts } from './useProducts'
 
 vi.mock('../services/productService', () => ({
@@ -10,15 +11,17 @@ vi.mock('../services/productService', () => ({
 }))
 
 beforeEach(() => {
-  listProducts.mockResolvedValue({ products: [], totalItems: 0 })
-  searchProducts.mockResolvedValue([])
-  getTotalCount.mockResolvedValue(0)
+  vi.mocked(listProducts).mockResolvedValue({ products: [], totalItems: 0 })
+  vi.mocked(searchProducts).mockResolvedValue([])
+  vi.mocked(getTotalCount).mockResolvedValue(0)
 })
 
 describe('useProducts', () => {
   it('carga la primera página al montar', async () => {
-    const products = [{ id: '1', productName: 'Robot', productPrice: 25, productUrl: 'https://x.com/a.png' }]
-    listProducts.mockResolvedValue({ products, totalItems: 1 })
+    const products: Product[] = [
+      { id: '1', productName: 'Robot', productPrice: 25, productUrl: 'https://x.com/a.png' },
+    ]
+    vi.mocked(listProducts).mockResolvedValue({ products, totalItems: 1 })
 
     const { result } = renderHook(() => useProducts())
 
@@ -33,9 +36,11 @@ describe('useProducts', () => {
   })
 
   it('busca después del debounce y no pagina los resultados', async () => {
-    const found = [{ id: '2', productName: 'Robot', productPrice: 25, productUrl: 'https://x.com/a.png' }]
-    searchProducts.mockResolvedValue(found)
-    getTotalCount.mockResolvedValue(9)
+    const found: Product[] = [
+      { id: '2', productName: 'Robot', productPrice: 25, productUrl: 'https://x.com/a.png' },
+    ]
+    vi.mocked(searchProducts).mockResolvedValue(found)
+    vi.mocked(getTotalCount).mockResolvedValue(9)
 
     const { result } = renderHook(() => useProducts())
     await waitFor(() => expect(result.current.loading).toBe(false))
@@ -75,7 +80,7 @@ describe('useProducts', () => {
 
   it('expone un mensaje de error si la API falla', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
-    listProducts.mockRejectedValue(new Error('boom'))
+    vi.mocked(listProducts).mockRejectedValue(new Error('boom'))
 
     const { result } = renderHook(() => useProducts())
     await waitFor(() => expect(result.current.loading).toBe(false))

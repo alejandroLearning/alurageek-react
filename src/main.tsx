@@ -9,10 +9,13 @@ import './styles/modal.css'
 import './styles/speaker.css'
 import './styles/app.css'
 
-import App from './App.jsx'
+import App from './App'
 
-// Busca el <div id="root"> de index.html y dibuja ahí toda la aplicación React.
-createRoot(document.getElementById('root')).render(
+const rootElement = document.getElementById('root')
+if (!rootElement) throw new Error('No se encontró el elemento #root')
+
+// Dibuja toda la aplicación React dentro del <div id="root"> de index.html.
+createRoot(rootElement).render(
   <StrictMode>
     <App />
   </StrictMode>,

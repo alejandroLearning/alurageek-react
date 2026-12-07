@@ -7,6 +7,7 @@ import UpdateProductModal from './components/products/UpdateProductModal'
 import { useProductActions } from './hooks/useProductActions'
 import { useProducts } from './hooks/useProducts'
 import { useSound } from './hooks/useSound'
+import type { Product, ProductInput } from './types/product'
 
 /**
  * App es el "director de orquesta": no dibuja detalles, solo conecta las piezas.
@@ -24,11 +25,11 @@ export default function App() {
 
   const { addProduct, editProduct, removeProduct } = useProductActions({ reload, playSound, speak })
 
-  const [editingProduct, setEditingProduct] = useState(null)
-  const listRef = useRef(null) // referencia a la <ul> para poder hacer scroll hasta ella
+  const [editingProduct, setEditingProduct] = useState<Product | null>(null)
+  const listRef = useRef<HTMLUListElement>(null) // referencia a la <ul> para poder hacer scroll hasta ella
 
   // Después de agregar un producto, bajamos suavemente hasta la lista (igual que el original).
-  async function handleAdd(productData) {
+  async function handleAdd(productData: ProductInput): Promise<boolean> {
     const wasCreated = await addProduct(productData)
     if (wasCreated) {
       setTimeout(() => listRef.current?.scrollIntoView({ behavior: 'smooth' }), 2000)

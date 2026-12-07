@@ -1,15 +1,34 @@
 import { useLayoutEffect, useRef, useState } from 'react'
+import type { ReactNode, Ref } from 'react'
 import { ITEMS_PER_PAGE } from '../../config/config'
+import type { Product } from '../../types/product'
 import Pagination from '../ui/Pagination'
-import Spinner from '../ui/Spinner'
 import SpeakerToggle from '../ui/SpeakerToggle'
+import Spinner from '../ui/Spinner'
 import ProductList from './ProductList'
 import ProductSearch from './ProductSearch'
+
+interface ProductsSectionProps {
+  products: Product[]
+  totalItems: number
+  page: number
+  onPageChange: (page: number) => void
+  search: string
+  onSearchChange: (value: string) => void
+  isSearching: boolean
+  loading: boolean
+  error: string | null
+  isMuted: boolean
+  onToggleMute: () => void
+  onEdit: (product: Product) => void
+  onDelete: (id: string) => void
+  listRef: Ref<HTMLUListElement>
+}
 
 /**
  * Sección "MIS PRODUCTOS": contador de stock, interruptor de voz, buscador,
  * lista (o spinner / error / "no hay resultados") y paginación.
- * Es solo presentación: todos los datos y acciones llegan por props desde App.jsx.
+ * Es solo presentación: todos los datos y acciones llegan por props desde App.tsx.
  */
 export default function ProductsSection({
   products,
@@ -26,8 +45,8 @@ export default function ProductsSection({
   onEdit,
   onDelete,
   listRef,
-}) {
-  const slotRef = useRef(null)
+}: ProductsSectionProps) {
+  const slotRef = useRef<HTMLDivElement>(null)
   // Alto de la lista antes de mostrar el spinner, para que la página no se encoja.
   // Es estado (no ref) porque se usa durante el render.
   const [reservedHeight, setReservedHeight] = useState(0)
@@ -40,7 +59,7 @@ export default function ProductsSection({
   }, [loading])
 
   // Qué mostramos en el área de la lista, según el estado actual:
-  let content
+  let content: ReactNode
   if (loading) {
     content = <Spinner />
   } else if (error) {

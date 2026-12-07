@@ -1,6 +1,7 @@
 import { renderHook } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createProduct, deleteProduct, updateProduct } from '../services/productService'
+import type { ProductInput } from '../types/product'
 import { confirmDelete, showDeleted, showError, showSuccess } from '../utils/alerts'
 import { useProductActions } from './useProductActions'
 
@@ -17,7 +18,11 @@ vi.mock('../utils/alerts', () => ({
   showDeleted: vi.fn(),
 }))
 
-const PRODUCT = { productName: 'Robot', productPrice: 25, productUrl: 'https://x.com/a.png' }
+const PRODUCT: ProductInput = {
+  productName: 'Robot',
+  productPrice: 25,
+  productUrl: 'https://x.com/a.png',
+}
 
 function setup() {
   const reload = vi.fn()
@@ -28,10 +33,10 @@ function setup() {
 }
 
 beforeEach(() => {
-  createProduct.mockResolvedValue({ id: '1', ...PRODUCT })
-  updateProduct.mockResolvedValue({ id: '1', ...PRODUCT })
-  deleteProduct.mockResolvedValue(undefined)
-  confirmDelete.mockResolvedValue(true)
+  vi.mocked(createProduct).mockResolvedValue({ id: '1', ...PRODUCT })
+  vi.mocked(updateProduct).mockResolvedValue({ id: '1', ...PRODUCT })
+  vi.mocked(deleteProduct).mockResolvedValue(undefined)
+  vi.mocked(confirmDelete).mockResolvedValue(true)
 })
 
 describe('addProduct', () => {
@@ -50,7 +55,7 @@ describe('addProduct', () => {
 
   it('devuelve false y muestra error si la API falla', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
-    createProduct.mockRejectedValue(new Error('boom'))
+    vi.mocked(createProduct).mockRejectedValue(new Error('boom'))
     const { result, reload } = setup()
 
     const ok = await result.current.addProduct(PRODUCT)
@@ -77,7 +82,7 @@ describe('editProduct', () => {
 
   it('devuelve false y muestra error si la API falla', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
-    updateProduct.mockRejectedValue(new Error('boom'))
+    vi.mocked(updateProduct).mockRejectedValue(new Error('boom'))
     const { result } = setup()
 
     await expect(result.current.editProduct('1', PRODUCT)).resolves.toBe(false)
@@ -87,7 +92,7 @@ describe('editProduct', () => {
 
 describe('removeProduct', () => {
   it('no borra si el usuario cancela la confirmación', async () => {
-    confirmDelete.mockResolvedValue(false)
+    vi.mocked(confirmDelete).mockResolvedValue(false)
     const { result, playSound } = setup()
 
     await result.current.removeProduct('1')
@@ -111,7 +116,7 @@ describe('removeProduct', () => {
 
   it('muestra error si el borrado falla', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
-    deleteProduct.mockRejectedValue(new Error('boom'))
+    vi.mocked(deleteProduct).mockRejectedValue(new Error('boom'))
     const { result } = setup()
 
     await result.current.removeProduct('1')

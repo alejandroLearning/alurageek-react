@@ -1,8 +1,16 @@
 import { useState } from 'react'
-import FormField from '../ui/FormField'
+import type { FormEvent } from 'react'
+import type { SoundName } from '../../hooks/useSound'
+import type { ProductFormValues, ProductInput } from '../../types/product'
 import { validateProductForm } from '../../utils/validators'
+import FormField from '../ui/FormField'
 
-const EMPTY_FORM = { name: '', price: '', url: '' }
+const EMPTY_FORM: ProductFormValues = { name: '', price: '', url: '' }
+
+interface ProductFormProps {
+  onSubmit: (product: ProductInput) => Promise<boolean>
+  playSound: (soundName: SoundName) => void
+}
 
 /**
  * Formulario "AGREGAR PRODUCTO".
@@ -15,17 +23,20 @@ const EMPTY_FORM = { name: '', price: '', url: '' }
  *   onSubmit(producto) -> debe devolver una promesa con true/false (viene de useProductActions)
  *   playSound          -> para el sonido del botón "Limpiar"
  */
-export default function ProductForm({ onSubmit, playSound }) {
-  const [values, setValues] = useState(EMPTY_FORM)
+export default function ProductForm({ onSubmit, playSound }: ProductFormProps) {
+  const [values, setValues] = useState<ProductFormValues>(EMPTY_FORM)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   const validity = validateProductForm(values)
   const isFormValid = validity.name && validity.price && validity.url
 
   // Devuelve una función que actualiza SOLO el campo indicado, conservando los demás.
-  const handleChange = (field) => (value) => setValues((current) => ({ ...current, [field]: value }))
+  const handleChange =
+    (field: keyof ProductFormValues) =>
+    (value: string): void =>
+      setValues((current) => ({ ...current, [field]: value }))
 
-  async function handleSubmit(event) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault() // evita que el navegador recargue la página
     if (!isFormValid || isSubmitting) return
 

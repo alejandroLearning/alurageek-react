@@ -1,14 +1,22 @@
 import { useState } from 'react'
+import type { ChangeEvent, FormEvent } from 'react'
+import type { Product, ProductFormValues, ProductInput } from '../../types/product'
 import { showError } from '../../utils/alerts'
+
+interface UpdateProductModalProps {
+  product: Product
+  onClose: () => void
+  onSubmit: (id: string, product: ProductInput) => Promise<boolean>
+}
 
 /**
  * Modal "ACTUALIZAR PRODUCTO".
- * App.jsx solo lo dibuja mientras hay un producto seleccionado (`{editing && <UpdateProductModal ... />}`),
+ * App.tsx solo lo dibuja mientras hay un producto seleccionado (`{editing && <UpdateProductModal ... />}`),
  * por eso no necesita abrir/cerrarse con display:none como el original.
  * Al aparecer, sus campos arrancan con los datos del producto: no hace falta volver a pedirlos a la API.
  */
-export default function UpdateProductModal({ product, onClose, onSubmit }) {
-  const [values, setValues] = useState({
+export default function UpdateProductModal({ product, onClose, onSubmit }: UpdateProductModalProps) {
+  const [values, setValues] = useState<ProductFormValues>({
     name: product.productName,
     price: String(product.productPrice),
     url: product.productUrl,
@@ -20,7 +28,10 @@ export default function UpdateProductModal({ product, onClose, onSubmit }) {
     values.price !== String(product.productPrice) ||
     values.url !== product.productUrl
 
-  const handleChange = (field) => (event) => setValues((current) => ({ ...current, [field]: event.target.value }))
+  const handleChange =
+    (field: keyof ProductFormValues) =>
+    (event: ChangeEvent<HTMLInputElement>): void =>
+      setValues((current) => ({ ...current, [field]: event.target.value }))
 
   // Si hay cambios sin guardar, pedimos confirmación antes de cerrar.
   function requestClose() {
@@ -29,7 +40,7 @@ export default function UpdateProductModal({ product, onClose, onSubmit }) {
     }
   }
 
-  async function handleSubmit(event) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
     if (!values.name.trim() || values.price === '' || !values.url.trim()) {

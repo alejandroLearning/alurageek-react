@@ -5,8 +5,8 @@ import { useEffect, useState } from 'react'
  * `delay` milisegundos sin modificarse.
  * Lo usamos en el buscador para no llamar a la API en cada letra que se escribe.
  */
-export function useDebounce(value, delay) {
-  const [debouncedValue, setDebouncedValue] = useState(value)
+export function useDebounce<T>(value: T, delay: number): T {
+  const [debouncedValue, setDebouncedValue] = useState<T>(value)
 
   useEffect(() => {
     const timeoutId = setTimeout(() => setDebouncedValue(value), delay)

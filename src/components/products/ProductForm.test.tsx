@@ -3,7 +3,9 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import ProductForm from './ProductForm'
 
-async function fillValidForm(user) {
+type User = ReturnType<typeof userEvent.setup>
+
+async function fillValidForm(user: User) {
   await user.type(screen.getByLabelText('Product Name'), 'Robot')
   await user.type(screen.getByLabelText('Product Price'), '25')
   await user.type(screen.getByLabelText('Product Image URL'), 'https://example.com/a.png')

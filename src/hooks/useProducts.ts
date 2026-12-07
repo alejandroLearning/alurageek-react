@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ITEMS_PER_PAGE, SEARCH_DELAY_MS, SPINNER_MIN_MS } from '../config/config'
 import { getTotalCount, listProducts, searchProducts } from '../services/productService'
+import type { Product } from '../types/product'
 import { useDebounce } from './useDebounce'
 
 /**
@@ -11,12 +12,12 @@ import { useDebounce } from './useDebounce'
  * Cuando cualquiera cambia, React vuelve a ejecutar el useEffect y pide los datos de nuevo.
  */
 export function useProducts() {
-  const [products, setProducts] = useState([])
+  const [products, setProducts] = useState<Product[]>([])
   const [totalItems, setTotalItems] = useState(0) // total de productos en stock
   const [page, setPage] = useState(1)
   const [search, setSearchValue] = useState('') // lo que se ve escrito en el input
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
+  const [error, setError] = useState<string | null>(null)
   const [reloadKey, setReloadKey] = useState(0) // subirlo fuerza una recarga
   const hasLoaded = useRef(false)
   const pageShown = useRef(1) // página que ya está en pantalla, para saber si el usuario paginó
@@ -84,7 +85,7 @@ export function useProducts() {
   }, [page, debouncedSearch, isSearching, reloadKey])
 
   // Al cambiar el texto de búsqueda siempre volvemos a la página 1.
-  const setSearch = useCallback((value) => {
+  const setSearch = useCallback((value: string) => {
     setSearchValue(value)
     setPage(1)
   }, [])

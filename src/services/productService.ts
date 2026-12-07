@@ -4,13 +4,19 @@
 // Reemplaza a tu antiguo conexionDB.js.
 
 import { API_URL } from '../config/config'
+import type { Product, ProductInput } from '../types/product'
+
+interface RequestOptions {
+  method?: string
+  body?: unknown
+}
 
 /**
  * Función interna que hace la petición y revisa si salió bien.
  * Si el servidor responde con error (404, 500...), lanza una excepción para que
  * quien la llamó pueda capturarla con try/catch.
  */
-async function request(path, { method = 'GET', body } = {}) {
+async function request(path: string, { method = 'GET', body }: RequestOptions = {}): Promise<Response> {
   const response = await fetch(`${API_URL}${path}`, {
     method,
     // Solo avisamos "te envío JSON" cuando realmente enviamos datos.
@@ -24,21 +30,26 @@ async function request(path, { method = 'GET', body } = {}) {
   return response
 }
 
+export interface ProductPage {
+  products: Product[]
+  totalItems: number
+}
+
 /**
  * Trae UNA página de productos.
  * json-server entiende ?_page=2&_limit=6 y manda el total de registros en la
  * cabecera "X-Total-Count" (así no hace falta pedir toda la lista para contarla).
  */
-export async function listProducts(page, limit) {
+export async function listProducts(page: number, limit: number): Promise<ProductPage> {
   const response = await request(`/products?_page=${page}&_limit=${limit}`)
   return {
-    products: await response.json(),
+    products: (await response.json()) as Product[],
     totalItems: Number(response.headers.get('X-Total-Count')) || 0,
   }
 }
 
 /** Cuenta cuántos productos hay en total (pide 1 solo y lee la cabecera X-Total-Count). */
-export async function getTotalCount() {
+export async function getTotalCount(): Promise<number> {
   const response = await request('/products?_page=1&_limit=1')
   return Number(response.headers.get('X-Total-Count')) || 0
 }
@@ -48,25 +59,25 @@ export async function getTotalCount() {
  * "_like" de json-server usa expresiones regulares, así que escapamos los caracteres
  * especiales (por ejemplo "+" o "(") para que escribir "c++" no rompa la búsqueda.
  */
-export async function searchProducts(term) {
+export async function searchProducts(term: string): Promise<Product[]> {
   const safeTerm = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
   const response = await request(`/products?productName_like=${encodeURIComponent(safeTerm)}`)
-  return response.json()
+  return (await response.json()) as Product[]
 }
 
 /** Crea un producto nuevo. json-server le asigna el id automáticamente. */
-export async function createProduct(product) {
+export async function createProduct(product: ProductInput): Promise<Product> {
   const response = await request('/products', { method: 'POST', body: product })
-  return response.json()
+  return (await response.json()) as Product
 }
 
 /** Reemplaza los datos de un producto existente (PUT). */
-export async function updateProduct(id, product) {
+export async function updateProduct(id: string, product: ProductInput): Promise<Product> {
   const response = await request(`/products/${id}`, { method: 'PUT', body: product })
-  return response.json()
+  return (await response.json()) as Product
 }
 
 /** Elimina un producto por su id. */
-export async function deleteProduct(id) {
+export async function deleteProduct(id: string): Promise<void> {
   await request(`/products/${id}`, { method: 'DELETE' })
 }

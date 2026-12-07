@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 
+/** Nombres de los .mp3 disponibles en public/sound/. */
+export type SoundName = 'clean' | 'eliminate' | 'send_message'
+
 /**
  * Maneja los sonidos de la app. Reemplaza a soundButtons.js y speech.js.
  *
@@ -19,14 +22,14 @@ export function useSound() {
     }
   }, [isMuted])
 
-  const playSound = useCallback((soundName) => {
+  const playSound = useCallback((soundName: SoundName) => {
     // "/sound/..." apunta a la carpeta public/sound del proyecto.
     const audio = new Audio(`/sound/${soundName}.mp3`)
     audio.play().catch((error) => console.error('Error playing sound:', error))
   }, [])
 
   const speak = useCallback(
-    (message) => {
+    (message: string) => {
       if (isMuted || !('speechSynthesis' in window)) return
 
       const utterance = new SpeechSynthesisUtterance(message)

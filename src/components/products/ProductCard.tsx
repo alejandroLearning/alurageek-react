@@ -1,4 +1,11 @@
+import type { Product } from '../../types/product'
 import LordIcon from '../ui/LordIcon'
+
+interface ProductCardProps {
+  product: Product
+  onEdit: (product: Product) => void
+  onDelete: (id: string) => void
+}
 
 /**
  * Una tarjeta de producto. Es "tonta" a propósito: solo dibuja lo que recibe
@@ -7,7 +14,7 @@ import LordIcon from '../ui/LordIcon'
  * Nota de seguridad: React escapa automáticamente el texto ({product.productName}),
  * por lo que no existe el riesgo de inyectar HTML que tenía el innerHTML original.
  */
-export default function ProductCard({ product, onEdit, onDelete }) {
+export default function ProductCard({ product, onEdit, onDelete }: ProductCardProps) {
   const { productName, productPrice, productUrl } = product
 
   return (

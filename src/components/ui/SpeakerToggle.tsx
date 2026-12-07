@@ -1,3 +1,8 @@
+interface SpeakerToggleProps {
+  isMuted: boolean
+  onToggle: () => void
+}
+
 /**
  * Interruptor del altavoz (voz activada / silenciada).
  * El HTML conserva el orden input -> label -> span porque speaker.css depende de él:
@@ -5,7 +10,7 @@
  *   .toggleSwitch:hover + .tooltiptext      (muestra el tooltip)
  * Como en tu app original: checkbox marcado = silenciado.
  */
-export default function SpeakerToggle({ isMuted, onToggle }) {
+export default function SpeakerToggle({ isMuted, onToggle }: SpeakerToggleProps) {
   return (
     <>
       <input id="checkboxInput" type="checkbox" checked={isMuted} onChange={onToggle} />

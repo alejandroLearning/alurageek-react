@@ -1,13 +1,22 @@
+import type { MouseEvent } from 'react'
+
+interface PaginationProps {
+  totalItems: number
+  itemsPerPage: number
+  currentPage: number
+  onPageChange: (page: number) => void
+}
+
 /**
  * Paginación: « 1 2 3 »
  * No guarda estado propio: recibe la página actual y avisa con onPageChange
  * cuando el usuario hace clic. Quien decide es el componente padre.
  */
-export default function Pagination({ totalItems, itemsPerPage, currentPage, onPageChange }) {
+export default function Pagination({ totalItems, itemsPerPage, currentPage, onPageChange }: PaginationProps) {
   const totalPages = Math.ceil(totalItems / itemsPerPage)
 
   // Un enlace "#" recargaría/saltaría la página; preventDefault lo evita.
-  function go(event, page) {
+  function go(event: MouseEvent<HTMLAnchorElement>, page: number) {
     event.preventDefault()
     if (page >= 1 && page <= totalPages && page !== currentPage) onPageChange(page)
   }

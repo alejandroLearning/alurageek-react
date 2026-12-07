@@ -1,6 +1,18 @@
 import { useState } from 'react'
 import LordIcon from './LordIcon'
 
+interface FormFieldProps {
+  iconSrc: string
+  name: string
+  placeholder: string
+  label: string
+  value: string
+  onChange: (value: string) => void
+  isValid: boolean
+  errorMessage: string
+  inputMode?: 'none' | 'text' | 'tel' | 'url' | 'email' | 'numeric' | 'decimal' | 'search'
+}
+
 /**
  * Un campo del formulario con su icono animado y su mensaje de error.
  * Se reutiliza para nombre, precio y URL (antes eran 3 bloques casi idénticos en el HTML).
@@ -8,7 +20,17 @@ import LordIcon from './LordIcon'
  * El error aparece solo si el campo tiene texto y ese texto NO es válido
  * (misma regla de tu updateErrorMessages original).
  */
-export default function FormField({ iconSrc, name, placeholder, label, value, onChange, isValid, errorMessage, inputMode }) {
+export default function FormField({
+  iconSrc,
+  name,
+  placeholder,
+  label,
+  value,
+  onChange,
+  isValid,
+  errorMessage,
+  inputMode,
+}: FormFieldProps) {
   const [isFocused, setIsFocused] = useState(false)
   const showError = value !== '' && !isValid
 
