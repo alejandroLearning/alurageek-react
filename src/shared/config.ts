@@ -1,12 +1,9 @@
-// Configuración central: si algo cambia (la URL de la API, cuántos productos por página...),
-// se cambia aquí y no hay que buscarlo por toda la app.
+// Configuración compartida por toda la app: si algo cambia (la URL de la API,
+// tiempos de espera...), se cambia aquí y no hay que buscarlo por todo el proyecto.
 
 // import.meta.env lee las variables del archivo ".env" (solo las que empiezan con VITE_).
 // El "??" significa: "si no existe la variable, usa este valor por defecto".
 export const API_URL: string = import.meta.env.VITE_API_URL ?? 'http://localhost:3001'
-
-// Productos que se muestran por página (en tu app original también eran 6).
-export const ITEMS_PER_PAGE = 6
 
 // Milisegundos que esperamos tras dejar de escribir antes de buscar (debounce).
 export const SEARCH_DELAY_MS = 300

@@ -3,7 +3,7 @@
 // (a diferencia de tu validate.js original, que cambiaba clases con document.getElementById).
 // En React, el componente decide cómo mostrar el error según este resultado.
 
-import type { ProductFormValues } from '../types/product'
+import type { ProductFormValues } from '../types'
 
 // 3 a 13 caracteres: letras, números, guion, espacio o apóstrofe.
 const NAME_REGEX = /^[a-zA-Z0-9\- ']{3,13}$/

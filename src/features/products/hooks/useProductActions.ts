@@ -1,8 +1,8 @@
 import { useCallback } from 'react'
-import { createProduct, deleteProduct, updateProduct } from '../services/productService'
-import type { ProductInput } from '../types/product'
-import { confirmDelete, showDeleted, showError, showSuccess } from '../utils/alerts'
-import type { SoundName } from './useSound'
+import type { SoundName } from '@/shared/hooks/useSound'
+import { createProduct, deleteProduct, updateProduct } from '../api/productService'
+import type { ProductInput } from '../types'
+import { confirmDelete, showDeleted, showError, showSuccess } from '../lib/alerts'
 
 interface UseProductActionsOptions {
   reload: () => void

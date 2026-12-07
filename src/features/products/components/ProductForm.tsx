@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import type { SoundName } from '../../hooks/useSound'
-import type { ProductFormValues, ProductInput } from '../../types/product'
-import { validateProductForm } from '../../utils/validators'
-import FormField from '../ui/FormField'
+import FormField from '@/shared/components/FormField'
+import type { SoundName } from '@/shared/hooks/useSound'
+import type { ProductFormValues, ProductInput } from '../types'
+import { validateProductForm } from '../lib/validators'
 
 const EMPTY_FORM: ProductFormValues = { name: '', price: '', url: '' }
 

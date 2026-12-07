@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { ChangeEvent } from 'react'
-import LordIcon from '../ui/LordIcon'
+import LordIcon from '@/shared/components/LordIcon'
 
 interface ProductSearchProps {
   value: string

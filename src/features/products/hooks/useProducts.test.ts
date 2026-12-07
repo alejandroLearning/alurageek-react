@@ -1,10 +1,10 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { getTotalCount, listProducts, searchProducts } from '../services/productService'
-import type { Product } from '../types/product'
+import { getTotalCount, listProducts, searchProducts } from '../api/productService'
+import type { Product } from '../types'
 import { useProducts } from './useProducts'
 
-vi.mock('../services/productService', () => ({
+vi.mock('../api/productService', () => ({
   listProducts: vi.fn(),
   searchProducts: vi.fn(),
   getTotalCount: vi.fn(),

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { API_URL } from '../config/config'
-import type { Product, ProductInput } from '../types/product'
+import { API_URL } from '@/shared/config'
+import type { Product, ProductInput } from '../types'
 import {
   createProduct,
   deleteProduct,

@@ -3,8 +3,8 @@
 // Ningún componente usa fetch directamente: si mañana cambias de API, solo tocas este archivo.
 // Reemplaza a tu antiguo conexionDB.js.
 
-import { API_URL } from '../config/config'
-import type { Product, ProductInput } from '../types/product'
+import { API_URL } from '@/shared/config'
+import type { Product, ProductInput } from '../types'
 
 interface RequestOptions {
   method?: string

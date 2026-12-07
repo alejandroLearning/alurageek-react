@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ITEMS_PER_PAGE, SEARCH_DELAY_MS, SPINNER_MIN_MS } from '../config/config'
-import { getTotalCount, listProducts, searchProducts } from '../services/productService'
-import type { Product } from '../types/product'
-import { useDebounce } from './useDebounce'
+import { SEARCH_DELAY_MS, SPINNER_MIN_MS } from '@/shared/config'
+import { useDebounce } from '@/shared/hooks/useDebounce'
+import { getTotalCount, listProducts, searchProducts } from '../api/productService'
+import { ITEMS_PER_PAGE } from '../constants'
+import type { Product } from '../types'
 
 /**
  * Hook que se encarga de LEER productos: lista paginada, búsqueda, total en stock,

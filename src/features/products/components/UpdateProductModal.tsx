@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
-import type { Product, ProductFormValues, ProductInput } from '../../types/product'
-import { showError } from '../../utils/alerts'
+import type { Product, ProductFormValues, ProductInput } from '../types'
+import { showError } from '../lib/alerts'
 
 interface UpdateProductModalProps {
   product: Product

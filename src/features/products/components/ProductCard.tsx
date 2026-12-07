@@ -1,5 +1,5 @@
-import type { Product } from '../../types/product'
-import LordIcon from '../ui/LordIcon'
+import LordIcon from '@/shared/components/LordIcon'
+import type { Product } from '../types'
 
 interface ProductCardProps {
   product: Product

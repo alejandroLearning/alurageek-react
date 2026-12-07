@@ -1,13 +1,15 @@
 import { useRef, useState } from 'react'
-import Footer from './components/layout/Footer'
-import Header from './components/layout/Header'
-import ProductForm from './components/products/ProductForm'
-import ProductsSection from './components/products/ProductsSection'
-import UpdateProductModal from './components/products/UpdateProductModal'
-import { useProductActions } from './hooks/useProductActions'
-import { useProducts } from './hooks/useProducts'
-import { useSound } from './hooks/useSound'
-import type { Product, ProductInput } from './types/product'
+import {
+  ProductForm,
+  ProductsSection,
+  UpdateProductModal,
+  useProductActions,
+  useProducts,
+} from '@/features/products'
+import type { Product, ProductInput } from '@/features/products'
+import Footer from '@/shared/components/layout/Footer'
+import Header from '@/shared/components/layout/Header'
+import { useSound } from '@/shared/hooks/useSound'
 
 /**
  * App es el "director de orquesta": no dibuja detalles, solo conecta las piezas.

@@ -1,17 +1,17 @@
 import { renderHook } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { createProduct, deleteProduct, updateProduct } from '../services/productService'
-import type { ProductInput } from '../types/product'
-import { confirmDelete, showDeleted, showError, showSuccess } from '../utils/alerts'
+import { createProduct, deleteProduct, updateProduct } from '../api/productService'
+import type { ProductInput } from '../types'
+import { confirmDelete, showDeleted, showError, showSuccess } from '../lib/alerts'
 import { useProductActions } from './useProductActions'
 
-vi.mock('../services/productService', () => ({
+vi.mock('../api/productService', () => ({
   createProduct: vi.fn(),
   updateProduct: vi.fn(),
   deleteProduct: vi.fn(),
 }))
 
-vi.mock('../utils/alerts', () => ({
+vi.mock('../lib/alerts', () => ({
   confirmDelete: vi.fn(),
   showSuccess: vi.fn(),
   showError: vi.fn(),
