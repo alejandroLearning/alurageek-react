@@ -1,0 +1,34 @@
+/* ESTILOS NUEVOS DE LA MIGRACIÓN (todo lo demás son tus CSS originales casi sin cambios) */
+
+/* 1) En tu reset.css, el <body> era un contenedor flex en columna con altura mínima de pantalla,
+      y así el footer quedaba abajo y <main> ocupaba el espacio sobrante (main { flex: 1 }).
+      En React, header/main/footer viven dentro de <div id="root">, no directamente en <body>,
+      así que ese comportamiento ahora se lo damos a #root. */
+#root {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* 2) El spinner (en tu app original no tenía CSS propio): lo centramos.
+      El slot guarda el alto de la lista mientras carga, así paginar no sube el scroll. */
+.product-list-slot {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.product-list-slot > .product-list {
+    width: 100%;
+}
+
+.loading-spinner {
+    display: flex;
+    justify-content: center;
+}
+
+/* 3) Mensajes de error / "sin resultados": ahora son hermanos de la lista, no hijos de la <ul>. */
+.my-products .mensaje__Error-Titulo {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}

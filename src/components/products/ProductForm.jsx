@@ -1,0 +1,104 @@
+import { useState } from 'react'
+import FormField from '../ui/FormField'
+import { validateProductForm } from '../../utils/validators'
+
+const EMPTY_FORM = { name: '', price: '', url: '' }
+
+/**
+ * Formulario "AGREGAR PRODUCTO".
+ *
+ * - Cada input es "controlado": su valor vive en el estado `values` de React.
+ * - La validez NO se guarda en estado: se calcula en cada render a partir de `values`.
+ *   Así el botón "Enviar" se habilita solo cuando los tres campos son válidos.
+ *
+ * Props:
+ *   onSubmit(producto) -> debe devolver una promesa con true/false (viene de useProductActions)
+ *   playSound          -> para el sonido del botón "Limpiar"
+ */
+export default function ProductForm({ onSubmit, playSound }) {
+  const [values, setValues] = useState(EMPTY_FORM)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  const validity = validateProductForm(values)
+  const isFormValid = validity.name && validity.price && validity.url
+
+  // Devuelve una función que actualiza SOLO el campo indicado, conservando los demás.
+  const handleChange = (field) => (value) => setValues((current) => ({ ...current, [field]: value }))
+
+  async function handleSubmit(event) {
+    event.preventDefault() // evita que el navegador recargue la página
+    if (!isFormValid || isSubmitting) return
+
+    setIsSubmitting(true)
+    const wasCreated = await onSubmit({
+      productName: values.name.trim(),
+      productPrice: Number(values.price),
+      productUrl: values.url.trim(),
+    })
+    setIsSubmitting(false)
+
+    if (wasCreated) setValues(EMPTY_FORM) // solo limpiamos si se guardó bien
+  }
+
+  function handleClean() {
+    setValues(EMPTY_FORM)
+    playSound('clean')
+  }
+
+  return (
+    <form className="product-form" aria-labelledby="add-product-title" onSubmit={handleSubmit} autoComplete="off">
+      <h2 id="add-product-title" className="product-form__title title">
+        AGREGAR PRODUCTO:
+      </h2>
+
+      <FormField
+        iconSrc="https://cdn.lordicon.com/jprtoagx.json"
+        name="product-name"
+        placeholder="Producto..."
+        label="Product Name"
+        value={values.name}
+        onChange={handleChange('name')}
+        isValid={validity.name}
+        errorMessage="Digitar de 3 a 13 caracteres, letras, números, - ó '."
+      />
+
+      <FormField
+        iconSrc="https://cdn.lordicon.com/bsdkzyjd.json"
+        name="product-price"
+        placeholder="Precio..."
+        label="Product Price"
+        inputMode="numeric"
+        value={values.price}
+        onChange={handleChange('price')}
+        isValid={validity.price}
+        errorMessage="Digitar número entero positivo, y menor a 99999."
+      />
+
+      <FormField
+        iconSrc="https://cdn.lordicon.com/rszslpey.json"
+        name="product-image"
+        placeholder="Imagen-URL..."
+        label="Product Image URL"
+        value={values.url}
+        onChange={handleChange('url')}
+        isValid={validity.url}
+        errorMessage="Por favor, introduce una URL válida."
+      />
+
+      <div className="button_pair">
+        <button
+          type="submit"
+          className={`bttn_send bttn_base ${isFormValid ? '' : 'disabled'}`}
+          disabled={!isFormValid || isSubmitting}
+          aria-label="Send Product"
+        >
+          Enviar
+        </button>
+
+        <button type="button" className="bttn_clean bttn_base" onClick={handleClean} aria-label="Clear Form">
+          Limpiar
+        </button>
+      </div>
+    </form>
+  )
+}

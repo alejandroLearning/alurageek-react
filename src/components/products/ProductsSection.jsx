@@ -1,0 +1,86 @@
+import { useLayoutEffect, useRef } from 'react'
+import { ITEMS_PER_PAGE } from '../../config/config'
+import Pagination from '../ui/Pagination'
+import Spinner from '../ui/Spinner'
+import SpeakerToggle from '../ui/SpeakerToggle'
+import ProductList from './ProductList'
+import ProductSearch from './ProductSearch'
+
+/**
+ * Sección "MIS PRODUCTOS": contador de stock, interruptor de voz, buscador,
+ * lista (o spinner / error / "no hay resultados") y paginación.
+ * Es solo presentación: todos los datos y acciones llegan por props desde App.jsx.
+ */
+export default function ProductsSection({
+  products,
+  totalItems,
+  page,
+  onPageChange,
+  search,
+  onSearchChange,
+  isSearching,
+  loading,
+  error,
+  isMuted,
+  onToggleMute,
+  onEdit,
+  onDelete,
+  listRef,
+}) {
+  const slotRef = useRef(null)
+  // Alto de la lista antes de mostrar el spinner, para que la página no se encoja.
+  const reservedHeight = useRef(0)
+
+  useLayoutEffect(() => {
+    if (!loading && slotRef.current) {
+      reservedHeight.current = slotRef.current.offsetHeight
+    }
+  })
+
+  // Qué mostramos en el área de la lista, según el estado actual:
+  let content
+  if (loading) {
+    content = <Spinner />
+  } else if (error) {
+    content = <h2 className="mensaje__Error-Titulo">{error}</h2>
+  } else if (products.length === 0) {
+    content = <h2 className="mensaje__Error-Titulo">No se encontraron elementos.</h2>
+  } else {
+    content = <ProductList products={products} onEdit={onEdit} onDelete={onDelete} listRef={listRef} />
+  }
+
+  return (
+    <section aria-labelledby="product-list-title" className="my-products">
+      <h2 id="product-list-title" className="product-list__title title">
+        MIS PRODUCTOS:
+      </h2>
+
+      <div className="toggle-container">
+        <h3 className="stockQuantity">
+          En stock: <span>{totalItems}</span>
+        </h3>
+        <SpeakerToggle isMuted={isMuted} onToggle={onToggleMute} />
+      </div>
+
+      <ProductSearch value={search} onChange={onSearchChange} />
+
+      <div
+        ref={slotRef}
+        className="product-list-slot"
+        style={loading && reservedHeight.current > 0 ? { minHeight: reservedHeight.current } : undefined}
+      >
+        {content}
+      </div>
+
+      {/* La paginación se oculta mientras se busca (igual que en tu app original) */}
+      {!isSearching && !error && totalItems > 0 && (
+        <Pagination
+          totalItems={totalItems}
+          itemsPerPage={ITEMS_PER_PAGE}
+          currentPage={page}
+          onPageChange={onPageChange}
+        />
+      )}
+    </section>
+  )
+}

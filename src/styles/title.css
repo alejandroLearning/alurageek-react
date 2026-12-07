@@ -1,0 +1,47 @@
+
+/* Titulo del producto */
+.product-header__title {
+    font-family: 'Press Start 2P', system-ui;
+    font-size: 0.5rem;
+}
+
+/* Animación del título del producto */
+.product-header__title:after {
+    content: "";
+    width: 100%;
+    height: 100%;
+    line-height: 3rem; 
+    animation: abomination1 4s linear 1;
+    animation-fill-mode: forwards;
+}
+
+/* Definición de la animación */
+@keyframes abomination1 {
+    0% {
+        content: "A";
+    }
+    12.5% {
+        content: "AL";
+    }
+    25% {
+        content: "ALU";
+    }
+    37.5% {
+        content: "ALUR";
+    }
+    50% {
+        content: "ALURA";
+    }
+    62.5% {
+        content: "ALURA_G";
+    }
+    75% {
+        content: "ALURA_GE";
+    }
+    87.5% {
+        content: "ALURA_GEE";
+    }
+    100% {
+        content: "ALURA_GEEK";
+    }
+}
