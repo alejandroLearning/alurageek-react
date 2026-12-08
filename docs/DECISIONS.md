@@ -63,6 +63,9 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
 - `Product`: `name`, `description`, `priceCents`, `imageUrl`, `stock`, `createdAt`, `updatedAt`.
 - El DTO expone `id` (string) y fechas ISO; nunca `_id` ni `__v`.
 - Lectura: `GET /api/products` con `page` (1+), `limit` (1–48) y `search`.
+- Escritura: `POST`/`PUT` con cuerpo completo; `PATCH` parcial; `DELETE` sin cuerpo.
+- Los campos desconocidos se descartan (Zod) y los errores siguen un formato único
+  (`invalid_body`, `invalid_id`, `invalid_json`, `not_found`).
 - Colecciones previstas: `products`, `users`, `sessions`, `carts`, `orders`, `auditlogs`.
 
 ## Seguridad
@@ -100,3 +103,4 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
 - API base en `server/`: Express 5 + TS, `helmet`, `cors` con allowlist, body de 100 kb,
   healthcheck en `/health` y `/api/health`, conexión Mongoose con cierre ordenado.
 - Lectura de productos con paginación, búsqueda escapada y seed desde `server/db.json`.
+- CRUD de productos con validación Zod, DTO estable y errores JSON homogéneos.

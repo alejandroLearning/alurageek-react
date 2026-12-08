@@ -4,17 +4,17 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 
 ## Estado actual
 
-- Bloques 0, 1 y 2 completados.
+- Bloques 0, 1, 2 y 3 completados.
 - La app sigue siendo React + Vite con CRUD contra `json-server` (local) y mockAPI (producción).
 - Voz natural, lightbox y botón "Limpiar" ya están implementados y commiteados.
-- La API vive en `server/` (Express 5 + TS) con healthcheck, conexión a Mongo y lectura de productos.
+- La API vive en `server/` (Express 5 + TS) con healthcheck, conexión a Mongo y CRUD de productos.
 
 ## Bloques
 
 - [x] 0. Base: commits, CI y documentación
 - [x] 1. API: esqueleto Express + TS, healthcheck, entorno y conexión a Mongo
 - [x] 2. Productos: modelo, seed, lectura con paginación y búsqueda
-- [ ] 3. Productos: creación, edición, borrado y errores
+- [x] 3. Productos: creación, edición, borrado y errores
 - [ ] 4. Frontend: cliente API y lectura con TanStack Query
 - [ ] 5. Frontend: escritura contra la API y retirada de json-server/mock
 - [ ] 6. Despliegue: Atlas + Render + proxy en Vercel
@@ -33,9 +33,32 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 
 ## Siguiente paso
 
-Bloque 3: CRUD de productos en la API (`POST`, `PUT/PATCH` y `DELETE`),
-validación del cuerpo con Zod, respuestas de error coherentes y tests de integración.
-No tocar el frontend.
+Bloque 4: cliente de API en el frontend y lectura de productos con TanStack Query,
+sin retirar todavía `json-server`/mockAPI. No tocar la escritura aún.
+
+## Notas del bloque 3
+
+| Método | Ruta | Respuesta |
+|---|---|---|
+| `GET` | `/api/products` | 200 con lista paginada |
+| `GET` | `/api/products/:id` | 200 con el producto |
+| `POST` | `/api/products` | 201 + `Location` |
+| `PUT` | `/api/products/:id` | 200 (reemplazo completo) |
+| `PATCH` | `/api/products/:id` | 200 (solo campos enviados) |
+| `DELETE` | `/api/products/:id` | 204 sin cuerpo |
+
+- `PUT` usa el mismo esquema que `POST`: los campos omitidos vuelven a sus valores
+  por defecto (`description: ''`, `stock: 0`).
+- `PATCH` no aplica defaults y exige al menos un campo.
+- Zod elimina campos desconocidos: `_id`, `id`, `role`, etc. no se pueden inyectar.
+- Errores homogéneos en JSON:
+  - `400 { error: 'invalid_body', details: [{ field, message }] }`
+  - `400 { error: 'invalid_query' | 'invalid_id' | 'invalid_json' }`
+  - `404 { error: 'not_found' }`
+  - `500 { error: 'internal_error' }`
+- El manejador central traduce `ValidationError` y `CastError` de Mongoose.
+- Las rutas de escritura están abiertas por ahora; la protección con sesión y roles
+  llega en los bloques 12+ (no olvidar al llegar a producción).
 
 ## Notas del bloque 2
 

@@ -1,6 +1,7 @@
 import cors from 'cors'
 import express, { type ErrorRequestHandler } from 'express'
 import helmet from 'helmet'
+import mongoose from 'mongoose'
 import { env, isProduction } from './config/env'
 import { healthRouter } from './routes/health'
 import { productsRouter } from './routes/products'
@@ -30,6 +31,31 @@ export function createApp(): express.Express {
   })
 
   const handleError: ErrorRequestHandler = (error, _req, res, _next) => {
+    // JSON mal formado: body-parser lanza un SyntaxError con este tipo.
+    if (
+      error instanceof SyntaxError &&
+      (error as { type?: string }).type === 'entity.parse.failed'
+    ) {
+      res.status(400).json({ error: 'invalid_json' })
+      return
+    }
+
+    if (error instanceof mongoose.Error.ValidationError) {
+      res.status(400).json({
+        error: 'invalid_body',
+        details: Object.entries(error.errors).map(([field, issue]) => ({
+          field,
+          message: issue.message,
+        })),
+      })
+      return
+    }
+
+    if (error instanceof mongoose.Error.CastError) {
+      res.status(400).json({ error: 'invalid_id' })
+      return
+    }
+
     if (isProduction) {
       console.error('[api] error no controlado:', (error as Error).message)
     } else {
