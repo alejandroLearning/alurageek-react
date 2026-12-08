@@ -1,0 +1,80 @@
+/* Visor de imagen ampliada (se monta en <body> mediante un portal) */
+
+.lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    background-color: rgba(0, 0, 0, 0.88);
+    animation: lightboxFadeIn 0.25s ease;
+}
+
+.lightbox__image {
+    max-width: 92vw;
+    max-height: 85vh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 0.5rem;
+    box-shadow: 0 0 2rem #000000cc;
+    animation: lightboxZoomIn 0.25s ease;
+}
+
+.lightbox__close {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+    font-size: 2rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.lightbox__close:hover,
+.lightbox__close:focus-visible {
+    background-color: rgba(255, 255, 255, 0.28);
+    transform: scale(1.08);
+}
+
+.lightbox__close:focus-visible {
+    outline: 0.125rem solid #ffffff;
+    outline-offset: 0.125rem;
+}
+
+@keyframes lightboxFadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes lightboxZoomIn {
+    from {
+        opacity: 0;
+        transform: scale(0.92);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lightbox,
+    .lightbox__image {
+        animation: none;
+    }
+}

@@ -1,0 +1,61 @@
+import { useEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
+
+interface ImageLightboxProps {
+  src: string
+  alt: string
+  onClose: () => void
+}
+
+/**
+ * Visor de imagen a pantalla completa.
+ *
+ * Se dibuja con `createPortal` directamente en <body> porque las cards usan
+ * `filter` al hacer hover, y un elemento `position: fixed` dentro de un ancestro
+ * con `filter` se posicionaría respecto a la card en lugar de la ventana.
+ */
+export default function ImageLightbox({ src, alt, onClose }: ImageLightboxProps) {
+  const closeButtonRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    const previouslyFocused = document.activeElement as HTMLElement | null
+    const previousOverflow = document.body.style.overflow
+
+    document.body.style.overflow = 'hidden'
+    closeButtonRef.current?.focus()
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') onClose()
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown)
+      document.body.style.overflow = previousOverflow
+      previouslyFocused?.focus()
+    }
+  }, [onClose])
+
+  return createPortal(
+    <div
+      className="lightbox"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Imagen de ${alt}`}
+      onClick={(event) => event.target === event.currentTarget && onClose()}
+    >
+      <button
+        ref={closeButtonRef}
+        type="button"
+        className="lightbox__close"
+        onClick={onClose}
+        aria-label="Cerrar imagen ampliada"
+      >
+        &times;
+      </button>
+      <img src={src} alt={alt} className="lightbox__image" />
+    </div>,
+    document.body,
+  )
+}

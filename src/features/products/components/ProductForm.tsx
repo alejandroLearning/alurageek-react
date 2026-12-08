@@ -29,6 +29,8 @@ export default function ProductForm({ onSubmit, playSound }: ProductFormProps) {
 
   const validity = validateProductForm(values)
   const isFormValid = validity.name && validity.price && validity.url
+  const hasData = values.name.length > 0 || values.price.length > 0 || values.url.length > 0
+  const canClean = hasData && !isSubmitting
 
   // Devuelve una función que actualiza SOLO el campo indicado, conservando los demás.
   const handleChange =
@@ -52,6 +54,8 @@ export default function ProductForm({ onSubmit, playSound }: ProductFormProps) {
   }
 
   function handleClean() {
+    if (!canClean) return
+
     setValues(EMPTY_FORM)
     playSound('clean')
   }
@@ -106,7 +110,13 @@ export default function ProductForm({ onSubmit, playSound }: ProductFormProps) {
           Enviar
         </button>
 
-        <button type="button" className="bttn_clean bttn_base" onClick={handleClean} aria-label="Clear Form">
+        <button
+          type="button"
+          className={`bttn_clean bttn_base ${canClean ? '' : 'disabled'}`}
+          onClick={handleClean}
+          aria-label="Clear Form"
+          disabled={!canClean}
+        >
           Limpiar
         </button>
       </div>

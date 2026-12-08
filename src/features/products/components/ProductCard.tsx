@@ -1,3 +1,5 @@
+import { useCallback, useState } from 'react'
+import ImageLightbox from '@/shared/components/ImageLightbox'
 import LordIcon from '@/shared/components/LordIcon'
 import type { Product } from '../types'
 
@@ -16,12 +18,25 @@ interface ProductCardProps {
  */
 export default function ProductCard({ product, onEdit, onDelete }: ProductCardProps) {
   const { productName, productPrice, productUrl } = product
+  const [isImageOpen, setIsImageOpen] = useState(false)
+
+  const closeImagePreview = useCallback(() => setIsImageOpen(false), [])
 
   return (
     <li className="product-list__item">
-      <img src={productUrl} alt={productName} className="product-list__image" loading="lazy" />
+      <button
+        type="button"
+        className="product-list__image-button"
+        onClick={() => setIsImageOpen(true)}
+        aria-label={`Ampliar imagen de ${productName}`}
+      >
+        <img src={productUrl} alt={productName} className="product-list__image" loading="lazy" />
+      </button>
+
       <section className="card-footer-section">
-        <h3 className="product-list__name">{productName}</h3>
+        <h3 className="product-list__name" title={productName}>
+          {productName}
+        </h3>
         <hr className="card-divider" />
         <section className="card-footer">
           <span>${productPrice}</span>
@@ -45,6 +60,10 @@ export default function ProductCard({ product, onEdit, onDelete }: ProductCardPr
           </section>
         </section>
       </section>
+
+      {isImageOpen && (
+        <ImageLightbox src={productUrl} alt={productName} onClose={closeImagePreview} />
+      )}
     </li>
   )
 }

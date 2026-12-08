@@ -24,6 +24,30 @@ describe('ProductForm', () => {
     expect(submit).toBeEnabled()
   })
 
+  it('mantiene deshabilitado Limpiar y no suena si no hay datos', async () => {
+    const user = userEvent.setup()
+    const playSound = vi.fn()
+    render(<ProductForm onSubmit={vi.fn()} playSound={playSound} />)
+
+    const clean = screen.getByRole('button', { name: 'Clear Form' })
+    expect(clean).toBeDisabled()
+
+    await user.click(clean)
+    expect(playSound).not.toHaveBeenCalled()
+  })
+
+  it('habilita Limpiar en cuanto se escribe un carácter', async () => {
+    const user = userEvent.setup()
+    render(<ProductForm onSubmit={vi.fn()} playSound={vi.fn()} />)
+
+    const clean = screen.getByRole('button', { name: 'Clear Form' })
+    expect(clean).toBeDisabled()
+
+    await user.type(screen.getByLabelText('Product Name'), 'R')
+
+    expect(clean).toBeEnabled()
+  })
+
   it('marca el campo como inválido mientras el texto no cumple la regla', async () => {
     const user = userEvent.setup()
     render(<ProductForm onSubmit={vi.fn()} playSound={vi.fn()} />)
@@ -77,5 +101,6 @@ describe('ProductForm', () => {
 
     expect(playSound).toHaveBeenCalledWith('clean')
     expect(screen.getByLabelText('Product Name')).toHaveValue('')
+    expect(screen.getByRole('button', { name: 'Clear Form' })).toBeDisabled()
   })
 })

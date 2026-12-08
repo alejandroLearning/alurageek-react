@@ -6,6 +6,7 @@ import './styles/reset.css'
 import './styles/title.css'
 import './styles/sheetStyles.css'
 import './styles/modal.css'
+import './styles/lightbox.css'
 import './styles/speaker.css'
 import './styles/app.css'
 
