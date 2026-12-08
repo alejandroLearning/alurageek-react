@@ -1,0 +1,96 @@
+# Decisiones del proyecto
+
+Registro breve para que las próximas sesiones no tengan que reinvestigar lo ya decidido.
+Última actualización: 2026-12-08.
+
+## Objetivo
+
+Convertir AluraGeek en una aplicación MERN completa, desarrollada por bloques, con coste 0 y buenas prácticas de seguridad y código limpio.
+
+Regla de trabajo:
+
+- Un bloque por sesión.
+- Cada bloque termina con `npm run check`, `npm run build`, commit y este archivo actualizado.
+- Si el contexto se acerca al límite, se corta, se commitea y se continúa en otra sesión.
+
+## Stack decidido
+
+| Área | Elección |
+|---|---|
+| Frontend | React 19 + Vite + TypeScript (ya existente) |
+| Rutas y datos | React Router + TanStack Query |
+| Estado del carrito | Zustand |
+| i18n | react-i18next (es/en) |
+| API | Node + Express 5 + TypeScript |
+| Base de datos | MongoDB Atlas M0 + Mongoose |
+| Validación | Zod (esquemas compartidos en `shared/`) |
+| Contraseñas | argon2id |
+| Sesiones | Token opaco en cookie `httpOnly` + token CSRF |
+| OAuth | Google + GitHub (`state` + PKCE) |
+| Pagos | Stripe modo test (Checkout alojado) |
+| Tests | Vitest + Supertest + `mongodb-memory-server`; Playwright para E2E |
+| CI | GitHub Actions |
+| Hosting frontend | Vercel free |
+| Hosting API | Render free |
+| Email | Brevo o Resend (free) cuando haga falta |
+
+## Arquitectura
+
+```
+alurageek-react/
+├─ src/          frontend actual
+├─ server/       API Express + Mongoose
+├─ shared/       esquemas Zod y tipos compartidos
+├─ docs/         PROGRESS.md, DECISIONS.md
+└─ server/db.json  seed inicial (se migra a Mongo)
+```
+
+- Monorepo sencillo, sin workspaces.
+- El frontend importará lo compartido con el alias `@shared`.
+
+## Cookies y dominios
+
+Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies de terceros (Safari las bloquea):
+
+- Vercel hace de proxy: `/api/*` → API de Render.
+- Así el navegador ve un único origen y la cookie funciona con `SameSite=Lax`.
+- CORS se mantiene con allowlist como defensa adicional.
+
+## Modelo de datos
+
+- `priceCents`: entero en centavos. Se formatea con `Intl.NumberFormat`. Nunca usar floats para dinero.
+- `stock`: existencias reales por producto (hoy "En stock" es solo el total de productos).
+- Colecciones previstas: `products`, `users`, `sessions`, `carts`, `orders`, `auditlogs`.
+
+## Seguridad
+
+- Cookies `httpOnly`, `Secure`, `SameSite=Lax`; jamás tokens en `localStorage`.
+- CSRF token en mutaciones.
+- Rate limit y bloqueo progresivo en login/registro; mensajes genéricos.
+- Validación Zod en todos los endpoints; sanitización contra inyección NoSQL.
+- Helmet, CSP, CORS con allowlist, límite de body.
+- OAuth con `state` + PKCE y validación de `email_verified`.
+- Secretos solo en variables de entorno; logs sin PII.
+- `npm audit` y Dependabot en CI.
+
+## Gratis y límites asumidos
+
+- Atlas M0: 512 MB.
+- Render free: el servicio duerme por inactividad (~30-60 s al despertar).
+- Vercel free: 100 GB/mes.
+- Stripe test: sin cobros reales.
+- GitHub Actions: 2 000 min/mes.
+
+## Modelo de IA y contexto
+
+- Modelo actual: `deepseek-v4.1-flash-free` (OpenCode). Coste 0 y sin presupuesto configurado.
+- Límite real: 200 000 tokens de contexto y 32 000 de salida por respuesta.
+- Objetivo por sesión: mantener el contexto por debajo de ~120 k.
+- Prohibido volcar catálogos, logs completos o archivos enteros innecesarios.
+
+## Hecho y no repetir
+
+- Tarjetas responsivas, truncado a 3 líneas y lightbox de imagen.
+- Botón "Limpiar" deshabilitado sin datos.
+- Voz natural: Web Speech en Edge/Chrome y Piper local (`es_MX-claude-high`) en el resto, con caché de audio.
+- CI básico y documentación de bloques.
