@@ -1,0 +1,28 @@
+{
+  "products": [
+    {
+      "productName": "Producto válido",
+      "productPrice": 19.99,
+      "productUrl": "https://example.com/producto.png",
+      "id": "ok"
+    },
+    {
+      "productName": "",
+      "productPrice": 10,
+      "productUrl": "https://example.com/sin-nombre.png",
+      "id": "sin-nombre"
+    },
+    {
+      "productName": "Sin precio",
+      "productPrice": "no es un número",
+      "productUrl": "https://example.com/sin-precio.png",
+      "id": "sin-precio"
+    },
+    {
+      "productName": "Sin imagen",
+      "productPrice": 5,
+      "productUrl": "",
+      "id": "sin-imagen"
+    }
+  ]
+}

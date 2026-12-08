@@ -60,6 +60,9 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
 
 - `priceCents`: entero en centavos. Se formatea con `Intl.NumberFormat`. Nunca usar floats para dinero.
 - `stock`: existencias reales por producto (hoy "En stock" es solo el total de productos).
+- `Product`: `name`, `description`, `priceCents`, `imageUrl`, `stock`, `createdAt`, `updatedAt`.
+- El DTO expone `id` (string) y fechas ISO; nunca `_id` ni `__v`.
+- Lectura: `GET /api/products` con `page` (1+), `limit` (1–48) y `search`.
 - Colecciones previstas: `products`, `users`, `sessions`, `carts`, `orders`, `auditlogs`.
 
 ## Seguridad
@@ -96,3 +99,4 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
 - CI básico y documentación de bloques.
 - API base en `server/`: Express 5 + TS, `helmet`, `cors` con allowlist, body de 100 kb,
   healthcheck en `/health` y `/api/health`, conexión Mongoose con cierre ordenado.
+- Lectura de productos con paginación, búsqueda escapada y seed desde `server/db.json`.

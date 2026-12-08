@@ -3,6 +3,7 @@ import express, { type ErrorRequestHandler } from 'express'
 import helmet from 'helmet'
 import { env, isProduction } from './config/env'
 import { healthRouter } from './routes/health'
+import { productsRouter } from './routes/products'
 
 export function createApp(): express.Express {
   const app = express()
@@ -22,6 +23,7 @@ export function createApp(): express.Express {
   // Render comprueba la raíz; el frontend usa /api a través del proxy de Vercel.
   app.use('/health', healthRouter)
   app.use('/api/health', healthRouter)
+  app.use('/api/products', productsRouter)
 
   app.use((_req, res) => {
     res.status(404).json({ error: 'not_found' })
