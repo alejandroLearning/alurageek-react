@@ -19,9 +19,9 @@ vi.mock('../lib/alerts', () => ({
 }))
 
 const PRODUCT: ProductInput = {
-  productName: 'Robot',
-  productPrice: 25,
-  productUrl: 'https://x.com/a.png',
+  name: 'Robot',
+  priceCents: 2500,
+  imageUrl: 'https://x.com/a.png',
 }
 
 function setup() {

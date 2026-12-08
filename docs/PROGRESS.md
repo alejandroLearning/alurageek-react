@@ -4,9 +4,10 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 
 ## Estado actual
 
-- Bloques 0, 1, 2, 3 y 4 completados.
-- La app lee los productos de la API Express mediante TanStack Query.
-- La escritura desde el frontend sigue apuntando a `json-server`/mockAPI hasta el bloque 5.
+- Bloques 0, 1, 2, 3, 4 y 5 completados.
+- La app lee y escribe productos únicamente contra la API Express.
+- `json-server`, mockAPI y el despliegue a GitHub Pages se retiraron del proyecto.
+- Los campos de producto son `name`, `priceCents` e `imageUrl` en toda la UI.
 - Voz natural, lightbox y botón "Limpiar" ya están implementados y commiteados.
 - La API vive en `server/` (Express 5 + TS) con healthcheck, conexión a Mongo y CRUD de productos.
 
@@ -17,7 +18,7 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 - [x] 2. Productos: modelo, seed, lectura con paginación y búsqueda
 - [x] 3. Productos: creación, edición, borrado y errores
 - [x] 4. Frontend: cliente API y lectura con TanStack Query
-- [ ] 5. Frontend: escritura contra la API y retirada de json-server/mock
+- [x] 5. Frontend: escritura contra la API y retirada de json-server/mock
 - [ ] 6. Despliegue: Atlas + Render + proxy en Vercel
 - [ ] 7. Auth: usuarios, registro, login y sesión
 - [ ] 8. Auth: CSRF, rate limit, bloqueo y revocación
@@ -34,9 +35,28 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 
 ## Siguiente paso
 
-Bloque 5: conectar la escritura del frontend a la API (crear, editar y borrar),
-retirar `json-server`/mockAPI y unificar los nombres de campos (`name`,
-`priceCents`, `imageUrl`) en componentes, formularios y tests.
+Bloque 6: desplegar Atlas + Render + Vercel con proxy `/api/*`, variables de
+entorno y comprobación del healthcheck en producción. Coste 0 y sin datos
+bancarios.
+
+## Notas del bloque 5
+
+- `productService` habla solo con `expressBackend`; ya no hay selector de
+  proveedores ni respaldos temporales.
+- Escritura contra la API:
+  - Crear: `POST /api/products` con `description: ''` y `stock: 10` por defecto
+    (el formulario aún no edita esos campos).
+  - Editar: `PATCH /api/products/:id` para no pisar stock ni descripción.
+  - Borrar: `DELETE /api/products/:id` y lectura de la respuesta `204`.
+- Los componentes usan ya `name`, `priceCents` e `imageUrl`. El precio se
+  formatea con `Intl.NumberFormat` (`formatPrice`) y los centavos nunca se
+  convierten en floats persistidos.
+- Se retiraron `json-server`, `backends.ts`, sus tests y el workflow de GitHub
+  Pages. `npm start` levanta Vite y la API Express.
+- `.env` y `.env.example` solo necesitan `VITE_API_URL=http://localhost:4000/api`.
+- Verificación manual contra Atlas: crear, editar, buscar y borrar un producto
+  real por el cliente HTTP (test temporal, ya eliminado).
+- Tests del frontend: 68 en 12 archivos. Lint, tipos y build correctos.
 
 ## Notas del bloque 4
 
@@ -45,7 +65,8 @@ retirar `json-server`/mockAPI y unificar los nombres de campos (`name`,
   VITE_API_PROVIDER=express
   VITE_API_URL=http://localhost:4000/api
   ```
-  Con `VITE_API_PROVIDER=json-server` y `http://localhost:3001` se vuelve al respaldo.
+  Con `VITE_API_PROVIDER=json-server` y `http://localhost:3001` se volvía al respaldo
+  (retirado en el bloque 5).
 - `src/features/products/api/http.ts`: `fetch` tipado, `ApiError` y lectura de errores JSON.
 - `expressBackend.ts`: lista, búsqueda y total contra `/api/products`.
 - Búsqueda: todas las coincidencias hasta 48, sin paginar (misma UX que antes).

@@ -1,30 +1,34 @@
 import type { ProductDto, ProductListResponse } from '@shared/products'
-import type { Product } from '../types'
-import type { ProductBackend, ProductPage } from './backends'
+import { API_URL } from '@/shared/config'
+import type { Product, ProductInput } from '../types'
 import { requestJson } from './http'
+
+export interface ProductPage {
+  products: Product[]
+  totalItems: number
+}
 
 /** Traduce el DTO de la API al modelo que usan los componentes. */
 export function toProduct(dto: ProductDto): Product {
   return {
     id: dto.id,
-    productName: dto.name,
-    productPrice: dto.priceCents / 100,
-    productUrl: dto.imageUrl,
+    name: dto.name,
+    priceCents: dto.priceCents,
+    imageUrl: dto.imageUrl,
   }
 }
 
-// La escritura contra la API se conecta en el bloque 5.
-function notAvailableInThisBlock(): never {
-  throw new Error('La escritura contra la API estará disponible en el bloque 5')
-}
+// El formulario todavía no edita stock ni descripción. Los productos nuevos
+// nacen con stock para que el carrito pueda venderlos en el bloque 15.
+const DEFAULT_STOCK = 10
 
 /**
  * Backend contra la API Express.
  * `baseUrl` debe incluir el prefijo `/api`, por ejemplo http://localhost:4000/api.
  */
-export function createExpressBackend(baseUrl: string): ProductBackend {
+export function createExpressBackend(baseUrl: string) {
   return {
-    listProducts: async (page, limit): Promise<ProductPage> => {
+    listProducts: async (page: number, limit: number): Promise<ProductPage> => {
       const data = await requestJson<ProductListResponse>(
         baseUrl,
         `/products?page=${page}&limit=${limit}`,
@@ -36,7 +40,7 @@ export function createExpressBackend(baseUrl: string): ProductBackend {
       }
     },
 
-    getTotalCount: async () => {
+    getTotalCount: async (): Promise<number> => {
       const data = await requestJson<ProductListResponse>(
         baseUrl,
         '/products?page=1&limit=1',
@@ -45,7 +49,7 @@ export function createExpressBackend(baseUrl: string): ProductBackend {
       return data.pagination.total
     },
 
-    searchProducts: async (term) => {
+    searchProducts: async (term: string): Promise<Product[]> => {
       const data = await requestJson<ProductListResponse>(
         baseUrl,
         `/products?search=${encodeURIComponent(term)}&limit=48&page=1`,
@@ -54,8 +58,39 @@ export function createExpressBackend(baseUrl: string): ProductBackend {
       return data.items.map(toProduct)
     },
 
-    createProduct: notAvailableInThisBlock,
-    updateProduct: notAvailableInThisBlock,
-    deleteProduct: notAvailableInThisBlock,
+    createProduct: async (input: ProductInput): Promise<Product> => {
+      const dto = await requestJson<ProductDto>(baseUrl, '/products', {
+        method: 'POST',
+        body: {
+          ...input,
+          description: '',
+          stock: DEFAULT_STOCK,
+        },
+      })
+
+      return toProduct(dto)
+    },
+
+    // PATCH para no pisar stock ni descripción, que el formulario no edita.
+    updateProduct: async (
+      id: string,
+      input: ProductInput,
+    ): Promise<Product> => {
+      const dto = await requestJson<ProductDto>(baseUrl, `/products/${id}`, {
+        method: 'PATCH',
+        body: input,
+      })
+
+      return toProduct(dto)
+    },
+
+    deleteProduct: async (id: string): Promise<void> => {
+      await requestJson<void>(baseUrl, `/products/${id}`, {
+        method: 'DELETE',
+      })
+    },
   }
 }
+
+/** API Express local o desplegada; la URL incluye el prefijo /api. */
+export const expressBackend = createExpressBackend(API_URL)

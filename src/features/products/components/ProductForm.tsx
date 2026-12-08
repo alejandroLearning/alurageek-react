@@ -44,9 +44,9 @@ export default function ProductForm({ onSubmit, playSound }: ProductFormProps) {
 
     setIsSubmitting(true)
     const wasCreated = await onSubmit({
-      productName: values.name.trim(),
-      productPrice: Number(values.price),
-      productUrl: values.url.trim(),
+      name: values.name.trim(),
+      priceCents: Math.round(Number(values.price) * 100),
+      imageUrl: values.url.trim(),
     })
     setIsSubmitting(false)
 

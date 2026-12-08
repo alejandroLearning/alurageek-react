@@ -1,8 +1,8 @@
 export interface Product {
   id: string
-  productName: string
-  productPrice: number
-  productUrl: string
+  name: string
+  priceCents: number
+  imageUrl: string
 }
 
 /** Datos que se envían a la API al crear o actualizar (sin id). */

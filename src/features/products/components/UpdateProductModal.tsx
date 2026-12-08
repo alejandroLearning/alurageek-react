@@ -17,16 +17,16 @@ interface UpdateProductModalProps {
  */
 export default function UpdateProductModal({ product, onClose, onSubmit }: UpdateProductModalProps) {
   const [values, setValues] = useState<ProductFormValues>({
-    name: product.productName,
-    price: String(product.productPrice),
-    url: product.productUrl,
+    name: product.name,
+    price: String(product.priceCents / 100),
+    url: product.imageUrl,
   })
 
   // ¿El usuario cambió algo respecto a los datos originales?
   const hasChanges =
-    values.name !== product.productName ||
-    values.price !== String(product.productPrice) ||
-    values.url !== product.productUrl
+    values.name !== product.name ||
+    values.price !== String(product.priceCents / 100) ||
+    values.url !== product.imageUrl
 
   const handleChange =
     (field: keyof ProductFormValues) =>
@@ -49,9 +49,9 @@ export default function UpdateProductModal({ product, onClose, onSubmit }: Updat
     }
 
     const wasUpdated = await onSubmit(product.id, {
-      productName: values.name.trim(),
-      productPrice: Number(values.price),
-      productUrl: values.url.trim(),
+      name: values.name.trim(),
+      priceCents: Math.round(Number(values.price) * 100),
+      imageUrl: values.url.trim(),
     })
     if (wasUpdated) onClose()
   }
@@ -70,26 +70,26 @@ export default function UpdateProductModal({ product, onClose, onSubmit }: Updat
         <h2 id="modal-title">ACTUALIZAR PRODUCTO</h2>
 
         <form className="modal-form" onSubmit={handleSubmit}>
-          <label htmlFor="productNameUpdate">Nombre del producto:</label>
+          <label htmlFor="nameUpdate">Nombre del producto:</label>
           <input
             type="text"
-            id="productNameUpdate"
+            id="nameUpdate"
             value={values.name}
             onChange={handleChange('name')}
             required
           />
 
-          <label htmlFor="productPriceUpdate">Precio:</label>
+          <label htmlFor="priceUpdate">Precio:</label>
           <input
             type="number"
-            id="productPriceUpdate"
+            id="priceUpdate"
             value={values.price}
             onChange={handleChange('price')}
             required
           />
 
-          <label htmlFor="productUrlUpdate">URL de la imagen:</label>
-          <input type="url" id="productUrlUpdate" value={values.url} onChange={handleChange('url')} required />
+          <label htmlFor="urlUpdate">URL de la imagen:</label>
+          <input type="url" id="urlUpdate" value={values.url} onChange={handleChange('url')} required />
 
           <button type="submit">Actualizar</button>
         </form>

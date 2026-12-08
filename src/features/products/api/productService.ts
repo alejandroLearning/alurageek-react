@@ -1,19 +1,14 @@
 // SERVICIO DE PRODUCTOS
-// Es el ÚNICO punto de entrada que usa la app para hablar con la API.
-// El backend real se elige con VITE_API_PROVIDER:
-//   - json-server -> desarrollo local
-//   - mockapi     -> producción (GitHub Pages)
-// Los componentes no saben cuál está activo.
+// Punto único que usan los hooks para hablar con la API Express.
+// Los componentes no saben cómo se construyen las peticiones.
 
-import { getBackend } from './backends'
+import { expressBackend } from './expressBackend'
 
-export type { ProductBackend, ProductPage } from './backends'
+export type { ProductPage } from './expressBackend'
 
-const backend = getBackend(import.meta.env.VITE_API_PROVIDER)
-
-export const listProducts = backend.listProducts
-export const getTotalCount = backend.getTotalCount
-export const searchProducts = backend.searchProducts
-export const createProduct = backend.createProduct
-export const updateProduct = backend.updateProduct
-export const deleteProduct = backend.deleteProduct
+export const listProducts = expressBackend.listProducts
+export const getTotalCount = expressBackend.getTotalCount
+export const searchProducts = expressBackend.searchProducts
+export const createProduct = expressBackend.createProduct
+export const updateProduct = expressBackend.updateProduct
+export const deleteProduct = expressBackend.deleteProduct

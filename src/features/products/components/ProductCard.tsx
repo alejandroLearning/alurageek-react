@@ -1,6 +1,7 @@
-import { useCallback, useState } from 'react'
+﻿import { useCallback, useState } from 'react'
 import ImageLightbox from '@/shared/components/ImageLightbox'
 import LordIcon from '@/shared/components/LordIcon'
+import { formatPrice } from '../lib/format'
 import type { Product } from '../types'
 
 interface ProductCardProps {
@@ -13,11 +14,11 @@ interface ProductCardProps {
  * Una tarjeta de producto. Es "tonta" a propósito: solo dibuja lo que recibe
  * y avisa con onEdit / onDelete cuando se hace clic. No sabe nada de la API.
  *
- * Nota de seguridad: React escapa automáticamente el texto ({product.productName}),
+ * Nota de seguridad: React escapa automáticamente el texto ({product.name}),
  * por lo que no existe el riesgo de inyectar HTML que tenía el innerHTML original.
  */
 export default function ProductCard({ product, onEdit, onDelete }: ProductCardProps) {
-  const { productName, productPrice, productUrl } = product
+  const { name, priceCents, imageUrl } = product
   const [isImageOpen, setIsImageOpen] = useState(false)
 
   const closeImagePreview = useCallback(() => setIsImageOpen(false), [])
@@ -28,18 +29,18 @@ export default function ProductCard({ product, onEdit, onDelete }: ProductCardPr
         type="button"
         className="product-list__image-button"
         onClick={() => setIsImageOpen(true)}
-        aria-label={`Ampliar imagen de ${productName}`}
+        aria-label={`Ampliar imagen de ${name}`}
       >
-        <img src={productUrl} alt={productName} className="product-list__image" loading="lazy" />
+        <img src={imageUrl} alt={name} className="product-list__image" loading="lazy" />
       </button>
 
       <section className="card-footer-section">
-        <h3 className="product-list__name" title={productName}>
-          {productName}
+        <h3 className="product-list__name" title={name}>
+          {name}
         </h3>
         <hr className="card-divider" />
         <section className="card-footer">
-          <span>${productPrice}</span>
+          <span>{formatPrice(priceCents)}</span>
           <section>
             <button type="button" className="update-button" onClick={() => onEdit(product)} aria-label="Update">
               <LordIcon
@@ -62,7 +63,7 @@ export default function ProductCard({ product, onEdit, onDelete }: ProductCardPr
       </section>
 
       {isImageOpen && (
-        <ImageLightbox src={productUrl} alt={productName} onClose={closeImagePreview} />
+        <ImageLightbox src={imageUrl} alt={name} onClose={closeImagePreview} />
       )}
     </li>
   )

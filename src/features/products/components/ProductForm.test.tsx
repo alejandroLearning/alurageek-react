@@ -68,9 +68,9 @@ describe('ProductForm', () => {
 
     await waitFor(() =>
       expect(onSubmit).toHaveBeenCalledWith({
-        productName: 'Robot',
-        productPrice: 25,
-        productUrl: 'https://example.com/a.png',
+        name: 'Robot',
+        priceCents: 2500,
+        imageUrl: 'https://example.com/a.png',
       }),
     )
 

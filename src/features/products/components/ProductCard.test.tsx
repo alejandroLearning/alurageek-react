@@ -5,18 +5,18 @@ import ProductCard from './ProductCard'
 
 const PRODUCT = {
   id: '1',
-  productName: 'Robot',
-  productPrice: 25,
-  productUrl: 'https://example.com/robot.png',
+  name: 'Robot',
+  priceCents: 2500,
+  imageUrl: 'https://example.com/robot.png',
 }
 
 describe('ProductCard', () => {
   it('muestra la imagen, el nombre y el precio', () => {
     render(<ProductCard product={PRODUCT} onEdit={vi.fn()} onDelete={vi.fn()} />)
 
-    expect(screen.getByAltText('Robot')).toHaveAttribute('src', PRODUCT.productUrl)
+    expect(screen.getByAltText('Robot')).toHaveAttribute('src', PRODUCT.imageUrl)
     expect(screen.getByText('Robot')).toHaveAttribute('title', 'Robot')
-    expect(screen.getByText('$25')).toBeInTheDocument()
+    expect(screen.getByText('$25.00')).toBeInTheDocument()
   })
 
   it('avisa con el producto al editar', async () => {
@@ -46,7 +46,7 @@ describe('ProductCard', () => {
     await user.click(screen.getByRole('button', { name: 'Ampliar imagen de Robot' }))
 
     const dialog = screen.getByRole('dialog', { name: 'Imagen de Robot' })
-    expect(within(dialog).getByAltText('Robot')).toHaveAttribute('src', PRODUCT.productUrl)
+    expect(within(dialog).getByAltText('Robot')).toHaveAttribute('src', PRODUCT.imageUrl)
     expect(screen.getByRole('button', { name: 'Cerrar imagen ampliada' })).toBeInTheDocument()
   })
 

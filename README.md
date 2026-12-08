@@ -1,77 +1,96 @@
 # AluraGeek React
 
-Migración de mi reto AluraGeek (HTML + CSS + JavaScript vanilla) a **React + Vite**.
+Migración de mi reto AluraGeek a una aplicación **MERN**: React + Vite en el
+frontend y una API propia con Node, Express y MongoDB.
 
-- **Local:** [json-server](https://github.com/typicode/json-server) con `server/db.json`.
-- **Producción (GitHub Pages):** [mockAPI](https://mockapi.io/), porque Pages solo sirve archivos estáticos.
+## Requisitos
 
-## Cómo ejecutarlo
+- Node 22 o superior.
+- Una base de datos MongoDB: Atlas M0 (gratis) o MongoDB Community local.
 
-```bash
+## Puesta en marcha
+
+```powershell
 npm install
-npm start        # levanta la web (http://localhost:5173) y la API (http://localhost:3001) a la vez
+npm --prefix server install
+
+# Configura la API
+Copy-Item server/.env.example server/.env
+# Edita server/.env y pon tu MONGODB_URI de Atlas
+
+# Carga los productos iniciales desde server/db.json
+npm run seed:api
+
+# Levanta web y API a la vez
+npm start
 ```
 
-También puedes levantarlos por separado en dos terminales: `npm run dev` y `npm run server`.
+- Web: `http://localhost:5173`
+- API: `http://localhost:4000/api/health`
 
-## API según el entorno
-
-El backend se elige con `VITE_API_PROVIDER` (`json-server` por defecto):
-
-```bash
-# .env para desarrollo local
-VITE_API_PROVIDER=json-server
-VITE_API_URL=http://localhost:3001
-
-# producción (lo configura el workflow de GitHub Pages)
-VITE_API_PROVIDER=mockapi
-VITE_API_URL=https://67099631af1a3998baa1e796.mockapi.io/products_geek
-```
-
-mockAPI devuelve `productPrice` como texto y no ofrece búsqueda por campo ni `X-Total-Count`,
-así que su adaptador (`src/features/products/api/backends.ts`) convierte el precio a número y
-pagina/filtra en el cliente. Los componentes no cambian: `productService.ts` elige el backend.
-
-## Funciones
-
-Listar, buscar, paginar, crear, editar y eliminar productos · validación de formularios · modales y spinner · sonidos y síntesis de voz con interruptor.
+El frontend lee `VITE_API_URL` del `.env` de la raíz
+(`http://localhost:4000/api` por defecto). La API valida sus variables en
+`server/.env`; ninguna de las dos se sube al repositorio.
 
 ## Scripts
 
-```bash
-npm start          # web + API a la vez
-npm run dev        # solo la web (Vite)
-npm run server     # solo la API (json-server)
-npm run build      # build de producción
-npm run lint       # oxlint
-npm run typecheck  # tsc --noEmit
-npm test           # tests con Vitest
-npm run check      # lint + typecheck + tests
-```
+| Comando | Qué hace |
+|---|---|
+| `npm start` | Web + API a la vez |
+| `npm run dev` | Solo la web (Vite) |
+| `npm run dev:api` | Solo la API (tsx watch) |
+| `npm run seed:api` | Borra y recarga los productos desde `server/db.json` |
+| `npm run build` | Build del frontend |
+| `npm run build:api` | Build de la API |
+| `npm run lint` | oxlint |
+| `npm run typecheck` | Tipos del frontend |
+| `npm test` | Tests del frontend |
+| `npm run check` | Lint + tipos + tests del frontend |
+| `npm run check:api` | Tipos + tests de la API |
+
+## API
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| `GET` | `/api/health` | Estado de la API y de Mongo |
+| `GET` | `/api/products` | Lista paginada (`page`, `limit`, `search`) |
+| `GET` | `/api/products/:id` | Producto por id |
+| `POST` | `/api/products` | Crear |
+| `PUT` | `/api/products/:id` | Reemplazar |
+| `PATCH` | `/api/products/:id` | Actualizar campos sueltos |
+| `DELETE` | `/api/products/:id` | Borrar |
+
+Los precios se guardan como enteros en centavos (`priceCents`). Los errores
+siguen un formato JSON único (`invalid_body`, `invalid_id`, `not_found`, ...).
 
 ## Estructura
 
-Arquitectura **feature-based**: cada carpeta de `features/` agrupa todo lo de un dominio, y `shared/` contiene lo reutilizable que no sabe de productos. El alias `@` apunta a `src/`.
+```
+alurageek-react/
+├─ src/       frontend React (feature-based)
+│  ├─ features/products/
+│  │  ├─ api/         cliente HTTP y servicio de productos
+│  │  ├─ components/  formulario, lista, tarjetas, modal
+│  │  ├─ hooks/       lectura (TanStack Query) y acciones
+│  │  └─ lib/         validaciones, formato y alertas
+│  └─ shared/         UI y hooks reutilizables
+├─ server/    API Express + Mongoose
+│  ├─ src/models/     modelo Product
+│  ├─ src/routes/     health y products
+│  ├─ src/scripts/    seed desde db.json
+│  └─ tests/          Vitest + Supertest + MongoDB en memoria
+├─ shared/    tipos y esquemas Zod compartidos
+└─ docs/      PROGRESS.md y DECISIONS.md
+```
 
-- `server/db.json`: base de datos de json-server (solo local)
-- `.github/workflows/deploy.yml`: build y despliegue automático a GitHub Pages
-- `public/`: imágenes y sonidos
-- `src/features/products/`: dominio de productos
-  - `api/`: `backends.ts` (json-server y mockAPI) + `productService.ts` (fachada)
-  - `components/`: interfaz (formulario, lista, tarjetas, modal...)
-  - `hooks/`: estado y acciones (leer, crear, editar, borrar)
-  - `lib/`: validaciones y alertas
-  - `types.ts` y `constants.ts`
-  - `index.ts`: API pública de la feature
-- `src/shared/`:
-  - `components/`: UI reutilizable (`FormField`, `Pagination`, `Spinner`, `LordIcon`, `SpeakerToggle`) y `layout/` (Header, Footer)
-  - `hooks/`: `useDebounce`, `useSound`
-  - `config.ts`: URL de la API y tiempos compartidos
-- `src/styles/`: hojas de estilo
-- `src/test/setup.ts`: configuración global de los tests
+## Tests
 
-## Despliegue en GitHub Pages
+- Frontend: Vitest + Testing Library.
+- API: Vitest + Supertest + `mongodb-memory-server` (no necesita Mongo real).
+- CI: lint, tipos, tests y build de ambos paquetes en GitHub Actions.
 
-El workflow `.github/workflows/deploy.yml` compila con `VITE_API_PROVIDER=mockapi` y publica `dist/`.
-En el repositorio, entra a **Settings → Pages → Build and deployment** y elige **Source: GitHub Actions**.
-Cada push a `main` redepliega el sitio en `https://alejandrolearning.github.io/alurageek-react/`.
+## Despliegue
+
+Pendiente del bloque 6: frontend en Vercel, API en Render y MongoDB Atlas M0.
+El antiguo despliegue a GitHub Pages con mockAPI se retiró junto con los
+backends temporales.

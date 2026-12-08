@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ProductDto, ProductListResponse } from '@shared/products'
+import type { ProductInput } from '../types'
 import { createExpressBackend, toProduct } from './expressBackend'
 
 const baseUrl = 'http://localhost:4000/api'
@@ -14,6 +15,19 @@ const dto: ProductDto = {
   stock: 4,
   createdAt: '2026-12-08T10:00:00.000Z',
   updatedAt: '2026-12-08T10:00:00.000Z',
+}
+
+const mapped = {
+  id: '1',
+  name: 'Robot',
+  priceCents: 2599,
+  imageUrl: 'https://example.com/robot.png',
+}
+
+const input: ProductInput = {
+  name: 'Robot',
+  priceCents: 2599,
+  imageUrl: 'https://example.com/robot.png',
 }
 
 function pageResponse(
@@ -57,14 +71,14 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+function lastRequest(): { url: string; init: RequestInit } {
+  const [url, init] = fetchMock.mock.calls.at(-1) as [string, RequestInit]
+  return { url, init }
+}
+
 describe('toProduct', () => {
-  it('traduce el DTO al modelo de la UI y convierte centavos a euros', () => {
-    expect(toProduct(dto)).toEqual({
-      id: '1',
-      productName: 'Robot',
-      productPrice: 25.99,
-      productUrl: 'https://example.com/robot.png',
-    })
+  it('traduce el DTO al modelo de la UI', () => {
+    expect(toProduct(dto)).toEqual(mapped)
   })
 })
 
@@ -80,17 +94,7 @@ describe('expressBackend.listProducts', () => {
       `${baseUrl}/products?page=2&limit=6`,
       expect.objectContaining({ method: 'GET' }),
     )
-    expect(result).toEqual({
-      products: [
-        {
-          id: '1',
-          productName: 'Robot',
-          productPrice: 25.99,
-          productUrl: 'https://example.com/robot.png',
-        },
-      ],
-      totalItems: 21,
-    })
+    expect(result).toEqual({ products: [mapped], totalItems: 21 })
   })
 })
 
@@ -120,8 +124,55 @@ describe('expressBackend.searchProducts', () => {
       `${baseUrl}/products?search=robot%20azul&limit=48&page=1`,
       expect.objectContaining({ method: 'GET' }),
     )
-    expect(found).toHaveLength(1)
-    expect(found[0].productName).toBe('Robot')
+    expect(found).toEqual([mapped])
+  })
+})
+
+describe('expressBackend.createProduct', () => {
+  it('hace POST con los campos del formulario y stock por defecto', async () => {
+    fetchMock.mockResolvedValue(mockResponse({ status: 201, data: dto }))
+
+    await expect(backend.createProduct(input)).resolves.toEqual(mapped)
+
+    const { url, init } = lastRequest()
+    expect(url).toBe(`${baseUrl}/products`)
+    expect(init.method).toBe('POST')
+    expect(JSON.parse(String(init.body))).toEqual({
+      ...input,
+      description: '',
+      stock: 10,
+    })
+  })
+})
+
+describe('expressBackend.updateProduct', () => {
+  it('hace PATCH para no pisar stock ni descripción', async () => {
+    fetchMock.mockResolvedValue(mockResponse({ data: dto }))
+
+    await expect(backend.updateProduct('1', input)).resolves.toEqual(mapped)
+
+    const { url, init } = lastRequest()
+    expect(url).toBe(`${baseUrl}/products/1`)
+    expect(init.method).toBe('PATCH')
+    expect(JSON.parse(String(init.body))).toEqual(input)
+  })
+})
+
+describe('expressBackend.deleteProduct', () => {
+  it('hace DELETE y no intenta leer el cuerpo 204', async () => {
+    const json = vi.fn()
+    fetchMock.mockResolvedValue({
+      ok: true,
+      status: 204,
+      json,
+    } as unknown as Response)
+
+    await expect(backend.deleteProduct('1')).resolves.toBeUndefined()
+
+    const { url, init } = lastRequest()
+    expect(url).toBe(`${baseUrl}/products/1`)
+    expect(init.method).toBe('DELETE')
+    expect(json).not.toHaveBeenCalled()
   })
 })
 
@@ -152,17 +203,5 @@ describe('errores de la API', () => {
     await expect(backend.getTotalCount()).rejects.toThrow(
       'Error 502 en GET /products?page=1&limit=1',
     )
-  })
-})
-
-describe('escritura', () => {
-  it('avisa de que todavía no está conectada', () => {
-    expect(() =>
-      backend.createProduct({
-        productName: 'Robot',
-        productPrice: 25,
-        productUrl: 'https://example.com/robot.png',
-      }),
-    ).toThrow(/bloque 5/)
   })
 })

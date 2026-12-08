@@ -5,8 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "server": "json-server --watch server/db.json --port 3001",
-    "start": "concurrently -k -n WEB,API -c cyan,magenta \"npm:dev\" \"npm:server\"",
+    "start": "concurrently -k -n WEB,API -c cyan,magenta \"npm:dev\" \"npm:dev:api\"",
     "build": "vite build",
     "preview": "vite preview",
     "lint": "oxlint",
@@ -38,11 +37,10 @@
     "@vitejs/plugin-react": "^6.3.0",
     "concurrently": "^10.1.0",
     "jsdom": "^31.0.1",
-    "json-server": "^0.17.4",
     "oxlint": "^1.94.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"
   },
-  "description": "AluraGeek migrado a React + Vite, con json-server en local y mockAPI en producción"
+  "description": "AluraGeek MERN: React + Vite, API Express y MongoDB"
 }
