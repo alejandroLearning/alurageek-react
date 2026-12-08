@@ -3,6 +3,7 @@ import type { ReactNode, Ref } from 'react'
 import Pagination from '@/shared/components/Pagination'
 import SpeakerToggle from '@/shared/components/SpeakerToggle'
 import Spinner from '@/shared/components/Spinner'
+import type { PiperStatus } from '@/shared/lib/piper'
 import { ITEMS_PER_PAGE } from '../constants'
 import type { Product } from '../types'
 import ProductList from './ProductList'
@@ -20,6 +21,8 @@ interface ProductsSectionProps {
   error: string | null
   isMuted: boolean
   onToggleMute: () => void
+  voiceStatus?: PiperStatus
+  voiceProgress?: number
   onEdit: (product: Product) => void
   onDelete: (id: string) => void
   listRef: Ref<HTMLUListElement>
@@ -42,6 +45,8 @@ export default function ProductsSection({
   error,
   isMuted,
   onToggleMute,
+  voiceStatus,
+  voiceProgress,
   onEdit,
   onDelete,
   listRef,
@@ -80,7 +85,12 @@ export default function ProductsSection({
         <h3 className="stockQuantity">
           En stock: <span>{totalItems}</span>
         </h3>
-        <SpeakerToggle isMuted={isMuted} onToggle={onToggleMute} />
+        <SpeakerToggle
+          isMuted={isMuted}
+          onToggle={onToggleMute}
+          voiceStatus={voiceStatus}
+          voiceProgress={voiceProgress}
+        />
       </div>
 
       <ProductSearch value={search} onChange={onSearchChange} />

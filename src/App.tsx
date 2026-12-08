@@ -20,7 +20,7 @@ import { useSound } from '@/shared/hooks/useSound'
  *   editingProduct    -> qué producto está abierto en el modal (null = modal cerrado)
  */
 export default function App() {
-  const { isMuted, toggleMute, playSound, speak } = useSound()
+  const { isMuted, toggleMute, playSound, speak, voiceStatus, voiceProgress } = useSound()
 
   const { products, totalItems, page, setPage, search, setSearch, isSearching, loading, error, reload } =
     useProducts()
@@ -60,6 +60,8 @@ export default function App() {
           error={error}
           isMuted={isMuted}
           onToggleMute={toggleMute}
+          voiceStatus={voiceStatus}
+          voiceProgress={voiceProgress}
           onEdit={setEditingProduct}
           onDelete={removeProduct}
           listRef={listRef}

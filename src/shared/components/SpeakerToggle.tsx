@@ -1,8 +1,11 @@
 import { publicAsset } from '@/shared/config'
+import type { PiperStatus } from '@/shared/lib/piper'
 
 interface SpeakerToggleProps {
   isMuted: boolean
   onToggle: () => void
+  voiceStatus?: PiperStatus
+  voiceProgress?: number
 }
 
 /**
@@ -12,11 +15,27 @@ interface SpeakerToggleProps {
  *   .toggleSwitch:hover + .tooltiptext      (muestra el tooltip)
  * Como en tu app original: checkbox marcado = silenciado.
  */
-export default function SpeakerToggle({ isMuted, onToggle }: SpeakerToggleProps) {
+export default function SpeakerToggle({
+  isMuted,
+  onToggle,
+  voiceStatus,
+  voiceProgress = 0,
+}: SpeakerToggleProps) {
+  // Mientras se descarga la voz natural mostramos el avance, para que el usuario
+  // sepa por qué la primera frase tarda un poco.
+  let tooltip = isMuted ? 'Activar síntesis de voz' : 'Silenciar síntesis de voz'
+
+  if (!isMuted && voiceStatus === 'loading') {
+    const percent = Math.round(voiceProgress * 100)
+    tooltip = percent > 0 ? `Descargando voz natural… ${percent}%` : 'Preparando voz natural…'
+  } else if (!isMuted && voiceStatus === 'error') {
+    tooltip = 'Voz natural no disponible: usando la voz del sistema'
+  }
+
   return (
     <>
       <input id="checkboxInput" type="checkbox" checked={isMuted} onChange={onToggle} />
-      <label className="toggleSwitch" htmlFor="checkboxInput">
+      <label className="toggleSwitch" htmlFor="checkboxInput" title={tooltip}>
         <div className="speaker">
           <img src={publicAsset('img/normal-speaker.svg')} alt="Voz activada" />
         </div>
@@ -24,7 +43,7 @@ export default function SpeakerToggle({ isMuted, onToggle }: SpeakerToggleProps)
           <img src={publicAsset('img/muted-speaker.svg')} alt="Voz silenciada" />
         </div>
       </label>
-      <span className="tooltiptext">{isMuted ? 'Activar síntesis de voz' : 'Silenciar síntesis de voz'}</span>
+      <span className="tooltiptext">{tooltip}</span>
     </>
   )
 }
