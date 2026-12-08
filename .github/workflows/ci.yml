@@ -40,3 +40,35 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  api:
+    name: API (tipos, tests y build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: Cache del MongoDB de pruebas
+        uses: actions/cache@v4
+        with:
+          path: server/.cache/mongodb-binaries
+          key: mongodb-binaries-${{ runner.os }}-8.3.16
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Comprobar tipos y tests
+        run: npm run check
+
+      - name: Build
+        run: npm run build

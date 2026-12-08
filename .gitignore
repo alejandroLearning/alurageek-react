@@ -5,6 +5,9 @@ node_modules
 dist
 dist-ssr
 
+# Caché de herramientas (binario de MongoDB para tests)
+server/.cache
+
 # Variables de entorno personales (solo se sube la plantilla .env.example)
 .env
 *.local

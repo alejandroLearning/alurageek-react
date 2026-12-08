@@ -94,3 +94,5 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
 - Botón "Limpiar" deshabilitado sin datos.
 - Voz natural: Web Speech en Edge/Chrome y Piper local (`es_MX-claude-high`) en el resto, con caché de audio.
 - CI básico y documentación de bloques.
+- API base en `server/`: Express 5 + TS, `helmet`, `cors` con allowlist, body de 100 kb,
+  healthcheck en `/health` y `/api/health`, conexión Mongoose con cierre ordenado.

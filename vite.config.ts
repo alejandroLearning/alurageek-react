@@ -27,5 +27,7 @@ export default defineConfig(({ command }) => ({
     setupFiles: './src/test/setup.ts',
     clearMocks: true,
     restoreMocks: true,
+    // La API tiene sus propias pruebas (su propio Vitest en server/).
+    exclude: ['server/**', '**/node_modules/**', '**/dist/**'],
   },
 }))
