@@ -4,8 +4,9 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 
 ## Estado actual
 
-- Bloques 0, 1, 2 y 3 completados.
-- La app sigue siendo React + Vite con CRUD contra `json-server` (local) y mockAPI (producción).
+- Bloques 0, 1, 2, 3 y 4 completados.
+- La app lee los productos de la API Express mediante TanStack Query.
+- La escritura desde el frontend sigue apuntando a `json-server`/mockAPI hasta el bloque 5.
 - Voz natural, lightbox y botón "Limpiar" ya están implementados y commiteados.
 - La API vive en `server/` (Express 5 + TS) con healthcheck, conexión a Mongo y CRUD de productos.
 
@@ -15,7 +16,7 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 - [x] 1. API: esqueleto Express + TS, healthcheck, entorno y conexión a Mongo
 - [x] 2. Productos: modelo, seed, lectura con paginación y búsqueda
 - [x] 3. Productos: creación, edición, borrado y errores
-- [ ] 4. Frontend: cliente API y lectura con TanStack Query
+- [x] 4. Frontend: cliente API y lectura con TanStack Query
 - [ ] 5. Frontend: escritura contra la API y retirada de json-server/mock
 - [ ] 6. Despliegue: Atlas + Render + proxy en Vercel
 - [ ] 7. Auth: usuarios, registro, login y sesión
@@ -33,8 +34,29 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 
 ## Siguiente paso
 
-Bloque 4: cliente de API en el frontend y lectura de productos con TanStack Query,
-sin retirar todavía `json-server`/mockAPI. No tocar la escritura aún.
+Bloque 5: conectar la escritura del frontend a la API (crear, editar y borrar),
+retirar `json-server`/mockAPI y unificar los nombres de campos (`name`,
+`priceCents`, `imageUrl`) en componentes, formularios y tests.
+
+## Notas del bloque 4
+
+- Variables locales:
+  ```env
+  VITE_API_PROVIDER=express
+  VITE_API_URL=http://localhost:4000/api
+  ```
+  Con `VITE_API_PROVIDER=json-server` y `http://localhost:3001` se vuelve al respaldo.
+- `src/features/products/api/http.ts`: `fetch` tipado, `ApiError` y lectura de errores JSON.
+- `expressBackend.ts`: lista, búsqueda y total contra `/api/products`.
+- Búsqueda: todas las coincidencias hasta 48, sin paginar (misma UX que antes).
+- `useProducts` usa `useQuery` con clave `['products', { page, search }]` y
+  `keepPreviousData`; `reload()` invalida esa caché.
+- Alias `@shared` en Vite y TypeScript. Solo se importan tipos, así que Zod no
+  entra en el bundle del navegador.
+- La escritura del backend Express lanza un error explícito hasta el bloque 5.
+- Tests del frontend: 80 en 13 archivos. Vitest fija `json-server` en `test.env`
+  para que el `.env` local no altere las pruebas existentes.
+- Verificado contra Atlas: 21 productos, DTO correcto y Vite sirviendo en `:5173`.
 
 ## Notas del bloque 3
 

@@ -12,6 +12,7 @@ export default defineConfig(({ command }) => ({
     // "@" apunta siempre a src/, sin importar desde qué carpeta se importe.
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
+      '@shared': fileURLToPath(new URL('./shared', import.meta.url)),
     },
   },
   server: {
@@ -29,5 +30,10 @@ export default defineConfig(({ command }) => ({
     restoreMocks: true,
     // La API tiene sus propias pruebas (su propio Vitest en server/).
     exclude: ['server/**', '**/node_modules/**', '**/dist/**'],
+    // Los tests del frontend no dependen de la API real ni del .env local.
+    env: {
+      VITE_API_PROVIDER: 'json-server',
+      VITE_API_URL: 'http://localhost:3001',
+    },
   },
 }))

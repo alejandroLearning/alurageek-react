@@ -1,4 +1,6 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
+import { createElement, type ReactNode } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { getTotalCount, listProducts, searchProducts } from '../api/productService'
 import type { Product } from '../types'
@@ -9,6 +11,17 @@ vi.mock('../api/productService', () => ({
   searchProducts: vi.fn(),
   getTotalCount: vi.fn(),
 }))
+
+/** Cada test usa una caché limpia y sin reintentos. */
+function createWrapper() {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: 0 } },
+  })
+
+  return function Wrapper({ children }: { children: ReactNode }) {
+    return createElement(QueryClientProvider, { client }, children)
+  }
+}
 
 beforeEach(() => {
   vi.mocked(listProducts).mockResolvedValue({ products: [], totalItems: 0 })
@@ -23,7 +36,7 @@ describe('useProducts', () => {
     ]
     vi.mocked(listProducts).mockResolvedValue({ products, totalItems: 1 })
 
-    const { result } = renderHook(() => useProducts())
+    const { result } = renderHook(() => useProducts(), { wrapper: createWrapper() })
 
     expect(result.current.loading).toBe(true)
 
@@ -42,7 +55,7 @@ describe('useProducts', () => {
     vi.mocked(searchProducts).mockResolvedValue(found)
     vi.mocked(getTotalCount).mockResolvedValue(9)
 
-    const { result } = renderHook(() => useProducts())
+    const { result } = renderHook(() => useProducts(), { wrapper: createWrapper() })
     await waitFor(() => expect(result.current.loading).toBe(false))
 
     act(() => result.current.setSearch('robot'))
@@ -58,7 +71,7 @@ describe('useProducts', () => {
   })
 
   it('vuelve a la página 1 al cambiar la búsqueda', async () => {
-    const { result } = renderHook(() => useProducts())
+    const { result } = renderHook(() => useProducts(), { wrapper: createWrapper() })
     await waitFor(() => expect(result.current.loading).toBe(false))
 
     act(() => result.current.setPage(3))
@@ -69,7 +82,7 @@ describe('useProducts', () => {
   })
 
   it('pide la página siguiente al cambiar de página', async () => {
-    const { result } = renderHook(() => useProducts())
+    const { result } = renderHook(() => useProducts(), { wrapper: createWrapper() })
     await waitFor(() => expect(result.current.loading).toBe(false))
 
     act(() => result.current.setPage(2))
@@ -82,7 +95,7 @@ describe('useProducts', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     vi.mocked(listProducts).mockRejectedValue(new Error('boom'))
 
-    const { result } = renderHook(() => useProducts())
+    const { result } = renderHook(() => useProducts(), { wrapper: createWrapper() })
     await waitFor(() => expect(result.current.loading).toBe(false))
 
     expect(result.current.error).toMatch(/No se pudo conectar con la API/)

@@ -104,3 +104,9 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
   healthcheck en `/health` y `/api/health`, conexión Mongoose con cierre ordenado.
 - Lectura de productos con paginación, búsqueda escapada y seed desde `server/db.json`.
 - CRUD de productos con validación Zod, DTO estable y errores JSON homogéneos.
+- Frontend con TanStack Query: `useProducts` cachea por `['products', { page, search }]`
+  y conserva la página anterior mientras carga la siguiente.
+- `expressBackend` traduce el DTO al modelo temporal de la UI (`productName`,
+  `productPrice`, `productUrl`); el renombrado llega en el bloque 5.
+- Alias `@shared` para tipos compartidos; los imports son `import type` para no
+  incluir Zod en el bundle del navegador.

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { API_URL } from '@/shared/config'
 import type { Product, ProductInput } from '../types'
-import { getBackend, jsonServerBackend, mockApiBackend } from './backends'
+import { getBackend, expressBackend, jsonServerBackend, mockApiBackend } from './backends'
 
 interface MockResponseOptions {
   ok?: boolean
@@ -33,6 +33,7 @@ afterEach(() => {
 describe('getBackend', () => {
   it('usa mockAPI solo cuando el proveedor es "mockapi"', () => {
     expect(getBackend('mockapi')).toBe(mockApiBackend)
+    expect(getBackend('express')).toBe(expressBackend)
     expect(getBackend('json-server')).toBe(jsonServerBackend)
     expect(getBackend(undefined)).toBe(jsonServerBackend)
   })

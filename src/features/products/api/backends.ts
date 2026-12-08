@@ -1,5 +1,6 @@
 import { API_URL } from '@/shared/config'
 import type { Product, ProductInput } from '../types'
+import { createExpressBackend } from './expressBackend'
 
 export interface ProductPage {
   products: Product[]
@@ -132,7 +133,11 @@ export const mockApiBackend: ProductBackend = {
   },
 }
 
+/** API Express local o desplegada; la URL incluye el prefijo /api. */
+export const expressBackend = createExpressBackend(API_URL)
+
 /** Elige el backend según VITE_API_PROVIDER (por defecto, json-server). */
 export function getBackend(provider: string | undefined): ProductBackend {
+  if (provider === 'express') return expressBackend
   return provider === 'mockapi' ? mockApiBackend : jsonServerBackend
 }

@@ -1,89 +1,67 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { SEARCH_DELAY_MS, SPINNER_MIN_MS } from '@/shared/config'
+import {
+  keepPreviousData,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
+import { useCallback, useEffect, useState } from 'react'
+import { SEARCH_DELAY_MS } from '@/shared/config'
 import { useDebounce } from '@/shared/hooks/useDebounce'
 import { getTotalCount, listProducts, searchProducts } from '../api/productService'
 import { ITEMS_PER_PAGE } from '../constants'
-import type { Product } from '../types'
 
 /**
- * Hook que se encarga de LEER productos: lista paginada, búsqueda, total en stock,
- * estado de carga y errores. Reemplaza a getProducts.js, pagination.js y filterProduct.js.
+ * Lee productos de la API: lista paginada, búsqueda, total y errores.
  *
- * Idea clave: la lista depende de tres cosas (página, texto de búsqueda y "reloadKey").
- * Cuando cualquiera cambia, React vuelve a ejecutar el useEffect y pide los datos de nuevo.
+ * TanStack Query guarda el resultado por página/búsqueda, así que volver a una
+ * página ya visitada es instantáneo. Mientras llega una página nueva se sigue
+ * mostrando la anterior (keepPreviousData) para que la lista no parpadee.
  */
 export function useProducts() {
-  const [products, setProducts] = useState<Product[]>([])
-  const [totalItems, setTotalItems] = useState(0) // total de productos en stock
   const [page, setPage] = useState(1)
-  const [search, setSearchValue] = useState('') // lo que se ve escrito en el input
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const [reloadKey, setReloadKey] = useState(0) // subirlo fuerza una recarga
-  const hasLoaded = useRef(false)
-  const pageShown = useRef(1) // página que ya está en pantalla, para saber si el usuario paginó
+  const [search, setSearchValue] = useState('')
+  const queryClient = useQueryClient()
 
   // Buscamos 300 ms después de que el usuario deja de escribir.
   const debouncedSearch = useDebounce(search, SEARCH_DELAY_MS).trim()
   const isSearching = debouncedSearch !== ''
 
-  useEffect(() => {
-    // "ignore" evita que una respuesta lenta y vieja pise a una más reciente.
-    let ignore = false
-
-    async function load() {
-      let keepLoading = false
-      // Solo al paginar: la lista ya está y la respuesta es inmediata, así que
-      // el spinner se queda al menos SPINNER_MIN_MS para que no parpadee.
-      const holdSpinner = hasLoaded.current && !isSearching && page !== pageShown.current
-      const startedAt = Date.now()
-      setLoading(true)
-      setError(null)
-
-      try {
-        if (isSearching) {
-          // Modo búsqueda: todas las coincidencias, sin paginar (igual que tu app original).
-          const [found, total] = await Promise.all([searchProducts(debouncedSearch), getTotalCount()])
-          if (ignore) return
-          setProducts(found)
-          setTotalItems(total)
-        } else {
-          const data = await listProducts(page, ITEMS_PER_PAGE)
-          if (ignore) return
-
-          // Si borraste el último producto de la página, retrocede a la anterior.
-          if (data.products.length === 0 && page > 1) {
-            keepLoading = true
-            setPage(page - 1)
-            return
-          }
-          setProducts(data.products)
-          setTotalItems(data.totalItems)
-        }
-      } catch (err) {
-        if (ignore) return
-        console.error('Error al cargar productos:', err)
-        setError('No se pudo conectar con la API. ¿Ejecutaste "npm run server"?')
-      } finally {
-        if (!ignore && !keepLoading) {
-          if (holdSpinner) {
-            const remaining = SPINNER_MIN_MS - (Date.now() - startedAt)
-            if (remaining > 0) await new Promise((resolve) => setTimeout(resolve, remaining))
-          }
-          if (!ignore) {
-            hasLoaded.current = true
-            pageShown.current = page
-            setLoading(false)
-          }
-        }
+  const { data, isPending, isFetching, isError, isPlaceholderData } = useQuery({
+    queryKey: ['products', { page, search: debouncedSearch }],
+    queryFn: async () => {
+      if (isSearching) {
+        // Modo búsqueda: todas las coincidencias (hasta 48), sin paginar.
+        const [products, totalItems] = await Promise.all([
+          searchProducts(debouncedSearch),
+          getTotalCount(),
+        ])
+        return { products, totalItems }
       }
-    }
 
-    load()
-    return () => {
-      ignore = true
+      return listProducts(page, ITEMS_PER_PAGE)
+    },
+    placeholderData: keepPreviousData,
+  })
+
+  // Si se borró el último producto de la página, retrocede a la anterior.
+  // Se espera a que la respuesta sea real: con keepPreviousData, `data` puede
+  // ser todavía la página anterior mientras la nueva está cargando.
+  useEffect(() => {
+    if (
+      !isSearching &&
+      !isPlaceholderData &&
+      !isFetching &&
+      data &&
+      data.products.length === 0 &&
+      page > 1
+    ) {
+      // En un tick, para no encadenar renders síncronos dentro del efecto.
+      const timer = setTimeout(() => {
+        setPage((current) => Math.max(1, current - 1))
+      }, 0)
+
+      return () => clearTimeout(timer)
     }
-  }, [page, debouncedSearch, isSearching, reloadKey])
+  }, [data, isFetching, isPlaceholderData, isSearching, page])
 
   // Al cambiar el texto de búsqueda siempre volvemos a la página 1.
   const setSearch = useCallback((value: string) => {
@@ -91,8 +69,23 @@ export function useProducts() {
     setPage(1)
   }, [])
 
-  // Las acciones (crear, editar, borrar) llaman a reload() para refrescar la lista.
-  const reload = useCallback(() => setReloadKey((key) => key + 1), [])
+  // Crear, editar o borrar invalida la caché para volver a pedir los datos.
+  const reload = useCallback(() => {
+    void queryClient.invalidateQueries({ queryKey: ['products'] })
+  }, [queryClient])
 
-  return { products, totalItems, page, setPage, search, setSearch, isSearching, loading, error, reload }
+  return {
+    products: data?.products ?? [],
+    totalItems: data?.totalItems ?? 0,
+    page,
+    setPage,
+    search,
+    setSearch,
+    isSearching,
+    loading: isPending || isFetching,
+    error: isError
+      ? 'No se pudo conectar con la API. ¿Está arrancada la API en el puerto 4000?'
+      : null,
+    reload,
+  }
 }
