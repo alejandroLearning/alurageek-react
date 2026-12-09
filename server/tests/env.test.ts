@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { parseEnv } from '../src/config/env'
+import { buildOAuthConfig } from '../src/config/oauth'
 
 const atlasUri = 'mongodb+srv://user:pass@cluster0.mongodb.net/alurageek'
 
@@ -65,5 +66,89 @@ describe('parseEnv', () => {
     expect(() => parseEnv({ CORS_ORIGIN: 'no-es-una-url' })).toThrow(
       /URLs http\(s\) separadas por comas/,
     )
+  })
+
+  it('deja OAuth sin configurar por defecto', () => {
+    const env = parseEnv({})
+
+    expect(env.GOOGLE_CLIENT_ID).toBeUndefined()
+    expect(env.GOOGLE_CLIENT_SECRET).toBeUndefined()
+    expect(env.GITHUB_CLIENT_ID).toBeUndefined()
+    expect(env.GITHUB_CLIENT_SECRET).toBeUndefined()
+  })
+
+  it('acepta cada proveedor con su par de credenciales', () => {
+    const env = parseEnv({
+      GOOGLE_CLIENT_ID: 'google-id',
+      GOOGLE_CLIENT_SECRET: 'google-secret',
+      GITHUB_CLIENT_ID: 'github-id',
+      GITHUB_CLIENT_SECRET: 'github-secret',
+    })
+
+    expect(env.GOOGLE_CLIENT_ID).toBe('google-id')
+    expect(env.GITHUB_CLIENT_SECRET).toBe('github-secret')
+  })
+
+  it('trata los valores vacíos como no configurados', () => {
+    const env = parseEnv({
+      GOOGLE_CLIENT_ID: '',
+      GOOGLE_CLIENT_SECRET: '  ',
+    })
+
+    expect(env.GOOGLE_CLIENT_ID).toBeUndefined()
+    expect(env.GOOGLE_CLIENT_SECRET).toBeUndefined()
+  })
+
+  it('exige client id y secret juntos', () => {
+    expect(() => parseEnv({ GOOGLE_CLIENT_ID: 'solo-id' })).toThrow(
+      /GOOGLE_CLIENT_ID y GOOGLE_CLIENT_SECRET deben configurarse juntos/,
+    )
+
+    expect(() => parseEnv({ GITHUB_CLIENT_SECRET: 'solo-secret' })).toThrow(
+      /GITHUB_CLIENT_ID y GITHUB_CLIENT_SECRET deben configurarse juntos/,
+    )
+  })
+
+  it('no exige OAuth en producción', () => {
+    const env = parseEnv({
+      NODE_ENV: 'production',
+      MONGODB_URI: atlasUri,
+      CORS_ORIGIN: 'https://alurageek.vercel.app',
+    })
+
+    expect(env.GOOGLE_CLIENT_ID).toBeUndefined()
+  })
+})
+
+describe('buildOAuthConfig', () => {
+  it('crea solo los proveedores completos', () => {
+    const config = buildOAuthConfig({
+      GOOGLE_CLIENT_ID: 'google-id',
+      GOOGLE_CLIENT_SECRET: 'google-secret',
+      GITHUB_CLIENT_ID: undefined,
+      GITHUB_CLIENT_SECRET: undefined,
+    })
+
+    expect(Object.keys(config.providers)).toEqual(['google'])
+    expect(config.providers.google).toMatchObject({
+      clientId: 'google-id',
+      pkce: true,
+      scope: 'openid email profile',
+    })
+  })
+
+  it('marca GitHub sin PKCE y con el scope de emails', () => {
+    const config = buildOAuthConfig({
+      GOOGLE_CLIENT_ID: undefined,
+      GOOGLE_CLIENT_SECRET: undefined,
+      GITHUB_CLIENT_ID: 'github-id',
+      GITHUB_CLIENT_SECRET: 'github-secret',
+    })
+
+    expect(config.providers.github).toMatchObject({
+      clientId: 'github-id',
+      pkce: false,
+      scope: 'user:email',
+    })
   })
 })

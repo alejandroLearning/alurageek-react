@@ -1,10 +1,14 @@
-import { Router, type CookieOptions, type Request, type Response } from 'express'
+import { Router, type Request, type Response } from 'express'
 import {
   loginInputSchema,
   registerInputSchema,
 } from '../../../shared/auth'
-import { isProduction } from '../config/env'
-import { SESSION_COOKIE_NAME, SESSION_TTL_MS } from '../config/session'
+import { SESSION_COOKIE_NAME } from '../config/session'
+import {
+  clearSessionCookie,
+  getSessionToken,
+  sessionCookieOptions,
+} from '../lib/sessionCookie'
 import { User, toAuthUserDto } from '../models/user'
 import {
   DUMMY_PASSWORD_HASH,
@@ -27,29 +31,6 @@ export const authRouter = Router()
 /** Respuesta idéntica para email nuevo y email ya registrado. */
 const REGISTER_ACCEPTED = { status: 'accepted' } as const
 
-function cookieOptions(): CookieOptions {
-  return {
-    httpOnly: true,
-    secure: isProduction,
-    sameSite: 'lax',
-    path: '/',
-    maxAge: SESSION_TTL_MS,
-  }
-}
-
-function clearSessionCookie(res: Response): void {
-  res.clearCookie(SESSION_COOKIE_NAME, {
-    httpOnly: true,
-    secure: isProduction,
-    sameSite: 'lax',
-    path: '/',
-  })
-}
-
-function getSessionToken(req: Request): string | undefined {
-  const token: unknown = req.cookies?.[SESSION_COOKIE_NAME]
-  return typeof token === 'string' && token.length > 0 ? token : undefined
-}
 
 /**
  * Evita fijación de sesión: al autenticarse se descarta la sesión previa.
@@ -119,7 +100,7 @@ authRouter.post('/register', async (req, res) => {
 
   await revokeCurrentSession(req)
   const { token } = await createSession(user._id)
-  res.cookie(SESSION_COOKIE_NAME, token, cookieOptions())
+  res.cookie(SESSION_COOKIE_NAME, token, sessionCookieOptions())
 
   res.status(202).json(REGISTER_ACCEPTED)
 })
@@ -163,7 +144,7 @@ authRouter.post('/login', async (req, res) => {
   await revokeCurrentSession(req)
 
   const { token } = await createSession(user._id)
-  res.cookie(SESSION_COOKIE_NAME, token, cookieOptions())
+  res.cookie(SESSION_COOKIE_NAME, token, sessionCookieOptions())
 
   res.json({ user: toAuthUserDto(user) })
 })

@@ -1,6 +1,7 @@
 import mongoose from 'mongoose'
 import { env } from '../config/env'
 import { LoginAttempt } from '../models/loginAttempt'
+import { OAuthState } from '../models/oauthState'
 import { Product } from '../models/product'
 import { Session } from '../models/session'
 import { User } from '../models/user'
@@ -35,6 +36,7 @@ export async function connectToDatabase(uri = env.MONGODB_URI): Promise<void> {
     User.init(),
     Session.init(),
     LoginAttempt.init(),
+    OAuthState.init(),
   ])
 }
 

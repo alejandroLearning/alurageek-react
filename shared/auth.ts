@@ -50,3 +50,12 @@ export interface AuthResponse {
 export interface RegisterResponse {
   status: 'accepted'
 }
+
+/** Proveedores OAuth que la API puede habilitar por configuración. */
+export const oauthProviders = ['google', 'github'] as const
+export type OAuthProvider = (typeof oauthProviders)[number]
+
+/** GET /api/auth/oauth/providers: solo aparecen los configurados. */
+export interface OAuthProvidersResponse {
+  providers: OAuthProvider[]
+}

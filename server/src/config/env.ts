@@ -20,32 +20,62 @@ function isValidOrigin(origin: string): boolean {
   }
 }
 
+/** Una variable opcional: el string vacío cuenta como no configurada. */
+const optionalSecret = z
+  .string()
+  .trim()
+  .optional()
+  .transform((value) => (value ? value : undefined))
+
 /**
  * Variables de entorno de la API.
  * Se validan al arrancar para fallar rápido si falta algo.
  */
-const envSchema = z.object({
-  NODE_ENV: z
-    .enum(['development', 'test', 'production'])
-    .default('development'),
-  PORT: z.coerce.number().int().positive().max(65_535).default(4000),
-  MONGODB_URI: z
-    .string()
-    .min(1)
-    .refine(
-      (value) => /^mongodb(\+srv)?:\/\//.test(value),
-      'Debe empezar por mongodb:// o mongodb+srv://',
-    )
-    .default('mongodb://127.0.0.1:27017/alurageek'),
-  CORS_ORIGIN: z
-    .string()
-    .default('http://localhost:5173,http://localhost:4173')
-    .transform(splitOrigins)
-    .refine(
-      (origins) => origins.length > 0 && origins.every(isValidOrigin),
-      'Debe contener URLs http(s) separadas por comas',
-    ),
-})
+const envSchema = z
+  .object({
+    NODE_ENV: z
+      .enum(['development', 'test', 'production'])
+      .default('development'),
+    PORT: z.coerce.number().int().positive().max(65_535).default(4000),
+    MONGODB_URI: z
+      .string()
+      .min(1)
+      .refine(
+        (value) => /^mongodb(\+srv)?:\/\//.test(value),
+        'Debe empezar por mongodb:// o mongodb+srv://',
+      )
+      .default('mongodb://127.0.0.1:27017/alurageek'),
+    CORS_ORIGIN: z
+      .string()
+      .default('http://localhost:5173,http://localhost:4173')
+      .transform(splitOrigins)
+      .refine(
+        (origins) => origins.length > 0 && origins.every(isValidOrigin),
+        'Debe contener URLs http(s) separadas por comas',
+      ),
+    // OAuth es opcional: si un proveedor no está configurado, sus rutas
+    // responden 503 y el frontend no muestra su botón.
+    GOOGLE_CLIENT_ID: optionalSecret,
+    GOOGLE_CLIENT_SECRET: optionalSecret,
+    GITHUB_CLIENT_ID: optionalSecret,
+    GITHUB_CLIENT_SECRET: optionalSecret,
+  })
+  .superRefine((value, ctx) => {
+    const pairs = [
+      ['GOOGLE', value.GOOGLE_CLIENT_ID, value.GOOGLE_CLIENT_SECRET],
+      ['GITHUB', value.GITHUB_CLIENT_ID, value.GITHUB_CLIENT_SECRET],
+    ] as const
+
+    for (const [provider, clientId, clientSecret] of pairs) {
+      if (Boolean(clientId) === Boolean(clientSecret)) continue
+
+      ctx.addIssue({
+        code: 'custom',
+        path: [`${provider}_CLIENT_SECRET`],
+        message: `${provider}_CLIENT_ID y ${provider}_CLIENT_SECRET deben configurarse juntos`,
+      })
+    }
+  })
 
 export type Env = z.infer<typeof envSchema>
 

@@ -49,7 +49,7 @@ sube al repositorio.
 | `npm test` | Tests del frontend |
 | `npm run check` | Lint + tipos + tests del frontend |
 | `npm run check:api` | Tipos + tests de la API |
-| `npm run smoke:prod` | Comprueba health, proxy, productos y rutas SPA en producción |
+| `npm run smoke:prod` | Comprueba health, proxy, productos, OAuth y rutas SPA en producción |
 
 ## API
 
@@ -67,6 +67,9 @@ sube al repositorio.
 | `POST` | `/api/auth/logout` | Cerrar la sesión actual |
 | `POST` | `/api/auth/logout-all` | Revocar todas las sesiones |
 | `GET` | `/api/auth/me` | Usuario de la sesión actual |
+| `GET` | `/api/auth/oauth/providers` | Proveedores OAuth habilitados |
+| `GET` | `/api/auth/oauth/:provider` | Inicia el consentimiento OAuth |
+| `GET` | `/api/auth/oauth/:provider/callback` | Callback del proveedor |
 
 Los precios se guardan como enteros en centavos (`priceCents`). Los errores
 siguen un formato JSON único (`invalid_body`, `invalid_id`, `not_found`, ...).
@@ -88,6 +91,30 @@ siguen un formato JSON único (`invalid_body`, `invalid_id`, `not_found`, ...).
 - El frontend ya usa estos endpoints: ver `features/auth`. El registro se
   confirma con `me` y las rutas privadas redirigen a `/login`.
 
+## OAuth (Google y GitHub)
+
+Flujo del bloque 10; los botones del frontend llegan en el bloque 11.
+
+1. El frontend navega a `/api/auth/oauth/{provider}?redirect=/cuenta`.
+2. La API crea un `state` de un solo uso, guarda solo su SHA-256 (caduca en
+   10 minutos) y lo liga a una cookie `httpOnly` `alurageek_oauth`.
+3. Google usa PKCE (`S256`). GitHub no soporta PKCE en sus OAuth Apps, así que
+   allí la protección es `state` ligado a cookie más el client secret.
+4. El callback valida `state` y cookie, canjea el código y exige un email
+   verificado (`email_verified` en Google, `verified` en el email de GitHub).
+5. Crea la cuenta o inicia sesión si el id del proveedor ya existe. Una cuenta
+   creada con OAuth puede vincular el otro proveedor si el email coincide.
+6. Rota la sesión (anti-fijación) y redirige solo a rutas internas.
+
+Una cuenta local con contraseña **no** se vincula automáticamente: se responde
+`account_exists`. Como el registro local no verifica el email, vincularla
+permitiría el secuestro previo de la cuenta. El vínculo explícito llegará con
+la verificación de email.
+
+Los errores vuelven a `/login?oauth=error&reason=...` con códigos cortos:
+`invalid_state`, `access_denied`, `missing_code`, `exchange_failed`,
+`profile_failed`, `email_unverified`, `account_exists` y `account_conflict`.
+
 ## Estructura
 
 ```
@@ -102,10 +129,10 @@ alurageek-react/
 │  ├─ pages/          HomePage y NotFoundPage
 │  └─ shared/         UI, layout, cliente HTTP y hooks reutilizables
 ├─ server/    API Express + Mongoose
-│  ├─ src/models/     modelos Product, User, Session y LoginAttempt
-│  ├─ src/routes/     health, products y auth
+│  ├─ src/models/     modelos Product, User, Session, LoginAttempt y OAuthState
+│  ├─ src/routes/     health, products, auth y oauth
 │  ├─ src/middleware/ CSRF por origen y rate limit
-│  ├─ src/services/   hashing, sesiones e intentos de login
+│  ├─ src/services/   hashing, sesiones, intentos, OAuth y cuentas OAuth
 │  ├─ src/scripts/    seed desde db.json
 │  └─ tests/          Vitest + Supertest + MongoDB en memoria
 ├─ shared/    tipos y esquemas Zod compartidos (products y auth)
@@ -152,6 +179,8 @@ de sesión (bloques 7+) funcionarán con `SameSite=Lax` y sin CORS en el navegad
   - `MONGODB_URI`: la cadena de Atlas.
   - `CORS_ORIGIN`: la URL de Vercel, por ejemplo
     `https://alurageek.vercel.app`. Puedes añadir varias separadas por comas.
+  - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GITHUB_CLIENT_ID` y
+    `GITHUB_CLIENT_SECRET`: opcionales; ver el apartado de OAuth.
 - Al terminar, abre `https://alurageek-api-alejandro.onrender.com/health`:
   debe responder `"db": "connected"`.
 - El servicio free se duerme por inactividad; la primera petición puede tardar
@@ -167,7 +196,27 @@ de sesión (bloques 7+) funcionarán con `SameSite=Lax` y sin CORS en el navegad
   a `/index.html`, para que `/login` o `/cuenta` funcionen al recargar.
 - Tras el primer deploy, copia la URL final y actualiza `CORS_ORIGIN` en Render.
 
-### 4. Datos iniciales
+### 4. OAuth (opcional)
+
+- Google Cloud Console → *OAuth consent screen* (tipo External; añade tu email
+  como test user) → *Credentials* → *OAuth client ID* (Web). Añade las redirect
+  URIs:
+  - `http://localhost:5173/api/auth/oauth/google/callback`
+  - `http://localhost:4173/api/auth/oauth/google/callback`
+  - `https://TU-APP.vercel.app/api/auth/oauth/google/callback`
+- GitHub → *Settings → Developer settings → OAuth Apps*. GitHub solo admite
+  una callback por app, así que crea dos:
+  - local, callback `http://localhost:5173/api/auth/oauth/github/callback`;
+  - producción, callback
+    `https://TU-APP.vercel.app/api/auth/oauth/github/callback`.
+- En local pega los pares en `server/.env`. En Render, añade las cuatro
+  variables (`*_CLIENT_ID` y `*_CLIENT_SECRET`). Si un par falta, ese proveedor
+  se desactiva: `/api/auth/oauth/providers` no lo lista y su ruta responde
+  `503 oauth_not_configured`.
+- El callback pasa por el proxy de Vercel para que la cookie siga siendo de
+  primer origen.
+
+### 5. Datos iniciales
 
 El seed ya se ejecutó contra Atlas en el bloque 2. Para recargar los 21
 productos desde `server/db.json`:
@@ -179,15 +228,15 @@ npm run seed:api
 El seed borra la colección antes de insertar. En producción exige `--force` de
 forma explícita.
 
-### 5. Verificar el despliegue
+### 6. Verificar el despliegue
 
 ```powershell
 npm run smoke:prod -- https://tu-app.vercel.app
 ```
 
 Comprueba a la vez el frontend, el proxy `/api`, el healthcheck, la lectura de
-productos y que `/login` sirve el HTML de la SPA. Si la API estaba dormida,
-espera unos segundos y repite.
+productos, los proveedores OAuth y que `/login` sirve el HTML de la SPA. Si la
+API estaba dormida, espera unos segundos y repite.
 
 > Las rutas de escritura siguen sin autenticación. No publiques el panel de
 > administración ni uses datos reales hasta completar los bloques de auth

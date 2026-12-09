@@ -55,6 +55,14 @@ try {
     throw new Error('La respuesta de /api/products no tiene el formato esperado')
   }
 
+  const providers = await getJson('/api/auth/oauth/providers')
+
+  if (!Array.isArray(providers.providers)) {
+    throw new Error(
+      'La respuesta de /api/auth/oauth/providers no tiene el formato esperado',
+    )
+  }
+
   // Comprueba que Vercel sirve index.html también en rutas del router.
   const loginHtml = await getHtml('/login')
 
@@ -65,6 +73,9 @@ try {
   console.log(`OK ${baseUrl}`)
   console.log(`  db: ${health.db}`)
   console.log(`  productos: ${products.pagination.total}`)
+  console.log(
+    `  oauth: ${providers.providers.length > 0 ? providers.providers.join(', ') : 'sin configurar'}`,
+  )
   console.log('  SPA: /login sirve index.html')
   console.log('  proxy /api y API de Render funcionando')
 } catch (error) {

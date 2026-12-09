@@ -26,7 +26,7 @@ Regla de trabajo:
 | Validación | Zod (esquemas compartidos en `shared/`) |
 | Contraseñas | argon2id |
 | Sesiones | Token opaco en cookie `httpOnly` + validación de `Origin` |
-| OAuth | Google + GitHub (`state` + PKCE) |
+| OAuth | Google + GitHub (`state` ligado a cookie; PKCE en Google) |
 | Pagos | Stripe modo test (Checkout alojado) |
 | Tests | Vitest + Supertest + `mongodb-memory-server`; Playwright para E2E |
 | CI | GitHub Actions |
@@ -90,10 +90,14 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
 - Colecciones implementadas: `products`, `users`, `sessions`, `loginattempts`.
   Previstas: `carts`, `orders`, `auditlogs`.
 - `User`: email único en minúsculas, hash argon2id, rol `user`/`admin`.
+  `passwordHash` es opcional (cuentas solo OAuth) y `googleId`/`githubId` son
+  únicos con índice `sparse`.
 - `Session`: token opaco en cookie; en Mongo solo el SHA-256 del token, con TTL.
 - `LoginAttempt`: clave SHA-256 del email, fallos, `lockedUntil` y TTL de 24 h.
-- `GET /api/auth/me`, `POST /api/auth/register`, `login`, `logout` y
-  `logout-all` implementados.
+- `OAuthState`: SHA-256 del `state`, proveedor, `codeVerifier` opcional,
+  `webOrigin`, `returnTo` y TTL de 10 min; se consume al usarlo.
+- `GET /api/auth/me`, `POST /api/auth/register`, `login`, `logout`,
+  `logout-all` y `GET /api/auth/oauth/*` implementados.
 - CSRF por validación de `Origin`/`Referer`; rate limit con
   `express-rate-limit` (memoria, suficiente para una instancia free).
 ## Seguridad
@@ -106,7 +110,12 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
   una IP de cliente estable; así no se elude rotando IPs.
 - Validación Zod en todos los endpoints; sanitización contra inyección NoSQL.
 - Helmet, CSP, CORS con allowlist, límite de body.
-- OAuth con `state` + PKCE y validación de `email_verified`.
+- OAuth con `state` de un solo uso ligado a cookie, SHA-256 en Mongo y TTL de
+  10 min; PKCE S256 en Google (GitHub no lo soporta en OAuth Apps).
+- Solo se aceptan emails verificados por el proveedor. Una cuenta local con
+  contraseña no se vincula automáticamente (`account_exists`) hasta que exista
+  verificación de email, para evitar el secuestro previo de cuentas.
+- `returnTo` de OAuth limitado a rutas internas; sin redirecciones abiertas.
 - Secretos solo en variables de entorno; logs sin PII.
 - `npm audit` y Dependabot en CI.
 
@@ -152,6 +161,13 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
 - `DUMMY_PASSWORD_HASH` en el login para igualar el tiempo entre email existente
   e inexistente.
 - El registro devuelve `409 email_taken`; se endurece en el bloque 8.
+- OAuth backend: `/api/auth/oauth/providers` y `/:provider[/callback]`,
+  `OAuthState` con TTL, PKCE en Google, emails verificados, vinculación entre
+  proveedores OAuth y `returnTo` solo interno.
+- Las cookies de sesión y de OAuth comparten opciones en
+  `server/src/lib/sessionCookie.ts`.
+- `createApp({ oauth })` permite inyectar proveedores de prueba; sin
+  credenciales, `/providers` devuelve `[]` y el proveedor responde 503.
 - Frontend del bloque 9: `BrowserRouter`, rutas `/`, `/login`, `/register`,
   `/cuenta` y 404; sesión con TanStack Query (`['auth', 'me']`, `401` → `null`),
   `GuestOnly`/`RequireAuth` y cliente HTTP compartido en `shared/lib/http.ts`.

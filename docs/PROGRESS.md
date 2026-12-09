@@ -4,11 +4,13 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 
 ## Estado actual
 
-- Bloques 0, 1, 2, 3, 4, 5, 6, 7, 8 y 9 completados.
+- Bloques 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 y 10 completados.
 - Frontend desplegado en https://alurageek-react.vercel.app y API en
   https://alurageek-api-alejandro.onrender.com.
 - Auth backend listo: registro, login, logout, `logout-all`, `me`, argon2id,
   sesión opaca, CSRF por origen, rate limit y bloqueo progresivo.
+- OAuth backend listo para Google y GitHub: `state` de un solo uso, PKCE en
+  Google, email verificado y vinculación segura con cuentas OAuth.
 - Frontend con React Router: `/`, `/login`, `/register`, `/cuenta` y 404;
   sesión con `GET /api/auth/me`, rutas privadas y navegación de cuenta.
 - La app lee y escribe productos únicamente contra la API Express.
@@ -29,7 +31,7 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 - [x] 7. Auth: usuarios, registro, login y sesión
 - [x] 8. Auth: CSRF, rate limit, bloqueo y revocación
 - [x] 9. Frontend: router, sesión, login y rutas protegidas
-- [ ] 10. OAuth: Google y GitHub
+- [x] 10. OAuth: Google y GitHub
 - [ ] 11. OAuth frontend
 - [ ] 12. Roles y panel admin
 - [ ] 13. i18n es/en
@@ -41,9 +43,55 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 
 ## Siguiente paso
 
-Bloque 10: OAuth con Google y GitHub. Antes de empezar hay que crear las apps
-OAuth, guardar `client id`/`secret` en Render y definir las URLs de callback.
-El frontend ya tiene los huecos de login preparados para añadir los botones.
+Bloque 11: botones de OAuth en el frontend. Consultar
+`GET /api/auth/oauth/providers` y mostrar solo los proveedores configurados;
+navegar con `window.location.assign` a `/api/auth/oauth/{provider}?redirect=...`
+y leer `?oauth=error&reason=...` al volver a `/login`. Para probar el flujo
+real hacen falta las credenciales de Google y GitHub (ver README).
+
+## Notas del bloque 10
+
+- Endpoints:
+  - `GET /api/auth/oauth/providers`: lista solo los proveedores configurados.
+  - `GET /api/auth/oauth/:provider`: crea el `state` y redirige al proveedor.
+  - `GET /api/auth/oauth/:provider/callback`: valida, canjea y crea sesión.
+- `state`:
+  - 32 bytes aleatorios en una cookie `httpOnly` `alurageek_oauth`
+    (`SameSite=Lax`, `Path=/api/auth/oauth`, 10 minutos).
+  - En Mongo (`OAuthState`) solo el SHA-256; se consume con `findOneAndDelete`
+    y se filtra por `expiresAt`, así que no se puede reutilizar.
+  - El registro guarda `webOrigin` y `returnTo`; el callback reconstruye la
+    `redirect_uri` con ese origen.
+- PKCE:
+  - Google usa `S256` (verifier aleatorio guardado junto al state).
+  - GitHub no soporta PKCE en OAuth Apps; se documenta y se mantiene `state`
+    ligado a cookie + client secret.
+- Emails:
+  - Google: `email_verified === true` en el userinfo de OpenID Connect.
+  - GitHub: se lee `/user/emails` con scope `user:email` y se exige
+    `verified`; se prefiere el primario.
+- Vinculación (`services/oauthAccounts.ts`):
+  - Mismo id de proveedor → inicia sesión en esa cuenta.
+  - Cuenta creada con OAuth + mismo email verificado → añade el otro proveedor.
+  - Cuenta local con contraseña → `account_exists`: no se vincula sola para
+    evitar el secuestro previo mientras el registro local no verifique emails.
+- Errores: redirección 302 a `/login?oauth=error&reason=...` con
+  `invalid_state`, `access_denied`, `missing_code`, `exchange_failed`,
+  `profile_failed`, `email_unverified`, `account_exists`, `account_conflict`.
+- `returnTo` solo acepta rutas internas (`new URL` contra una base ficticia);
+  se descartan `https://...` y `//otro-dominio`.
+- Anti-fijación: el callback revoca la sesión previa de la cookie antes de crear
+  la nueva.
+- Variables nuevas y opcionales: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
+  `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`; se validan por pares.
+- Rate limit propio de `/api/auth/oauth`: 60 peticiones/15 min y cliente.
+- Sin credenciales, `/providers` devuelve `[]` y las rutas responden
+  `503 oauth_not_configured`.
+- Tests de la API: 94 en 9 archivos (21 nuevos de OAuth y configuración).
+- Verificado en local: `npm run check` y `npm run build`; flujo completo con
+  `fetch` simulado (Google y GitHub, PKCE, errores, conflicto y reutilización).
+- Pendiente: probar el consentimiento real de Google y GitHub cuando existan
+  credenciales en Render y en `server/.env` (bloque 11).
 
 ## Notas del bloque 9
 

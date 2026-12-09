@@ -4,17 +4,25 @@ import express, { type ErrorRequestHandler } from 'express'
 import helmet from 'helmet'
 import mongoose from 'mongoose'
 import { env, isProduction } from './config/env'
+import { buildOAuthConfig, type OAuthConfig } from './config/oauth'
 import { createOriginCheck } from './middleware/originCheck'
 import { createRateLimiter } from './middleware/rateLimit'
 import { authRouter } from './routes/auth'
 import { healthRouter } from './routes/health'
+import { createOAuthRouter } from './routes/oauth'
 import { productsRouter } from './routes/products'
 
 // Los tests no deben chocar con los límites; el middleware se prueba aparte.
 const limitScale = env.NODE_ENV === 'test' ? 1000 : 1
 
-export function createApp(): express.Express {
+export interface CreateAppOptions {
+  /** Permite probar OAuth con proveedores falsos sin tocar process.env. */
+  oauth?: OAuthConfig
+}
+
+export function createApp(options: CreateAppOptions = {}): express.Express {
   const app = express()
+  const oauth = options.oauth ?? buildOAuthConfig(env)
 
   app.disable('x-powered-by')
   app.set('trust proxy', 1)
@@ -33,6 +41,10 @@ export function createApp(): express.Express {
     limit: 20 * limitScale,
     skipSuccessfulRequests: true,
   })
+  const oauthLimiter = createRateLimiter({
+    windowMs: 15 * 60 * 1000,
+    limit: 60 * limitScale,
+  })
 
   app.use(helmet())
   app.use(
@@ -50,10 +62,12 @@ export function createApp(): express.Express {
   app.use('/api', generalLimiter)
   app.use('/api/auth/register', registerLimiter)
   app.use('/api/auth/login', loginLimiter)
+  app.use('/api/auth/oauth', oauthLimiter)
 
   // Render comprueba la raíz; el frontend usa /api a través del proxy de Vercel.
   app.use('/health', healthRouter)
   app.use('/api/health', healthRouter)
+  app.use('/api/auth/oauth', createOAuthRouter(oauth, env.CORS_ORIGIN))
   app.use('/api/auth', authRouter)
   app.use('/api/products', productsRouter)
 
