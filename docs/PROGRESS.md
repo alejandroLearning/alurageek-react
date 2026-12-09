@@ -72,7 +72,12 @@ El frontend ya tiene los huecos de login preparados para añadir los botones.
 - Verificado en local el 2026-12-09 con `npm run preview` + API real:
   `/login` sirve la SPA, registro `202`, `me` `200`, `Origin` ajeno `403`.
   Usuario de prueba eliminado después.
-- Pendiente de verificar en producción tras el despliegue.
+- Verificado en producción el 2026-12-09 tras desplegar:
+  - `/login` y `/cuenta` sirven el `index.html` de la SPA (antes `/login` daba 404).
+  - registro `202`, `me` `200`, `logout-all` `204`, `me` posterior `401`,
+    login `200` y contraseña incorrecta `401 invalid_credentials`.
+  - Smoke OK: Mongo conectado y 22 productos.
+  - Usuario de prueba y su intento de login eliminados de Atlas.
 
 ## Notas del bloque 8
 
