@@ -90,6 +90,11 @@ real hacen falta las credenciales de Google y GitHub (ver README).
 - Tests de la API: 94 en 9 archivos (21 nuevos de OAuth y configuración).
 - Verificado en local: `npm run check` y `npm run build`; flujo completo con
   `fetch` simulado (Google y GitHub, PKCE, errores, conflicto y reutilización).
+- Verificado en producción el 2026-12-09:
+  - smoke OK con `oauth: sin configurar` y 22 productos.
+  - `/api/auth/oauth/providers` devuelve `{"providers":[]}`.
+  - Google y GitHub responden `503 oauth_not_configured` hasta configurar.
+  - El resto de auth sigue igual (`me` sin sesión `401`).
 - Pendiente: probar el consentimiento real de Google y GitHub cuando existan
   credenciales en Render y en `server/.env` (bloque 11).
 
