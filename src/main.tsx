@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
+import { BrowserRouter } from 'react-router-dom'
 
 // Estilos globales, en el mismo orden en que estaban en tu index.html original.
 import './styles/reset.css'
@@ -10,6 +11,7 @@ import './styles/modal.css'
 import './styles/lightbox.css'
 import './styles/speaker.css'
 import './styles/app.css'
+import './styles/auth.css'
 
 import App from './App'
 import { queryClient } from './shared/lib/queryClient'
@@ -21,7 +23,9 @@ if (!rootElement) throw new Error('No se encontró el elemento #root')
 createRoot(rootElement).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <App />
+      <BrowserRouter>
+        <App />
+      </BrowserRouter>
     </QueryClientProvider>
   </StrictMode>,
 )

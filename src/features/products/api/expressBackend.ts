@@ -1,7 +1,7 @@
 import type { ProductDto, ProductListResponse } from '@shared/products'
 import { API_URL } from '@/shared/config'
+import { requestJson } from '@/shared/lib/http'
 import type { Product, ProductInput } from '../types'
-import { requestJson } from './http'
 
 export interface ProductPage {
   products: Product[]

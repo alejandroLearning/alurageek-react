@@ -1,0 +1,97 @@
+import { useState } from 'react'
+import type { FormEvent } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { loginInputSchema } from '@shared/auth'
+import AuthField from '../components/AuthField'
+import { useLogin } from '../hooks/useAuth'
+import { authErrorMessage, fieldErrorsOf } from '../lib/errors'
+
+interface LocationState {
+  from?: { pathname?: string }
+}
+
+export default function LoginPage() {
+  const navigate = useNavigate()
+  const location = useLocation()
+  const login = useLogin()
+
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+
+  const from = (location.state as LocationState | null)?.from?.pathname
+  const destination = from?.startsWith('/') ? from : '/'
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+
+    const parsed = loginInputSchema.safeParse({ email, password })
+
+    if (!parsed.success) {
+      setFieldErrors(fieldErrorsOf(parsed.error))
+      return
+    }
+
+    setFieldErrors({})
+
+    try {
+      await login.mutateAsync(parsed.data)
+      navigate(destination, { replace: true })
+    } catch {
+      // El error se muestra desde el estado de la mutación.
+    }
+  }
+
+  return (
+    <section className="auth-page">
+      <div className="auth-card">
+        <h2 className="auth-title">Ingresar</h2>
+        <p className="auth-text">
+          Usa tu email y contraseña para volver a tu cuenta.
+        </p>
+
+        <form className="auth-form" onSubmit={handleSubmit} noValidate>
+          <AuthField
+            id="login-email"
+            label="Email"
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={setEmail}
+            error={fieldErrors.email}
+            disabled={login.isPending}
+          />
+
+          <AuthField
+            id="login-password"
+            label="Contraseña"
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={setPassword}
+            error={fieldErrors.password}
+            disabled={login.isPending}
+          />
+
+          {login.isError && (
+            <p className="auth-error" role="alert">
+              {authErrorMessage(login.error)}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            className="auth-submit"
+            disabled={login.isPending}
+          >
+            {login.isPending ? 'Ingresando…' : 'Ingresar'}
+          </button>
+        </form>
+
+        <p className="auth-switch">
+          ¿No tienes cuenta? <Link to="/register">Crear una cuenta</Link>
+        </p>
+      </div>
+    </section>
+  )
+}

@@ -1,7 +1,7 @@
 # Decisiones del proyecto
 
 Registro breve para que las próximas sesiones no tengan que reinvestigar lo ya decidido.
-Última actualización: 2026-12-08.
+Última actualización: 2026-12-09.
 
 ## Objetivo
 
@@ -71,7 +71,8 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
   producción (proxy de Vercel). No se configura una URL absoluta en el navegador.
 - En producción el arranque exige `MONGODB_URI` y `CORS_ORIGIN` y rechaza Mongo
   local. Es preferible fallar al desplegar que arrancar con valores de desarrollo.
-- `npm run smoke:prod -- <url>` verifica health, proxy y lectura de productos.
+- `npm run smoke:prod -- <url>` verifica health, proxy, lectura de productos y
+  que las rutas del router (`/login`) devuelven el `index.html` de la SPA.
 - Render free se duerme por inactividad; se acepta el arranque en frío de 30–60 s.
 - Atlas permite `0.0.0.0/0` porque Render free no ofrece IPs de salida fijas; se
   compensa con contraseña larga y usuario limitado a `alurageek`.
@@ -95,7 +96,6 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
   `logout-all` implementados.
 - CSRF por validación de `Origin`/`Referer`; rate limit con
   `express-rate-limit` (memoria, suficiente para una instancia free).
-
 ## Seguridad
 
 - Cookies `httpOnly`, `Secure`, `SameSite=Lax`; jamás tokens en `localStorage`.
@@ -152,3 +152,10 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
 - `DUMMY_PASSWORD_HASH` en el login para igualar el tiempo entre email existente
   e inexistente.
 - El registro devuelve `409 email_taken`; se endurece en el bloque 8.
+- Frontend del bloque 9: `BrowserRouter`, rutas `/`, `/login`, `/register`,
+  `/cuenta` y 404; sesión con TanStack Query (`['auth', 'me']`, `401` → `null`),
+  `GuestOnly`/`RequireAuth` y cliente HTTP compartido en `shared/lib/http.ts`.
+- El registro del frontend confirma la sesión con `me` porque la API responde
+  `202` tanto para email nuevo como existente; sin sesión muestra aviso neutro.
+- `vercel.json` reescribe el resto de rutas a `/index.html` para las recargas
+  del router (Vercel sirve primero los archivos estáticos).

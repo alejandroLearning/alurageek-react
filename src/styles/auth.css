@@ -1,0 +1,303 @@
+/* Header con navegación de cuenta: marca centrada y enlaces a la derecha. */
+.header__content {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    justify-content: initial;
+}
+
+.header__brand {
+    grid-column: 2;
+    justify-self: center;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.header__nav {
+    grid-column: 3;
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    font: var(--font-weight-semibold) 0.78rem var(--font-family-ibm-plex);
+    color: #ffd7e2;
+}
+
+.header__link {
+    padding: 0.45rem 0.65rem;
+    border-radius: 0.45rem;
+    transition: background-color 0.15s ease;
+}
+
+.header__link:hover,
+.header__link--active {
+    background-color: #ffffff26;
+    color: #ffffff;
+}
+
+.header__user {
+    max-width: 16rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #9ff3ef;
+    font-size: 0.75rem;
+}
+
+.header__user:hover {
+    text-decoration: underline;
+}
+
+.header__button {
+    padding: 0.45rem 0.7rem;
+    border-radius: 0.45rem;
+    background-color: #ffffff1f;
+    color: #ffd7e2;
+    cursor: pointer;
+    font: var(--font-weight-semibold) 0.75rem var(--font-family-ibm-plex);
+    transition: background-color 0.15s ease;
+}
+
+.header__button:hover:not(:disabled) {
+    background-color: #ffffff33;
+}
+
+.header__button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.header__status {
+    color: #e3d4e0;
+    font-size: 0.75rem;
+}
+
+/* Páginas de auth y cuenta */
+.auth-page {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 3rem 1.25rem 4rem;
+}
+
+.auth-card {
+    width: min(100%, 28rem);
+    padding: 2rem;
+    border: 0.0625rem solid #ffffff26;
+    border-radius: 0.9rem;
+    background-color: #2a1830d9;
+    box-shadow: #00000059 0.6rem 0.6rem 1.2rem;
+    color: #f4eaf3;
+}
+
+.auth-title {
+    font: var(--font-weight-normal) 1rem/1.7 var(--font-family-press-start);
+    color: var(--header-footer-color);
+    text-shadow: 0 0 0.4rem #ffc6d5a6;
+}
+
+.auth-text {
+    margin-top: 0.75rem;
+    font: var(--font-weight-normal) 0.95rem/1.5 var(--font-family-ibm-plex);
+    color: #e3d4e0;
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+    margin-top: 1.5rem;
+}
+
+.auth-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.auth-field label {
+    font: var(--font-weight-semibold) 0.8rem var(--font-family-ibm-plex);
+    letter-spacing: 0.04rem;
+    color: #ffd7e2;
+}
+
+.auth-input {
+    width: 100%;
+    height: 3.1rem;
+    padding: 0 1rem;
+    border: 0.125rem solid #7066e0;
+    border-radius: 0.6rem;
+    background-color: #ffffff12;
+    color: #ffffff;
+    font: var(--font-weight-medium) 1rem var(--font-family-ibm-plex);
+}
+
+.auth-input:focus {
+    border-color: #b18cff;
+    box-shadow: 0 0 0 0.2rem #7c70f855;
+    outline: none;
+}
+
+.auth-input:disabled {
+    opacity: 0.6;
+}
+
+.auth-input--error {
+    border-color: #ff7a9c;
+}
+
+.auth-hint {
+    font: var(--font-weight-normal) 0.75rem var(--font-family-ibm-plex);
+    color: #cdbccb;
+}
+
+.auth-field-error {
+    font: var(--font-weight-normal) 0.78rem var(--font-family-ibm-plex);
+    color: #ff9db6;
+}
+
+.auth-error {
+    padding: 0.75rem 1rem;
+    border: 0.0625rem solid #ff4d6d66;
+    border-radius: 0.5rem;
+    background-color: #ff4d6d22;
+    color: #ffb3c1;
+    font: var(--font-weight-normal) 0.85rem/1.4 var(--font-family-ibm-plex);
+}
+
+.auth-notice {
+    padding: 0.75rem 1rem;
+    border: 0.0625rem solid #0e939066;
+    border-radius: 0.5rem;
+    background-color: #0e939022;
+    color: #a9f4f1;
+    font: var(--font-weight-normal) 0.85rem/1.4 var(--font-family-ibm-plex);
+}
+
+.auth-submit {
+    width: 100%;
+    min-height: 3.2rem;
+    border-radius: 0.6rem;
+    background-color: #0e9390b3;
+    box-shadow: #00000040 0.4rem 0.4rem 0.5rem, #2cf4fb40 0.1rem 0.1rem 0.4rem inset;
+    color: #ffffff;
+    cursor: pointer;
+    font: var(--font-weight-semibold) 0.95rem var(--font-family-ibm-plex);
+    transition: filter 0.15s ease;
+}
+
+.auth-submit:hover:not(:disabled) {
+    filter: brightness(1.12);
+}
+
+.auth-submit:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.auth-submit--danger {
+    background-color: #b3244db3;
+    box-shadow: #00000040 0.4rem 0.4rem 0.5rem, #ff8fa840 0.1rem 0.1rem 0.4rem inset;
+}
+
+.auth-switch {
+    margin-top: 1.25rem;
+    text-align: center;
+    font: var(--font-weight-normal) 0.82rem/1.5 var(--font-family-ibm-plex);
+    color: #e3d4e0;
+}
+
+.auth-switch a,
+.auth-back {
+    color: #9ff3ef;
+    text-decoration: underline;
+    text-underline-offset: 0.15rem;
+}
+
+.auth-back {
+    display: inline-block;
+    margin-top: 1.5rem;
+    font: var(--font-weight-semibold) 0.85rem var(--font-family-ibm-plex);
+}
+
+.account-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-top: 1.5rem;
+}
+
+.account-list div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.account-list dt {
+    font: var(--font-weight-semibold) 0.72rem var(--font-family-ibm-plex);
+    letter-spacing: 0.06rem;
+    text-transform: uppercase;
+    color: #cdbccb;
+}
+
+.account-list dd {
+    font: var(--font-weight-medium) 0.95rem var(--font-family-ibm-plex);
+    color: #ffffff;
+    overflow-wrap: anywhere;
+}
+
+.account-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+}
+
+.page-loader {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 4rem 1rem;
+    color: #ffd7e2;
+    font: var(--font-weight-normal) 0.9rem var(--font-family-ibm-plex);
+}
+
+.header__link:focus-visible,
+.header__button:focus-visible,
+.header__user:focus-visible,
+.auth-submit:focus-visible,
+.auth-back:focus-visible,
+.auth-switch a:focus-visible {
+    outline: 0.125rem solid #9ff3ef;
+    outline-offset: 0.15rem;
+}
+
+@media (max-width: 720px) {
+    .header__content {
+        grid-template-columns: 1fr;
+        height: auto;
+        gap: 0.5rem;
+        padding: 1rem;
+    }
+
+    .header__brand {
+        grid-column: 1;
+    }
+
+    .header__nav {
+        grid-column: 1;
+        justify-self: center;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .header__user {
+        max-width: 14rem;
+    }
+
+    .auth-card {
+        padding: 1.5rem;
+    }
+}

@@ -7,6 +7,10 @@
     {
       "source": "/api/:path*",
       "destination": "https://alurageek-api-alejandro.onrender.com/api/:path*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
     }
   ]
 }

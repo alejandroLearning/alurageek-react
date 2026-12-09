@@ -1,9 +1,13 @@
 import LordIcon from './LordIcon'
 
+interface SpinnerProps {
+  label?: string
+}
+
 // Indicador de carga: se muestra mientras llegan los datos de la API.
-export default function Spinner() {
+export default function Spinner({ label = 'Cargando productos' }: SpinnerProps) {
   return (
-    <div className="loading-spinner" role="status" aria-label="Cargando productos">
+    <div className="loading-spinner" role="status" aria-label={label}>
       <LordIcon
         src="https://cdn.lordicon.com/jxhgzthg.json"
         trigger="loop"

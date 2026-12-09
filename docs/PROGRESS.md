@@ -4,11 +4,13 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 
 ## Estado actual
 
-- Bloques 0, 1, 2, 3, 4, 5, 6, 7 y 8 completados.
+- Bloques 0, 1, 2, 3, 4, 5, 6, 7, 8 y 9 completados.
 - Frontend desplegado en https://alurageek-react.vercel.app y API en
   https://alurageek-api-alejandro.onrender.com.
 - Auth backend listo: registro, login, logout, `logout-all`, `me`, argon2id,
   sesión opaca, CSRF por origen, rate limit y bloqueo progresivo.
+- Frontend con React Router: `/`, `/login`, `/register`, `/cuenta` y 404;
+  sesión con `GET /api/auth/me`, rutas privadas y navegación de cuenta.
 - La app lee y escribe productos únicamente contra la API Express.
 - `json-server`, mockAPI y el despliegue a GitHub Pages se retiraron del proyecto.
 - Los campos de producto son `name`, `priceCents` e `imageUrl` en toda la UI.
@@ -26,7 +28,7 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 - [x] 6. Despliegue: Atlas + Render + proxy en Vercel
 - [x] 7. Auth: usuarios, registro, login y sesión
 - [x] 8. Auth: CSRF, rate limit, bloqueo y revocación
-- [ ] 9. Frontend: router, sesión, login y rutas protegidas
+- [x] 9. Frontend: router, sesión, login y rutas protegidas
 - [ ] 10. OAuth: Google y GitHub
 - [ ] 11. OAuth frontend
 - [ ] 12. Roles y panel admin
@@ -39,9 +41,38 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 
 ## Siguiente paso
 
-Bloque 9: router en el frontend, sesión con `GET /api/auth/me`, formularios de
-registro/login y rutas protegidas. Recordar que el registro ahora responde
-`202 { status: 'accepted' }` y la sesión se confirma consultando `me`.
+Bloque 10: OAuth con Google y GitHub. Antes de empezar hay que crear las apps
+OAuth, guardar `client id`/`secret` en Render y definir las URLs de callback.
+El frontend ya tiene los huecos de login preparados para añadir los botones.
+
+## Notas del bloque 9
+
+- `react-router-dom` con `BrowserRouter` en `main.tsx`; estilos nuevos en
+  `src/styles/auth.css`.
+- Rutas:
+  - `/`: página principal (formulario y listado de productos).
+  - `/login` y `/register`: solo invitados; con sesión redirigen a `/cuenta`.
+  - `/cuenta`: protegida; sin sesión redirige a `/login` guardando el origen.
+  - `*`: página 404.
+- Estado de sesión con TanStack Query (`['auth', 'me']`) y `GET /api/auth/me`:
+  - `401` se traduce a `null` (no es un error); otros fallos muestran reintento.
+  - Login y registro actualizan la caché; logout la limpia aunque la API falle.
+  - Registro: como la API responde `202`, después se consulta `me` para saber si
+    hubo sesión. Si no la hubo, se muestra un aviso neutro (sin enumeración).
+- Cliente HTTP compartido en `src/shared/lib/http.ts` (antes vivía en
+  `features/products/api`) y envía `credentials: 'same-origin'`.
+- Header con marca, email del usuario, `Salir` y enlaces de acceso; el layout
+  común es `MainLayout` (header + main + footer).
+- Validación de formularios con `shared/auth.ts` antes de llamar a la API;
+  errores de la API traducidos en `features/auth/lib/errors.ts`.
+- `vercel.json` reescribe cualquier ruta a `/index.html` (después de `/api/*`)
+  para que `/login` y `/cuenta` funcionen al recargar.
+- `npm run smoke:prod` comprueba además que `/login` devuelve el HTML de la SPA.
+- Tests del frontend: 96 en 17 archivos (28 nuevos de auth, Header y rutas).
+- Verificado en local el 2026-12-09 con `npm run preview` + API real:
+  `/login` sirve la SPA, registro `202`, `me` `200`, `Origin` ajeno `403`.
+  Usuario de prueba eliminado después.
+- Pendiente de verificar en producción tras el despliegue.
 
 ## Notas del bloque 8
 

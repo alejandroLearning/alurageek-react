@@ -25,7 +25,10 @@ export const registerInputSchema = z.object({
 /** Cuerpo de POST /api/auth/login. */
 export const loginInputSchema = z.object({
   email: emailSchema,
-  password: z.string().min(1).max(128),
+  password: z
+    .string()
+    .min(1, 'Escribe tu contraseña')
+    .max(128, 'La contraseña no puede superar 128 caracteres'),
 })
 
 export type RegisterInput = z.infer<typeof registerInputSchema>

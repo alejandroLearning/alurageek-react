@@ -49,7 +49,7 @@ sube al repositorio.
 | `npm test` | Tests del frontend |
 | `npm run check` | Lint + tipos + tests del frontend |
 | `npm run check:api` | Tipos + tests de la API |
-| `npm run smoke:prod` | Comprueba health, proxy y productos en producción |
+| `npm run smoke:prod` | Comprueba health, proxy, productos y rutas SPA en producción |
 
 ## API
 
@@ -85,7 +85,8 @@ siguen un formato JSON único (`invalid_body`, `invalid_id`, `not_found`, ...).
   (email): 5 fallos → 1 min, 10 → 5 min, 15 → 30 min.
 - `POST /api/auth/logout-all` revoca todas las sesiones; login y registro
   renuevan la sesión de la cookie.
-- No conectar formularios de auth en el frontend hasta el bloque 9.
+- El frontend ya usa estos endpoints: ver `features/auth`. El registro se
+  confirma con `me` y las rutas privadas redirigen a `/login`.
 
 ## Estructura
 
@@ -97,7 +98,9 @@ alurageek-react/
 │  │  ├─ components/  formulario, lista, tarjetas, modal
 │  │  ├─ hooks/       lectura (TanStack Query) y acciones
 │  │  └─ lib/         validaciones, formato y alertas
-│  └─ shared/         UI y hooks reutilizables
+│  ├─ features/auth/  API, hooks de sesión, rutas y páginas de cuenta
+│  ├─ pages/          HomePage y NotFoundPage
+│  └─ shared/         UI, layout, cliente HTTP y hooks reutilizables
 ├─ server/    API Express + Mongoose
 │  ├─ src/models/     modelos Product, User, Session y LoginAttempt
 │  ├─ src/routes/     health, products y auth
@@ -160,7 +163,8 @@ de sesión (bloques 7+) funcionarán con `SameSite=Lax` y sin CORS en el navegad
   build y la salida `dist`.
 - No hace falta configurar `VITE_API_URL`: la app usa `/api` por defecto.
 - `vercel.json` reescribe `/api/:path*` hacia
-  `https://alurageek-api-alejandro.onrender.com/api/:path*`.
+  `https://alurageek-api-alejandro.onrender.com/api/:path*` y el resto de rutas
+  a `/index.html`, para que `/login` o `/cuenta` funcionen al recargar.
 - Tras el primer deploy, copia la URL final y actualiza `CORS_ORIGIN` en Render.
 
 ### 4. Datos iniciales
@@ -181,8 +185,9 @@ forma explícita.
 npm run smoke:prod -- https://tu-app.vercel.app
 ```
 
-Comprueba a la vez el frontend, el proxy `/api`, el healthcheck y la lectura de
-productos. Si la API estaba dormida, espera unos segundos y repite.
+Comprueba a la vez el frontend, el proxy `/api`, el healthcheck, la lectura de
+productos y que `/login` sirve el HTML de la SPA. Si la API estaba dormida,
+espera unos segundos y repite.
 
 > Las rutas de escritura siguen sin autenticación. No publiques el panel de
 > administración ni uses datos reales hasta completar los bloques de auth

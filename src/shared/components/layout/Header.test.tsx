@@ -1,0 +1,64 @@
+import { screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { emptyResponse, jsonResponse } from '@/test/mocks'
+import { renderWithProviders } from '@/test/renderWithProviders'
+import Header from './Header'
+
+const user = {
+  id: '1',
+  email: 'ana@example.com',
+  role: 'user' as const,
+  createdAt: '2026-12-09T00:00:00.000Z',
+}
+
+const fetchMock = vi.fn()
+
+beforeEach(() => {
+  fetchMock.mockReset()
+  vi.stubGlobal('fetch', fetchMock)
+})
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
+
+describe('Header', () => {
+  it('muestra los accesos cuando no hay sesión', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ error: 'unauthorized' }, 401))
+
+    renderWithProviders(<Header />)
+
+    expect(
+      await screen.findByRole('link', { name: 'Ingresar' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: 'Crear cuenta' }),
+    ).toBeInTheDocument()
+  })
+
+  it('muestra el email y cierra la sesión', async () => {
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse({ user }))
+      .mockResolvedValueOnce(emptyResponse())
+
+    const userEventApi = userEvent.setup()
+    renderWithProviders(<Header />)
+
+    expect(await screen.findByText(user.email)).toBeInTheDocument()
+
+    await userEventApi.click(screen.getByRole('button', { name: 'Salir' }))
+
+    expect(
+      await screen.findByRole('link', { name: 'Ingresar' }),
+    ).toBeInTheDocument()
+
+    const logoutCall = fetchMock.mock.calls.find(([url]) =>
+      String(url).endsWith('/auth/logout'),
+    )
+
+    expect(logoutCall?.[1]).toEqual(
+      expect.objectContaining({ method: 'POST' }),
+    )
+  })
+})

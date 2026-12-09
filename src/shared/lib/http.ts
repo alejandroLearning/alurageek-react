@@ -41,6 +41,8 @@ export async function requestJson<T>(
 ): Promise<T> {
   const response = await fetch(`${baseUrl}${path}`, {
     method,
+    // La sesión vive en una cookie httpOnly: hay que enviarla en cada petición.
+    credentials: 'same-origin',
     headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
   })

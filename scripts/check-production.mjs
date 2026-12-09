@@ -25,6 +25,20 @@ async function getJson(path) {
   return body
 }
 
+async function getHtml(path) {
+  const response = await fetch(`${baseUrl}${path}`, {
+    signal: AbortSignal.timeout(90_000),
+  })
+
+  const body = await response.text()
+
+  if (!response.ok) {
+    throw new Error(`${path} devolvió ${response.status}`)
+  }
+
+  return body
+}
+
 try {
   const health = await getJson('/api/health')
 
@@ -41,9 +55,17 @@ try {
     throw new Error('La respuesta de /api/products no tiene el formato esperado')
   }
 
+  // Comprueba que Vercel sirve index.html también en rutas del router.
+  const loginHtml = await getHtml('/login')
+
+  if (!loginHtml.includes('<div id="root">')) {
+    throw new Error('/login no devuelve el index.html de la SPA')
+  }
+
   console.log(`OK ${baseUrl}`)
   console.log(`  db: ${health.db}`)
   console.log(`  productos: ${products.pagination.total}`)
+  console.log('  SPA: /login sirve index.html')
   console.log('  proxy /api y API de Render funcionando')
 } catch (error) {
   console.error(`Fallo comprobando ${baseUrl}`)
