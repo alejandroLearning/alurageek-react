@@ -68,6 +68,10 @@ simulado.
   índice `githubId_1` obsoleto (sparse, inofensivo) porque la limpieza local no
   pudo conectar por la whitelist de IP; se puede borrar desde Atlas o al
   restablecer el acceso. `facebookId_1` lo crea `User.init()` al arrancar.
+- Verificado en producción tras el despliegue (2026-12-09): smoke OK, bundle
+  con Facebook y sin la clase del botón de GitHub, `/providers` → `[]`,
+  `/api/auth/oauth/facebook` → `503` y `/api/auth/oauth/github` → `404`.
+- Tests: API 96 en 9 archivos; frontend 112 en 19. Lint, tipos y builds OK.
 
 ## Notas del bloque 11
 
