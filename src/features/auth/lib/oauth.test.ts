@@ -9,8 +9,8 @@ describe('buildOAuthStartUrl', () => {
   })
 
   it('conserva la query interna de la ruta de vuelta', () => {
-    expect(buildOAuthStartUrl('github', '/carrito?paso=2')).toBe(
-      '/api/auth/oauth/github?redirect=%2Fcarrito%3Fpaso%3D2',
+    expect(buildOAuthStartUrl('facebook', '/carrito?paso=2')).toBe(
+      '/api/auth/oauth/facebook?redirect=%2Fcarrito%3Fpaso%3D2',
     )
   })
 })

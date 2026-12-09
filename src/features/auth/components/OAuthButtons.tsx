@@ -11,10 +11,10 @@ const PROVIDERS: Record<
     icon: 'fa-brands fa-google',
     className: 'auth-oauth-button--google',
   },
-  github: {
-    label: 'GitHub',
-    icon: 'fa-brands fa-github',
-    className: 'auth-oauth-button--github',
+  facebook: {
+    label: 'Facebook',
+    icon: 'fa-brands fa-facebook',
+    className: 'auth-oauth-button--facebook',
   },
 }
 

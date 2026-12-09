@@ -257,7 +257,12 @@ export function createOAuthRouter(
       return
     }
 
-    if (!profile.email || !profile.emailVerified) {
+    if (!profile.email) {
+      redirectError(res, webOrigin, 'email_missing')
+      return
+    }
+
+    if (!profile.emailVerified) {
       redirectError(res, webOrigin, 'email_unverified')
       return
     }

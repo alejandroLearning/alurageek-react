@@ -15,8 +15,8 @@ export interface OAuthAccountResult {
   error?: OAuthAccountError
 }
 
-function providerField(provider: OAuthProviderName): 'googleId' | 'githubId' {
-  return provider === 'google' ? 'googleId' : 'githubId'
+function providerField(provider: OAuthProviderName): 'googleId' | 'facebookId' {
+  return provider === 'google' ? 'googleId' : 'facebookId'
 }
 
 function isDuplicateKeyError(error: unknown): boolean {

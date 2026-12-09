@@ -32,7 +32,7 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 - [x] 7. Auth: usuarios, registro, login y sesión
 - [x] 8. Auth: CSRF, rate limit, bloqueo y revocación
 - [x] 9. Frontend: router, sesión, login y rutas protegidas
-- [x] 10. OAuth: Google y GitHub
+- [x] 10. OAuth: Google y Facebook
 - [x] 11. OAuth frontend
 - [ ] 12. Roles y panel admin
 - [ ] 13. i18n es/en
@@ -46,9 +46,28 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 
 Bloque 12: roles y panel de administración. Añadir `admin` a las rutas de
 escritura de productos, crear el panel en el frontend y los tests de permisos.
-Las credenciales de Google y GitHub siguen pendientes de crear para probar el
+Las credenciales de Google y Facebook siguen pendientes de crear para probar el
 consentimiento real; el flujo ya está implementado y probado con `fetch`
 simulado.
+
+## Revisión: GitHub → Facebook (2026-12-09)
+
+- Se sustituye GitHub por Facebook como segundo proveedor OAuth; Google se
+  mantiene.
+- Backend: `FACEBOOK_CLIENT_ID/SECRET`, `facebookId` en `User`, canje por `GET`
+  y perfil en `graph.facebook.com/{v23.0}/me?fields=id,email`.
+- Facebook Login no documenta PKCE para el flujo web: se mantienen `state`
+  ligado a cookie y client secret. Google sigue con PKCE S256.
+- Facebook no devuelve flag de verificación: si viene `email` se considera
+  confirmado; si el usuario entró con teléfono, se responde `email_missing`.
+- Una sola app de Meta sirve para local y producción (admite varias redirect
+  URIs), a diferencia de las dos apps que exigía GitHub.
+- Frontend: botón de Facebook, mensaje para `email_missing` y tests
+  actualizados.
+- No había credenciales ni cuentas de GitHub que migrar. En Atlas queda un
+  índice `githubId_1` obsoleto (sparse, inofensivo) porque la limpieza local no
+  pudo conectar por la whitelist de IP; se puede borrar desde Atlas o al
+  restablecer el acceso. `facebookId_1` lo crea `User.init()` al arrancar.
 
 ## Notas del bloque 11
 
@@ -67,7 +86,7 @@ simulado.
   visible y sin depender de iconos que no carguen.
 - El esquema de `/providers` se valida con Zod en el frontend
   (`oauthProvidersResponseSchema` en `shared/auth.ts`).
-- Tests del frontend: 111 en 19 archivos (15 nuevos: botones, URL de inicio,
+- Tests del frontend: 112 en 19 archivos (16 nuevos: botones, URL de inicio,
   mensajes de error y páginas). Lint, tipos y build correctos.
 - Verificado en producción el 2026-12-09: el bundle desplegado incluye los
   botones y la consulta a `/providers`; smoke OK. Como la API sigue sin
@@ -89,12 +108,12 @@ simulado.
     `redirect_uri` con ese origen.
 - PKCE:
   - Google usa `S256` (verifier aleatorio guardado junto al state).
-  - GitHub no soporta PKCE en OAuth Apps; se documenta y se mantiene `state`
+  - Facebook Login no documenta PKCE para el flujo web; se mantiene `state`
     ligado a cookie + client secret.
 - Emails:
   - Google: `email_verified === true` en el userinfo de OpenID Connect.
-  - GitHub: se lee `/user/emails` con scope `user:email` y se exige
-    `verified`; se prefiere el primario.
+  - Facebook: se pide `fields=id,email`; si hay email se considera confirmado
+    por Facebook y, si falta (cuenta de teléfono), se responde `email_missing`.
 - Vinculación (`services/oauthAccounts.ts`):
   - Mismo id de proveedor → inicia sesión en esa cuenta.
   - Cuenta creada con OAuth + mismo email verificado → añade el otro proveedor.
@@ -102,25 +121,27 @@ simulado.
     evitar el secuestro previo mientras el registro local no verifique emails.
 - Errores: redirección 302 a `/login?oauth=error&reason=...` con
   `invalid_state`, `access_denied`, `missing_code`, `exchange_failed`,
-  `profile_failed`, `email_unverified`, `account_exists`, `account_conflict`.
+  `profile_failed`, `email_unverified`, `email_missing`, `account_exists`,
+  `account_conflict`.
 - `returnTo` solo acepta rutas internas (`new URL` contra una base ficticia);
   se descartan `https://...` y `//otro-dominio`.
 - Anti-fijación: el callback revoca la sesión previa de la cookie antes de crear
   la nueva.
 - Variables nuevas y opcionales: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
-  `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`; se validan por pares.
+  `FACEBOOK_CLIENT_ID`, `FACEBOOK_CLIENT_SECRET`; se validan por pares.
 - Rate limit propio de `/api/auth/oauth`: 60 peticiones/15 min y cliente.
 - Sin credenciales, `/providers` devuelve `[]` y las rutas responden
   `503 oauth_not_configured`.
-- Tests de la API: 94 en 9 archivos (21 nuevos de OAuth y configuración).
+- Tests de la API: 96 en 9 archivos (23 nuevos de OAuth y configuración).
 - Verificado en local: `npm run check` y `npm run build`; flujo completo con
-  `fetch` simulado (Google y GitHub, PKCE, errores, conflicto y reutilización).
+  `fetch` simulado (Google y Facebook, PKCE de Google, errores, conflicto y
+  reutilización).
 - Verificado en producción el 2026-12-09:
   - smoke OK con `oauth: sin configurar` y 22 productos.
   - `/api/auth/oauth/providers` devuelve `{"providers":[]}`.
-  - Google y GitHub responden `503 oauth_not_configured` hasta configurar.
+  - Google y Facebook responden `503 oauth_not_configured` hasta configurar.
   - El resto de auth sigue igual (`me` sin sesión `401`).
-- Pendiente: probar el consentimiento real de Google y GitHub cuando existan
+- Pendiente: probar el consentimiento real de Google y Facebook cuando existan
   credenciales en Render y en `server/.env`.
 
 ## Notas del bloque 9

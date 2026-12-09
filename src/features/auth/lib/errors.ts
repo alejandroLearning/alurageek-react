@@ -59,6 +59,8 @@ const OAUTH_ERROR_MESSAGES: Record<string, string> = {
     'No se pudo leer tu perfil del proveedor. Inténtalo de nuevo.',
   email_unverified:
     'El proveedor no ha verificado tu email, así que no podemos crear la cuenta.',
+  email_missing:
+    'El proveedor no compartió un email. Usa otro método de acceso.',
   account_exists:
     'Ya existe una cuenta con ese email. Entra con tu contraseña.',
   account_conflict:

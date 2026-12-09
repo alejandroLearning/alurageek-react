@@ -76,6 +76,12 @@ describe('oauthErrorMessage', () => {
     )
   })
 
+  it('avisa cuando el proveedor no comparte email', () => {
+    expect(oauthErrorMessage('email_missing')).toBe(
+      'El proveedor no compartió un email. Usa otro método de acceso.',
+    )
+  })
+
   it('usa un mensaje genérico para un motivo desconocido', () => {
     expect(oauthErrorMessage('motivo-nuevo')).toBe(
       'No se pudo completar el acceso con el proveedor. Inténtalo de nuevo.',

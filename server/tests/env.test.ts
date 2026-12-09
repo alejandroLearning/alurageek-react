@@ -73,20 +73,20 @@ describe('parseEnv', () => {
 
     expect(env.GOOGLE_CLIENT_ID).toBeUndefined()
     expect(env.GOOGLE_CLIENT_SECRET).toBeUndefined()
-    expect(env.GITHUB_CLIENT_ID).toBeUndefined()
-    expect(env.GITHUB_CLIENT_SECRET).toBeUndefined()
+    expect(env.FACEBOOK_CLIENT_ID).toBeUndefined()
+    expect(env.FACEBOOK_CLIENT_SECRET).toBeUndefined()
   })
 
   it('acepta cada proveedor con su par de credenciales', () => {
     const env = parseEnv({
       GOOGLE_CLIENT_ID: 'google-id',
       GOOGLE_CLIENT_SECRET: 'google-secret',
-      GITHUB_CLIENT_ID: 'github-id',
-      GITHUB_CLIENT_SECRET: 'github-secret',
+      FACEBOOK_CLIENT_ID: 'facebook-id',
+      FACEBOOK_CLIENT_SECRET: 'facebook-secret',
     })
 
     expect(env.GOOGLE_CLIENT_ID).toBe('google-id')
-    expect(env.GITHUB_CLIENT_SECRET).toBe('github-secret')
+    expect(env.FACEBOOK_CLIENT_SECRET).toBe('facebook-secret')
   })
 
   it('trata los valores vacíos como no configurados', () => {
@@ -104,8 +104,8 @@ describe('parseEnv', () => {
       /GOOGLE_CLIENT_ID y GOOGLE_CLIENT_SECRET deben configurarse juntos/,
     )
 
-    expect(() => parseEnv({ GITHUB_CLIENT_SECRET: 'solo-secret' })).toThrow(
-      /GITHUB_CLIENT_ID y GITHUB_CLIENT_SECRET deben configurarse juntos/,
+    expect(() => parseEnv({ FACEBOOK_CLIENT_SECRET: 'solo-secret' })).toThrow(
+      /FACEBOOK_CLIENT_ID y FACEBOOK_CLIENT_SECRET deben configurarse juntos/,
     )
   })
 
@@ -125,30 +125,32 @@ describe('buildOAuthConfig', () => {
     const config = buildOAuthConfig({
       GOOGLE_CLIENT_ID: 'google-id',
       GOOGLE_CLIENT_SECRET: 'google-secret',
-      GITHUB_CLIENT_ID: undefined,
-      GITHUB_CLIENT_SECRET: undefined,
+      FACEBOOK_CLIENT_ID: undefined,
+      FACEBOOK_CLIENT_SECRET: undefined,
     })
 
     expect(Object.keys(config.providers)).toEqual(['google'])
     expect(config.providers.google).toMatchObject({
       clientId: 'google-id',
       pkce: true,
+      tokenMethod: 'POST',
       scope: 'openid email profile',
     })
   })
 
-  it('marca GitHub sin PKCE y con el scope de emails', () => {
+  it('marca Facebook sin PKCE, con canje GET y scope de email', () => {
     const config = buildOAuthConfig({
       GOOGLE_CLIENT_ID: undefined,
       GOOGLE_CLIENT_SECRET: undefined,
-      GITHUB_CLIENT_ID: 'github-id',
-      GITHUB_CLIENT_SECRET: 'github-secret',
+      FACEBOOK_CLIENT_ID: 'facebook-id',
+      FACEBOOK_CLIENT_SECRET: 'facebook-secret',
     })
 
-    expect(config.providers.github).toMatchObject({
-      clientId: 'github-id',
+    expect(config.providers.facebook).toMatchObject({
+      clientId: 'facebook-id',
       pkce: false,
-      scope: 'user:email',
+      tokenMethod: 'GET',
+      scope: 'email',
     })
   })
 })

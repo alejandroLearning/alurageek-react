@@ -14,6 +14,9 @@ export const oauthProviderNames = oauthProviders
 
 export type OAuthProviderName = OAuthProvider
 
+/** Versión de Graph API; subir cuando Meta retire esta. */
+export const FACEBOOK_GRAPH_VERSION = 'v23.0'
+
 export interface OAuthProviderConfig {
   name: OAuthProviderName
   clientId: string
@@ -21,8 +24,10 @@ export interface OAuthProviderConfig {
   authorizeUrl: string
   tokenUrl: string
   scope: string
-  /** GitHub no soporta PKCE en sus OAuth Apps; Google sí. */
+  /** Google soporta PKCE S256; Facebook no lo documenta para el flujo web. */
   pkce: boolean
+  /** Cómo espera el proveedor el canje del código. */
+  tokenMethod: 'POST' | 'GET'
 }
 
 export interface OAuthConfig {
@@ -34,8 +39,8 @@ export type OAuthEnv = Pick<
   Env,
   | 'GOOGLE_CLIENT_ID'
   | 'GOOGLE_CLIENT_SECRET'
-  | 'GITHUB_CLIENT_ID'
-  | 'GITHUB_CLIENT_SECRET'
+  | 'FACEBOOK_CLIENT_ID'
+  | 'FACEBOOK_CLIENT_SECRET'
 >
 
 const GOOGLE = {
@@ -43,15 +48,17 @@ const GOOGLE = {
   tokenUrl: 'https://oauth2.googleapis.com/token',
   scope: 'openid email profile',
   pkce: true,
+  tokenMethod: 'POST',
 } as const
 
-const GITHUB = {
-  authorizeUrl: 'https://github.com/login/oauth/authorize',
-  tokenUrl: 'https://github.com/login/oauth/access_token',
-  scope: 'user:email',
-  // GitHub no acepta code_challenge en OAuth Apps; el `state` ligado a cookie
-  // y el client secret siguen protegiendo el flujo.
+const FACEBOOK = {
+  authorizeUrl: `https://www.facebook.com/${FACEBOOK_GRAPH_VERSION}/dialog/oauth`,
+  tokenUrl: `https://graph.facebook.com/${FACEBOOK_GRAPH_VERSION}/oauth/access_token`,
+  scope: 'email',
+  // Facebook Login no documenta PKCE para el flujo web; el `state` ligado a
+  // cookie y el client secret siguen protegiendo el flujo.
   pkce: false,
+  tokenMethod: 'GET',
 } as const
 
 /** Construye la configuración solo con los proveedores completos. */
@@ -67,12 +74,12 @@ export function buildOAuthConfig(env: OAuthEnv): OAuthConfig {
     }
   }
 
-  if (env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET) {
-    providers.github = {
-      name: 'github',
-      clientId: env.GITHUB_CLIENT_ID,
-      clientSecret: env.GITHUB_CLIENT_SECRET,
-      ...GITHUB,
+  if (env.FACEBOOK_CLIENT_ID && env.FACEBOOK_CLIENT_SECRET) {
+    providers.facebook = {
+      name: 'facebook',
+      clientId: env.FACEBOOK_CLIENT_ID,
+      clientSecret: env.FACEBOOK_CLIENT_SECRET,
+      ...FACEBOOK,
     }
   }
 

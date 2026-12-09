@@ -154,9 +154,9 @@
     filter: brightness(0.96);
 }
 
-.auth-oauth-button--github {
-    background-color: #24292f;
-    border-color: #57606a;
+.auth-oauth-button--facebook {
+    background-color: #1877f2;
+    border-color: #1877f2;
     color: #ffffff;
 }
 

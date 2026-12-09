@@ -1,11 +1,14 @@
 import { createHash, randomBytes } from 'node:crypto'
 import { z } from 'zod'
-import type {
-  OAuthProviderConfig,
-  OAuthProviderName,
+import {
+  FACEBOOK_GRAPH_VERSION,
+  type OAuthProviderConfig,
+  type OAuthProviderName,
 } from '../config/oauth'
 
 const FETCH_TIMEOUT_MS = 10_000
+const GOOGLE_USERINFO = 'https://openidconnect.googleapis.com/v1/userinfo'
+const FACEBOOK_API = `https://graph.facebook.com/${FACEBOOK_GRAPH_VERSION}`
 
 /** Error controlado del flujo OAuth; `code` viaja al frontend. */
 export class OAuthError extends Error {
@@ -90,6 +93,16 @@ async function postForm(
   })
 }
 
+async function getWithParams(url: string, params: URLSearchParams): Promise<Response> {
+  return fetch(`${url}?${params.toString()}`, {
+    headers: {
+      Accept: 'application/json',
+      'User-Agent': 'alurageek-api',
+    },
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+  })
+}
+
 /** Canjea el código de autorización por un access token. */
 export async function exchangeCode(
   provider: OAuthProviderConfig,
@@ -107,9 +120,12 @@ export async function exchangeCode(
     body.set('code_verifier', codeVerifier)
   }
 
-  const response = await postForm(provider.tokenUrl, body, {
-    'User-Agent': 'alurageek-api',
-  })
+  const response =
+    provider.tokenMethod === 'GET'
+      ? await getWithParams(provider.tokenUrl, body)
+      : await postForm(provider.tokenUrl, body, {
+          'User-Agent': 'alurageek-api',
+        })
 
   if (!response.ok) throw new OAuthError('exchange_failed')
 
@@ -130,32 +146,27 @@ const googleUserSchema = z.object({
   email_verified: z.boolean().optional(),
 })
 
-const githubUserSchema = z.object({
+const facebookUserSchema = z.object({
   id: z.union([z.number(), z.string()]),
+  email: z.string().optional(),
 })
-
-const githubEmailSchema = z.object({
-  email: z.string(),
-  primary: z.boolean(),
-  verified: z.boolean(),
-})
-
-const githubEmailsSchema = z.array(githubEmailSchema)
 
 export interface OAuthProfile {
   providerId: string
-  /** Email normalizado o null si el proveedor no ofrece uno verificado. */
+  /** Email normalizado o null si el proveedor no ofrece uno. */
   email: string | null
   emailVerified: boolean
 }
 
-async function getJson(url: string, accessToken: string): Promise<unknown> {
+async function getJson(
+  url: string,
+  headers: Record<string, string> = {},
+): Promise<unknown> {
   const response = await fetch(url, {
     headers: {
-      Authorization: `Bearer ${accessToken}`,
       Accept: 'application/json',
       'User-Agent': 'alurageek-api',
-      'X-GitHub-Api-Version': '2022-11-28',
+      ...headers,
     },
     signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
   })
@@ -166,40 +177,38 @@ async function getJson(url: string, accessToken: string): Promise<unknown> {
 }
 
 async function fetchGoogleProfile(accessToken: string): Promise<OAuthProfile> {
-  const data = await getJson(
-    'https://openidconnect.googleapis.com/v1/userinfo',
-    accessToken,
-  )
+  const data = await getJson(GOOGLE_USERINFO, {
+    Authorization: `Bearer ${accessToken}`,
+  })
   const parsed = googleUserSchema.safeParse(data)
 
   if (!parsed.success) throw new OAuthError('profile_failed')
 
   return {
     providerId: parsed.data.sub,
-    email: parsed.data.email?.trim().toLowerCase() ?? null,
+    email: parsed.data.email?.trim().toLowerCase() || null,
     emailVerified: parsed.data.email_verified === true,
   }
 }
 
-async function fetchGithubProfile(accessToken: string): Promise<OAuthProfile> {
-  const [userData, emailsData] = await Promise.all([
-    getJson('https://api.github.com/user', accessToken),
-    getJson('https://api.github.com/user/emails', accessToken),
-  ])
+async function fetchFacebookProfile(accessToken: string): Promise<OAuthProfile> {
+  const url = new URL(`${FACEBOOK_API}/me`)
+  url.searchParams.set('fields', 'id,email')
+  url.searchParams.set('access_token', accessToken)
 
-  const user = githubUserSchema.safeParse(userData)
-  const emails = githubEmailsSchema.safeParse(emailsData)
+  const data = await getJson(url.toString())
+  const parsed = facebookUserSchema.safeParse(data)
 
-  if (!user.success || !emails.success) throw new OAuthError('profile_failed')
+  if (!parsed.success) throw new OAuthError('profile_failed')
 
-  // Solo aceptamos un email verificado; sin eso no hay cuenta que vincular.
-  const verified = emails.data.filter((entry) => entry.verified)
-  const chosen = verified.find((entry) => entry.primary) ?? verified[0]
+  // Facebook no expone un flag de verificación: si devuelve email es que el
+  // usuario lo confirmó en su cuenta. Si entró con teléfono, no habrá email.
+  const email = parsed.data.email?.trim().toLowerCase() || null
 
   return {
-    providerId: String(user.data.id),
-    email: chosen?.email.trim().toLowerCase() ?? null,
-    emailVerified: Boolean(chosen),
+    providerId: String(parsed.data.id),
+    email,
+    emailVerified: Boolean(email),
   }
 }
 
@@ -207,7 +216,10 @@ export async function fetchOAuthProfile(
   provider: OAuthProviderName,
   accessToken: string,
 ): Promise<OAuthProfile> {
-  return provider === 'google'
-    ? fetchGoogleProfile(accessToken)
-    : fetchGithubProfile(accessToken)
+  switch (provider) {
+    case 'google':
+      return fetchGoogleProfile(accessToken)
+    case 'facebook':
+      return fetchFacebookProfile(accessToken)
+  }
 }

@@ -33,23 +33,23 @@ describe('OAuthButtons', () => {
       await screen.findByRole('button', { name: 'Continuar con Google' }),
     ).toBeInTheDocument()
     expect(
-      screen.queryByRole('button', { name: 'Continuar con GitHub' }),
+      screen.queryByRole('button', { name: 'Continuar con Facebook' }),
     ).not.toBeInTheDocument()
   })
 
   it('inicia el flujo con el proveedor y la ruta de vuelta', async () => {
     fetchMock.mockResolvedValue(
-      jsonResponse({ providers: ['google', 'github'] }),
+      jsonResponse({ providers: ['google', 'facebook'] }),
     )
     const user = userEvent.setup()
 
     renderWithProviders(<OAuthButtons redirect="/carrito?paso=2" />)
 
     await user.click(
-      await screen.findByRole('button', { name: 'Continuar con GitHub' }),
+      await screen.findByRole('button', { name: 'Continuar con Facebook' }),
     )
 
-    expect(startOAuthMock).toHaveBeenCalledWith('github', '/carrito?paso=2')
+    expect(startOAuthMock).toHaveBeenCalledWith('facebook', '/carrito?paso=2')
   })
 
   it('no dibuja nada si la API no tiene proveedores', async () => {

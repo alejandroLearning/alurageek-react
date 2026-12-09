@@ -91,7 +91,7 @@ siguen un formato JSON único (`invalid_body`, `invalid_id`, `not_found`, ...).
 - El frontend ya usa estos endpoints: ver `features/auth`. El registro se
   confirma con `me` y las rutas privadas redirigen a `/login`.
 
-## OAuth (Google y GitHub)
+## OAuth (Google y Facebook)
 
 Flujo completo (bloques 10 y 11): los botones de `/login` y `/register` solo
 aparecen para los proveedores configurados.
@@ -99,10 +99,12 @@ aparecen para los proveedores configurados.
 1. El frontend navega a `/api/auth/oauth/{provider}?redirect=/cuenta`.
 2. La API crea un `state` de un solo uso, guarda solo su SHA-256 (caduca en
    10 minutos) y lo liga a una cookie `httpOnly` `alurageek_oauth`.
-3. Google usa PKCE (`S256`). GitHub no soporta PKCE en sus OAuth Apps, así que
-   allí la protección es `state` ligado a cookie más el client secret.
+3. Google usa PKCE (`S256`). Facebook Login no documenta PKCE para el flujo
+   web, así que allí la protección es `state` ligado a cookie más el client
+   secret.
 4. El callback valida `state` y cookie, canjea el código y exige un email
-   verificado (`email_verified` en Google, `verified` en el email de GitHub).
+   (`email_verified` en Google; en Facebook, si el usuario compartió un email
+   confirmado). Sin email se responde `email_missing`.
 5. Crea la cuenta o inicia sesión si el id del proveedor ya existe. Una cuenta
    creada con OAuth puede vincular el otro proveedor si el email coincide.
 6. Rota la sesión (anti-fijación) y redirige solo a rutas internas.
@@ -114,7 +116,8 @@ la verificación de email.
 
 Los errores vuelven a `/login?oauth=error&reason=...` con códigos cortos:
 `invalid_state`, `access_denied`, `missing_code`, `exchange_failed`,
-`profile_failed`, `email_unverified`, `account_exists` y `account_conflict`.
+`profile_failed`, `email_unverified`, `email_missing`, `account_exists` y
+`account_conflict`.
 
 ## Estructura
 
@@ -180,8 +183,8 @@ de sesión (bloques 7+) funcionarán con `SameSite=Lax` y sin CORS en el navegad
   - `MONGODB_URI`: la cadena de Atlas.
   - `CORS_ORIGIN`: la URL de Vercel, por ejemplo
     `https://alurageek.vercel.app`. Puedes añadir varias separadas por comas.
-  - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GITHUB_CLIENT_ID` y
-    `GITHUB_CLIENT_SECRET`: opcionales; ver el apartado de OAuth.
+  - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `FACEBOOK_CLIENT_ID` y
+    `FACEBOOK_CLIENT_SECRET`: opcionales; ver el apartado de OAuth.
 - Al terminar, abre `https://alurageek-api-alejandro.onrender.com/health`:
   debe responder `"db": "connected"`.
 - El servicio free se duerme por inactividad; la primera petición puede tardar
@@ -205,11 +208,19 @@ de sesión (bloques 7+) funcionarán con `SameSite=Lax` y sin CORS en el navegad
   - `http://localhost:5173/api/auth/oauth/google/callback`
   - `http://localhost:4173/api/auth/oauth/google/callback`
   - `https://TU-APP.vercel.app/api/auth/oauth/google/callback`
-- GitHub → *Settings → Developer settings → OAuth Apps*. GitHub solo admite
-  una callback por app, así que crea dos:
-  - local, callback `http://localhost:5173/api/auth/oauth/github/callback`;
-  - producción, callback
-    `https://TU-APP.vercel.app/api/auth/oauth/github/callback`.
+- Facebook → [Meta for Developers](https://developers.facebook.com/) → *Create
+  app* (caso de uso *Consumer* / Facebook Login) → *Facebook Login → Settings*.
+  Añade las redirect URIs:
+  - `http://localhost:5173/api/auth/oauth/facebook/callback`
+  - `http://localhost:4173/api/auth/oauth/facebook/callback`
+  - `https://TU-APP.vercel.app/api/auth/oauth/facebook/callback`
+
+  Una sola app sirve para local y producción. En modo *Development* solo
+  entran administradores/testers (añádete en *App roles*); para abrirla a todos
+  hay que pasarla a *Live*, y Meta pide política de privacidad y URL de
+  instrucciones de borrado de datos. Facebook no expone un flag de verificación:
+  si devuelve email es que el usuario lo confirmó; si entró con teléfono no
+  habrá email y se responde `email_missing`.
 - En local pega los pares en `server/.env`. En Render, añade las cuatro
   variables (`*_CLIENT_ID` y `*_CLIENT_SECRET`). Si un par falta, ese proveedor
   se desactiva: `/api/auth/oauth/providers` no lo lista y su ruta responde
