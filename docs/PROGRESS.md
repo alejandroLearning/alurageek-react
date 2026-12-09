@@ -69,6 +69,10 @@ simulado.
   (`oauthProvidersResponseSchema` en `shared/auth.ts`).
 - Tests del frontend: 111 en 19 archivos (15 nuevos: botones, URL de inicio,
   mensajes de error y páginas). Lint, tipos y build correctos.
+- Verificado en producción el 2026-12-09: el bundle desplegado incluye los
+  botones y la consulta a `/providers`; smoke OK. Como la API sigue sin
+  credenciales, `providers: []` y los botones no se muestran (comportamiento
+  esperado).
 
 ## Notas del bloque 10
 
