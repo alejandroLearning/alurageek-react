@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { AuthUserDto, LoginInput, RegisterInput } from '@shared/auth'
 import {
   fetchCurrentUser,
+  fetchOAuthProviders,
   login,
   logout,
   logoutAll,
@@ -10,6 +11,7 @@ import {
 
 export const authKeys = {
   me: ['auth', 'me'] as const,
+  oauthProviders: ['auth', 'oauth-providers'] as const,
 }
 
 /**
@@ -68,4 +70,17 @@ export function useLogout() {
 
 export function useLogoutAll() {
   return useLogoutMutation(logoutAll)
+}
+
+/**
+ * Proveedores OAuth configurados en la API. Si la petición falla, la UI
+ * simplemente no muestra botones externos; el login con contraseña sigue.
+ */
+export function useOAuthProviders() {
+  return useQuery({
+    queryKey: authKeys.oauthProviders,
+    queryFn: fetchOAuthProviders,
+    staleTime: 5 * 60_000,
+    retry: 1,
+  })
 }

@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { registerInputSchema } from '@shared/auth'
 import AuthField from '../components/AuthField'
+import OAuthButtons from '../components/OAuthButtons'
 import { useRegister } from '../hooks/useAuth'
 import { authErrorMessage, fieldErrorsOf } from '../lib/errors'
 
@@ -57,6 +58,8 @@ export default function RegisterPage() {
         <p className="auth-text">
           Solo necesitas un email y una contraseña de al menos 12 caracteres.
         </p>
+
+        <OAuthButtons redirect="/cuenta" />
 
         <form className="auth-form" onSubmit={handleSubmit} noValidate>
           <AuthField

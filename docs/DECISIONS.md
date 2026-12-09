@@ -175,3 +175,11 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
   `202` tanto para email nuevo como existente; sin sesión muestra aviso neutro.
 - `vercel.json` reescribe el resto de rutas a `/index.html` para las recargas
   del router (Vercel sirve primero los archivos estáticos).
+- OAuth frontend: `useOAuthProviders` consulta `['auth', 'oauth-providers']` y
+  `OAuthButtons` oculta los proveedores no configurados (o todos si falla la
+  consulta). El inicio usa `window.location.assign` a
+  `/api/auth/oauth/{provider}?redirect=...`, nunca `fetch`, porque hace falta la
+  navegación completa al proveedor.
+- Los errores del callback se leen de `/login?oauth=error&reason=...` y se
+  traducen en `lib/errors.ts`; un motivo desconocido cae en un mensaje genérico,
+  sin exponer detalles internos.

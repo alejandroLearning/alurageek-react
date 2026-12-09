@@ -109,6 +109,80 @@
     margin-top: 1.5rem;
 }
 
+/* Acceso con proveedores externos */
+.auth-oauth {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    margin-top: 1.5rem;
+}
+
+.auth-oauth-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    min-height: 3.1rem;
+    padding: 0 1rem;
+    border: 0.0625rem solid transparent;
+    border-radius: 0.6rem;
+    cursor: pointer;
+    font: var(--font-weight-semibold) 0.92rem var(--font-family-ibm-plex);
+    transition: filter 0.15s ease, transform 0.15s ease;
+}
+
+.auth-oauth-button i {
+    font-size: 1.1rem;
+    line-height: 1;
+}
+
+.auth-oauth-button:hover {
+    filter: brightness(1.08);
+}
+
+.auth-oauth-button:active {
+    transform: translateY(0.0625rem);
+}
+
+.auth-oauth-button--google {
+    background-color: #ffffff;
+    border-color: #dadce0;
+    color: #1f1f1f;
+}
+
+.auth-oauth-button--google:hover {
+    filter: brightness(0.96);
+}
+
+.auth-oauth-button--github {
+    background-color: #24292f;
+    border-color: #57606a;
+    color: #ffffff;
+}
+
+.auth-divider {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1.35rem;
+    color: #cdbccb;
+    font: var(--font-weight-normal) 0.7rem var(--font-family-ibm-plex);
+    letter-spacing: 0.08rem;
+    text-transform: uppercase;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+    content: '';
+    flex: 1;
+    height: 0.0625rem;
+    background-color: #ffffff26;
+}
+
+.auth-error--oauth {
+    margin-top: 1.25rem;
+}
+
 .auth-field {
     display: flex;
     flex-direction: column;
@@ -268,6 +342,7 @@
 .header__button:focus-visible,
 .header__user:focus-visible,
 .auth-submit:focus-visible,
+.auth-oauth-button:focus-visible,
 .auth-back:focus-visible,
 .auth-switch a:focus-visible {
     outline: 0.125rem solid #9ff3ef;

@@ -93,7 +93,8 @@ siguen un formato JSON único (`invalid_body`, `invalid_id`, `not_found`, ...).
 
 ## OAuth (Google y GitHub)
 
-Flujo del bloque 10; los botones del frontend llegan en el bloque 11.
+Flujo completo (bloques 10 y 11): los botones de `/login` y `/register` solo
+aparecen para los proveedores configurados.
 
 1. El frontend navega a `/api/auth/oauth/{provider}?redirect=/cuenta`.
 2. La API crea un `state` de un solo uso, guarda solo su SHA-256 (caduca en

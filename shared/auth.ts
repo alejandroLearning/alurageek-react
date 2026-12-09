@@ -59,3 +59,7 @@ export type OAuthProvider = (typeof oauthProviders)[number]
 export interface OAuthProvidersResponse {
   providers: OAuthProvider[]
 }
+
+export const oauthProvidersResponseSchema = z.object({
+  providers: z.array(z.enum(oauthProviders)),
+})

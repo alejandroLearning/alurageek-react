@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { registerInputSchema } from '@shared/auth'
 import { ApiError } from '@/shared/lib/http'
-import { authErrorMessage, fieldErrorsOf } from './errors'
+import { authErrorMessage, fieldErrorsOf, oauthErrorMessage } from './errors'
 
 function apiError(payload: unknown, status = 400): ApiError {
   return new ApiError('error de prueba', status, payload)
@@ -56,5 +56,29 @@ describe('fieldErrorsOf', () => {
       expect(errors.email).toBeTypeOf('string')
       expect(errors.password).toContain('12 caracteres')
     }
+  })
+})
+
+describe('oauthErrorMessage', () => {
+  it('no devuelve mensaje si no hay error', () => {
+    expect(oauthErrorMessage(null)).toBeNull()
+  })
+
+  it('explica que la cuenta local debe entrar con contraseña', () => {
+    expect(oauthErrorMessage('account_exists')).toBe(
+      'Ya existe una cuenta con ese email. Entra con tu contraseña.',
+    )
+  })
+
+  it('explica la cancelación en el proveedor', () => {
+    expect(oauthErrorMessage('access_denied')).toBe(
+      'Cancelaste el acceso en el proveedor.',
+    )
+  })
+
+  it('usa un mensaje genérico para un motivo desconocido', () => {
+    expect(oauthErrorMessage('motivo-nuevo')).toBe(
+      'No se pudo completar el acceso con el proveedor. Inténtalo de nuevo.',
+    )
   })
 })

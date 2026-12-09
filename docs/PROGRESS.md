@@ -4,13 +4,14 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 
 ## Estado actual
 
-- Bloques 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 y 10 completados.
+- Bloques 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 y 11 completados.
 - Frontend desplegado en https://alurageek-react.vercel.app y API en
   https://alurageek-api-alejandro.onrender.com.
 - Auth backend listo: registro, login, logout, `logout-all`, `me`, argon2id,
   sesión opaca, CSRF por origen, rate limit y bloqueo progresivo.
-- OAuth backend listo para Google y GitHub: `state` de un solo uso, PKCE en
-  Google, email verificado y vinculación segura con cuentas OAuth.
+- OAuth listo de punta a punta: backend con `state` de un solo uso, PKCE en
+  Google, email verificado y vinculación segura; botones en login/registro que
+  solo aparecen si el proveedor está configurado.
 - Frontend con React Router: `/`, `/login`, `/register`, `/cuenta` y 404;
   sesión con `GET /api/auth/me`, rutas privadas y navegación de cuenta.
 - La app lee y escribe productos únicamente contra la API Express.
@@ -32,7 +33,7 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 - [x] 8. Auth: CSRF, rate limit, bloqueo y revocación
 - [x] 9. Frontend: router, sesión, login y rutas protegidas
 - [x] 10. OAuth: Google y GitHub
-- [ ] 11. OAuth frontend
+- [x] 11. OAuth frontend
 - [ ] 12. Roles y panel admin
 - [ ] 13. i18n es/en
 - [ ] 14. Tema y preferencias (tema, productos por página)
@@ -43,11 +44,31 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 
 ## Siguiente paso
 
-Bloque 11: botones de OAuth en el frontend. Consultar
-`GET /api/auth/oauth/providers` y mostrar solo los proveedores configurados;
-navegar con `window.location.assign` a `/api/auth/oauth/{provider}?redirect=...`
-y leer `?oauth=error&reason=...` al volver a `/login`. Para probar el flujo
-real hacen falta las credenciales de Google y GitHub (ver README).
+Bloque 12: roles y panel de administración. Añadir `admin` a las rutas de
+escritura de productos, crear el panel en el frontend y los tests de permisos.
+Las credenciales de Google y GitHub siguen pendientes de crear para probar el
+consentimiento real; el flujo ya está implementado y probado con `fetch`
+simulado.
+
+## Notas del bloque 11
+
+- `OAuthButtons` consulta `GET /api/auth/oauth/providers` con TanStack Query
+  (`['auth', 'oauth-providers']`, `staleTime` 5 min) y solo pinta los
+  proveedores configurados. Si falla la consulta o la lista está vacía, no
+  muestra nada y el login con contraseña sigue funcionando.
+- `lib/oauth.ts` construye `/api/auth/oauth/{provider}?redirect=...` y navega con
+  `window.location.assign`; OAuth necesita salir de la SPA, no un `fetch`.
+  `redirect` se codifica y el backend lo valida otra vez.
+- Botones en `/login` y `/register`; en login se conserva la ruta de origen
+  (`destination`), en registro se vuelve a `/cuenta`.
+- Los errores del callback (`/login?oauth=error&reason=...`) se traducen en
+  `lib/errors.ts` a mensajes claros; un motivo desconocido usa un texto genérico.
+- Estilos en `src/styles/auth.css` (`.auth-oauth`, `.auth-divider`), con foco
+  visible y sin depender de iconos que no carguen.
+- El esquema de `/providers` se valida con Zod en el frontend
+  (`oauthProvidersResponseSchema` en `shared/auth.ts`).
+- Tests del frontend: 111 en 19 archivos (15 nuevos: botones, URL de inicio,
+  mensajes de error y páginas). Lint, tipos y build correctos.
 
 ## Notas del bloque 10
 
@@ -96,7 +117,7 @@ real hacen falta las credenciales de Google y GitHub (ver README).
   - Google y GitHub responden `503 oauth_not_configured` hasta configurar.
   - El resto de auth sigue igual (`me` sin sesión `401`).
 - Pendiente: probar el consentimiento real de Google y GitHub cuando existan
-  credenciales en Render y en `server/.env` (bloque 11).
+  credenciales en Render y en `server/.env`.
 
 ## Notas del bloque 9
 

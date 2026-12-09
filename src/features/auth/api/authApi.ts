@@ -2,9 +2,11 @@ import type {
   AuthResponse,
   AuthUserDto,
   LoginInput,
+  OAuthProvider,
   RegisterInput,
   RegisterResponse,
 } from '@shared/auth'
+import { oauthProvidersResponseSchema } from '@shared/auth'
 import { API_URL } from '@/shared/config'
 import { ApiError, requestJson } from '@/shared/lib/http'
 
@@ -47,4 +49,10 @@ export async function logout(): Promise<void> {
 
 export async function logoutAll(): Promise<void> {
   await requestJson<void>(API_URL, '/auth/logout-all', { method: 'POST' })
+}
+
+/** Proveedores OAuth habilitados en la API (puede ser una lista vacía). */
+export async function fetchOAuthProviders(): Promise<OAuthProvider[]> {
+  const data = await requestJson<unknown>(API_URL, '/auth/oauth/providers')
+  return oauthProvidersResponseSchema.parse(data).providers
 }

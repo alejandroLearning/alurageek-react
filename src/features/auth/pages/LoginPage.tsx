@@ -1,10 +1,16 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import {
+  Link,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from 'react-router-dom'
 import { loginInputSchema } from '@shared/auth'
 import AuthField from '../components/AuthField'
+import OAuthButtons from '../components/OAuthButtons'
 import { useLogin } from '../hooks/useAuth'
-import { authErrorMessage, fieldErrorsOf } from '../lib/errors'
+import { authErrorMessage, fieldErrorsOf, oauthErrorMessage } from '../lib/errors'
 
 interface LocationState {
   from?: { pathname?: string }
@@ -13,6 +19,7 @@ interface LocationState {
 export default function LoginPage() {
   const navigate = useNavigate()
   const location = useLocation()
+  const [searchParams] = useSearchParams()
   const login = useLogin()
 
   const [email, setEmail] = useState('')
@@ -21,6 +28,11 @@ export default function LoginPage() {
 
   const from = (location.state as LocationState | null)?.from?.pathname
   const destination = from?.startsWith('/') ? from : '/'
+
+  const oauthError =
+    searchParams.get('oauth') === 'error'
+      ? oauthErrorMessage(searchParams.get('reason'))
+      : null
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -49,6 +61,14 @@ export default function LoginPage() {
         <p className="auth-text">
           Usa tu email y contraseña para volver a tu cuenta.
         </p>
+
+        {oauthError && (
+          <p className="auth-error auth-error--oauth" role="alert">
+            {oauthError}
+          </p>
+        )}
+
+        <OAuthButtons redirect={destination} />
 
         <form className="auth-form" onSubmit={handleSubmit} noValidate>
           <AuthField

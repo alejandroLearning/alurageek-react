@@ -47,3 +47,34 @@ export function fieldErrorsOf(error: ZodError): Record<string, string> {
 
   return errors
 }
+
+const OAUTH_ERROR_MESSAGES: Record<string, string> = {
+  invalid_state:
+    'El acceso externo caducó o se abrió en otra pestaña. Inténtalo de nuevo.',
+  access_denied: 'Cancelaste el acceso en el proveedor.',
+  missing_code: 'El proveedor no devolvió el código de acceso. Inténtalo de nuevo.',
+  exchange_failed:
+    'No se pudo completar el acceso con el proveedor. Inténtalo de nuevo.',
+  profile_failed:
+    'No se pudo leer tu perfil del proveedor. Inténtalo de nuevo.',
+  email_unverified:
+    'El proveedor no ha verificado tu email, así que no podemos crear la cuenta.',
+  account_exists:
+    'Ya existe una cuenta con ese email. Entra con tu contraseña.',
+  account_conflict:
+    'Ese email ya está vinculado a otra cuenta. Entra con tu contraseña.',
+  provider_error: 'El proveedor rechazó el acceso. Inténtalo de nuevo.',
+}
+
+/**
+ * Mensaje para los errores que el callback de OAuth devuelve en
+ * `/login?oauth=error&reason=...`. Devuelve null si no hay error.
+ */
+export function oauthErrorMessage(reason: string | null): string | null {
+  if (!reason) return null
+
+  return (
+    OAUTH_ERROR_MESSAGES[reason] ??
+    'No se pudo completar el acceso con el proveedor. Inténtalo de nuevo.'
+  )
+}
