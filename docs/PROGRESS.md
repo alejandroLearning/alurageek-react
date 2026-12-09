@@ -77,7 +77,19 @@ registro/login y rutas protegidas. Recordar que el registro ahora responde
   `LoginAttempt.init()`.
 - Tests de la API: 66 en 8 archivos (auth, seguridad, productos, health y
   entorno).
-- Pendiente: probar el flujo en producción tras el despliegue de Render.
+- Verificado en producción el 2026-12-09:
+  - registro `202 { status: 'accepted' }` y cookie `HttpOnly`, `Secure`,
+    `SameSite=Lax`, 7 días.
+  - registro duplicado `202` con la misma respuesta y sin `Set-Cookie`.
+  - `me` `200`, `logout-all` `204`, `me` posterior `401`, login `200`.
+  - 5 fallos → `429 too_many_attempts` (`retryAfterSeconds: 60`); el login
+    correcto durante el bloqueo sigue `429` y vuelve a `200` al expirar.
+  - `POST` con `Origin` ajeno → `403 invalid_origin`.
+  - Smoke de producción OK: 22 productos.
+  - Usuarios y registros de intentos de prueba eliminados de Atlas.
+- La primera prueba en producción reveló que el proxy de Vercel cambia la IP
+  de salida, así que la clave del bloqueo pasó de (email, IP) a solo email
+  (commit `774dc35`).
 
 ## Notas del bloque 7
 
