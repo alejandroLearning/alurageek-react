@@ -201,23 +201,32 @@ de sesión (bloques 7+) funcionarán con `SameSite=Lax` y sin CORS en el navegad
 
 ### 4. OAuth (opcional)
 
+> **Importante:** el `redirect_uri` siempre es el dominio del **frontend**
+> (Vercel), nunca el de Render. El callback pasa por el proxy `/api/*` de
+> Vercel para que la cookie OAuth siga siendo de primer origen. Si registras el
+> dominio de Render en Google/Yahoo, el consentimiento fallará con
+> `redirect_uri_mismatch` o `invalid redirect uri`.
+
 - Google Cloud Console → *OAuth consent screen* (tipo External; añade tu email
-  como test user) → *Credentials* → *OAuth client ID* (Web). Añade las redirect
-  URIs:
+  como test user) → *Credentials* → *OAuth client ID* (Web). Añade estas
+  redirect URIs **exactas** (sin barra final):
   - `http://localhost:5173/api/auth/oauth/google/callback`
   - `http://localhost:4173/api/auth/oauth/google/callback`
   - `https://TU-APP.vercel.app/api/auth/oauth/google/callback`
-- Yahoo → [Yahoo Developer Network](https://developer.yahoo.com/apps/create/) →
-  *Create App* (tipo **Web Application**). El formulario pide un *callback
-  domain*; las redirect URIs que deben colgar de él son:
-  - `http://localhost:5173/api/auth/oauth/yahoo/callback`
-  - `http://localhost:4173/api/auth/oauth/yahoo/callback`
-  - `https://TU-APP.vercel.app/api/auth/oauth/yahoo/callback`
 
-  Yahoo exige `nonce`, soporta PKCE S256 y devuelve `email_verified`. Si solo
-  admite un callback domain por app, crea una app para local y otra para
-  producción. Si rechaza `localhost`, deja `YAHOO_*` vacío en local y usa Yahoo
-  solo en producción.
+  En *Authorized JavaScript origins* añade `https://TU-APP.vercel.app` y
+  `http://localhost:5173`. Los cambios de Google pueden tardar unos minutos.
+- Yahoo → [Yahoo Developer Network](https://developer.yahoo.com/apps/create/) →
+  *Create App* (tipo **Web Application**). El campo *Callback Domain* debe ser
+  solo el dominio del frontend, sin protocolo ni ruta:
+  - producción: `TU-APP.vercel.app`
+  - local (otra app): `localhost`
+
+  Yahoo enviará el callback a
+  `https://TU-APP.vercel.app/api/auth/oauth/yahoo/callback`. Exige `nonce`,
+  soporta PKCE S256 y devuelve `email_verified`. Si solo admite un callback
+  domain por app, crea una app para local y otra para producción. Si rechaza
+  `localhost`, deja `YAHOO_*` vacío en local y usa Yahoo solo en producción.
 - En local pega los pares en `server/.env`. En Render, añade las cuatro
   variables (`*_CLIENT_ID` y `*_CLIENT_SECRET`). Si un par falta, ese proveedor
   se desactiva: `/api/auth/oauth/providers` no lo lista y su ruta responde
