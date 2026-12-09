@@ -66,6 +66,12 @@ conectar todavía el login en el frontend; eso es el bloque 9.
   - El rol enviado por el cliente se descarta; siempre nace como `user`.
 - `shared/auth.ts` contiene los esquemas Zod y el DTO `AuthUserDto`.
 - Tests de la API: 54 (41 anteriores + 13 de auth).
+- Verificado en producción a través de Vercel: registro `201`, `me` `200`,
+  logout `204`, `me` posterior `401`, login `200`. La cookie llegó con
+  `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/` y `Max-Age=604800`. El usuario
+  de prueba se eliminó de Atlas.
+- `connectToDatabase` espera a `Product.init()`, `User.init()` y `Session.init()`
+  para garantizar índices únicos y el TTL de sesiones.
 - Pendiente para el bloque 8: CSRF, rate limit, bloqueo progresivo, revocación
   de sesiones y mensajes de registro sin enumeración.
 
