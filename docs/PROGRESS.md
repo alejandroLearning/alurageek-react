@@ -55,9 +55,12 @@ registro/login y rutas protegidas. Recordar que el registro ahora responde
   - login: 20 fallos / 15 min (`skipSuccessfulRequests`).
   - Respuesta: `429 { error: 'rate_limited' }` con cabeceras `RateLimit-*`.
   - En tests los límites se multiplican por 1000; el middleware se prueba aparte.
-- Bloqueo progresivo por pareja (email, IP) en `LoginAttempt`:
+- Bloqueo progresivo por cuenta (email) en `LoginAttempt`:
   - 5 fallos → 1 min; 10 → 5 min; 15 → 30 min.
   - Los intentos caducan a las 24 h; un login correcto borra el registro.
+  - La clave es solo el email: el proxy de Vercel cambia la IP de salida y una
+    clave con IP dejaría el bloqueo inútil. Cambiar de IP no lo elude; a cambio,
+    alguien podría bloquear una cuenta conocida durante un periodo corto.
   - Respuesta: `429 { error: 'too_many_attempts', retryAfterSeconds }` y
     `Retry-After`.
   - Se comprueba antes de verificar la contraseña, así que un bloqueo no gasta

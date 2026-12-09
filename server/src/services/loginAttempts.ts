@@ -5,9 +5,15 @@ import { LoginAttempt } from '../models/loginAttempt'
 export const ATTEMPT_WINDOW_MS = 24 * 60 * 60 * 1000
 
 /**
- * Bloqueo progresivo: a partir de N fallos acumulados en la ventana, la
- * pareja (email, IP) queda bloqueada X tiempo. Los umbrales se evalúan de
+ * Bloqueo progresivo por cuenta: a partir de N fallos acumulados en la
+ * ventana, el email queda bloqueado X tiempo. Los umbrales se evalúan de
  * mayor a menor.
+ *
+ * La clave es solo el email porque el proxy de Vercel no expone una IP de
+ * cliente estable: si la clave incluyera la IP, un atacante podría repartir
+ * los intentos entre varias IPs (o Vercel lo haría por él). El coste es que
+ * alguien puede bloquear temporalmente una cuenta conocida; por eso los
+ * bloqueos son cortos y se liberan solos.
  */
 const LOCK_STEPS = [
   { failures: 15, lockMs: 30 * 60 * 1000 },
@@ -15,18 +21,15 @@ const LOCK_STEPS = [
   { failures: 5, lockMs: 60 * 1000 },
 ] as const
 
-/** Nunca guardamos el email ni la IP en claro como clave. */
-export function loginAttemptKey(email: string, ip: string): string {
-  return createHash('sha256').update(`${email}|${ip}`).digest('hex')
+/** Nunca guardamos el email en claro como clave. */
+export function loginAttemptKey(email: string): string {
+  return createHash('sha256').update(email).digest('hex')
 }
 
 /** Milisegundos que quedan de bloqueo; 0 si no está bloqueado. */
-export async function getLockRemainingMs(
-  email: string,
-  ip: string,
-): Promise<number> {
+export async function getLockRemainingMs(email: string): Promise<number> {
   const attempt = await LoginAttempt.findOne({
-    key: loginAttemptKey(email, ip),
+    key: loginAttemptKey(email),
   }).lean()
 
   if (!attempt?.lockedUntil) return 0
@@ -36,19 +39,14 @@ export async function getLockRemainingMs(
 
 /**
  * Suma un fallo y devuelve los milisegundos de bloqueo si se alcanzó un
- * umbral (0 si el intento es el primero, el segundo, ...). La clave es la
- * pareja email+IP, así que nadie puede bloquear la cuenta de otra persona
- * desde otra IP.
+ * umbral (0 si el intento es el primero, el segundo, ...).
  */
-export async function registerFailedLogin(
-  email: string,
-  ip: string,
-): Promise<number> {
+export async function registerFailedLogin(email: string): Promise<number> {
   const now = new Date()
   const expiresAt = new Date(now.getTime() + ATTEMPT_WINDOW_MS)
 
   const attempt = await LoginAttempt.findOneAndUpdate(
-    { key: loginAttemptKey(email, ip) },
+    { key: loginAttemptKey(email) },
     {
       $inc: { failures: 1 },
       $set: { expiresAt },
@@ -67,10 +65,7 @@ export async function registerFailedLogin(
   return lockedUntil.getTime() - now.getTime()
 }
 
-/** Un login correcto limpia el contador de esa pareja. */
-export async function resetLoginAttempts(
-  email: string,
-  ip: string,
-): Promise<void> {
-  await LoginAttempt.deleteOne({ key: loginAttemptKey(email, ip) })
+/** Un login correcto limpia el contador de esa cuenta. */
+export async function resetLoginAttempts(email: string): Promise<void> {
+  await LoginAttempt.deleteOne({ key: loginAttemptKey(email) })
 }

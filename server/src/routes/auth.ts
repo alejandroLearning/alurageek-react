@@ -52,15 +52,8 @@ function getSessionToken(req: Request): string | undefined {
 }
 
 /**
- * IP para el bloqueo progresivo. Con el proxy de Vercel/Render `req.ip` ya
- * viene resuelta gracias a `trust proxy`; si no existe, usamos un marcador
- * común para que el bloqueo siga funcionando.
+ * Evita fijación de sesión: al autenticarse se descarta la sesión previa.
  */
-function clientIp(req: Request): string {
-  return req.ip ?? 'unknown'
-}
-
-/** Evita fijación de sesión: al autenticarse se descarta la sesión previa. */
 async function revokeCurrentSession(req: Request): Promise<void> {
   const token = getSessionToken(req)
   if (token) await deleteSessionByToken(token)
@@ -140,9 +133,8 @@ authRouter.post('/login', async (req, res) => {
   }
 
   const { email, password } = parsed.data
-  const ip = clientIp(req)
 
-  const lockRemainingMs = await getLockRemainingMs(email, ip)
+  const lockRemainingMs = await getLockRemainingMs(email)
 
   if (lockRemainingMs > 0) {
     sendTooManyAttempts(res, lockRemainingMs)
@@ -156,7 +148,7 @@ authRouter.post('/login', async (req, res) => {
   const passwordIsValid = await verifyPassword(passwordHash, password)
 
   if (!user || !passwordIsValid) {
-    const newLockMs = await registerFailedLogin(email, ip)
+    const newLockMs = await registerFailedLogin(email)
 
     if (newLockMs > 0) {
       sendTooManyAttempts(res, newLockMs)
@@ -167,7 +159,7 @@ authRouter.post('/login', async (req, res) => {
     return
   }
 
-  await resetLoginAttempts(email, ip)
+  await resetLoginAttempts(email)
   await revokeCurrentSession(req)
 
   const { token } = await createSession(user._id)

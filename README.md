@@ -81,8 +81,8 @@ siguen un formato JSON único (`invalid_body`, `invalid_id`, `not_found`, ...).
 - El registro responde siempre `202 { status: 'accepted' }`, exista o no el
   email; el frontend confirma la sesión con `GET /api/auth/me`.
 - CSRF por validación de `Origin`/`Referer` contra `CORS_ORIGIN`.
-- Rate limit en `/api`, registro y login; bloqueo progresivo por pareja
-  (email, IP): 5 fallos → 1 min, 10 → 5 min, 15 → 30 min.
+- Rate limit en `/api`, registro y login; bloqueo progresivo por cuenta
+  (email): 5 fallos → 1 min, 10 → 5 min, 15 → 30 min.
 - `POST /api/auth/logout-all` revoca todas las sesiones; login y registro
   renuevan la sesión de la cookie.
 - No conectar formularios de auth en el frontend hasta el bloque 9.

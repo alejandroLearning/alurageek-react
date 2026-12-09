@@ -203,6 +203,14 @@ describe('POST /api/auth/login', () => {
     expect(fifth.body.retryAfterSeconds).toBeGreaterThan(0)
     expect(fifth.headers['retry-after']).toBeDefined()
 
+    // El bloqueo es por cuenta: cambiar la IP no lo elude.
+    const otherIp = await request(app)
+      .post('/api/auth/login')
+      .set('X-Forwarded-For', '203.0.113.9')
+      .send(VALID_CREDENTIALS)
+
+    expect(otherIp.status).toBe(429)
+
     // Incluso con la contraseña correcta, sigue bloqueado.
     const blocked = await request(app)
       .post('/api/auth/login')

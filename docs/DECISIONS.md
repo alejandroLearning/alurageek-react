@@ -90,7 +90,7 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
   Previstas: `carts`, `orders`, `auditlogs`.
 - `User`: email único en minúsculas, hash argon2id, rol `user`/`admin`.
 - `Session`: token opaco en cookie; en Mongo solo el SHA-256 del token, con TTL.
-- `LoginAttempt`: clave SHA-256 de (email, IP), fallos, `lockedUntil` y TTL de 24 h.
+- `LoginAttempt`: clave SHA-256 del email, fallos, `lockedUntil` y TTL de 24 h.
 - `GET /api/auth/me`, `POST /api/auth/register`, `login`, `logout` y
   `logout-all` implementados.
 - CSRF por validación de `Origin`/`Referer`; rate limit con
@@ -102,7 +102,8 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
 - CSRF por validación de `Origin` (y `Referer` como respaldo); los clientes sin
   origen (curl, healthchecks) pasan porque no llevan cookies ambientales.
 - Rate limit en memoria: general `/api`, registro por hora y login por fallos.
-  El bloqueo progresivo es por pareja (email, IP) para no permitir DoS de cuentas.
+  El bloqueo progresivo es por cuenta (email) porque el proxy de Vercel no da
+  una IP de cliente estable; así no se elude rotando IPs.
 - Validación Zod en todos los endpoints; sanitización contra inyección NoSQL.
 - Helmet, CSP, CORS con allowlist, límite de body.
 - OAuth con `state` + PKCE y validación de `email_verified`.

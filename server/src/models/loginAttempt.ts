@@ -1,9 +1,9 @@
 import { Schema, model } from 'mongoose'
 
 /**
- * Intentos de login fallidos por pareja (email, IP).
+ * Intentos de login fallidos por email.
  *
- * Guardamos el hash de la pareja para no almacenar emails en claro en una
+ * Guardamos el hash del email para no almacenar direcciones en claro en una
  * colección que se limpia sola. El índice TTL borra los registros antiguos.
  */
 const loginAttemptSchema = new Schema(
