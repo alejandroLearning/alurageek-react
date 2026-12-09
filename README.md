@@ -62,9 +62,24 @@ sube al repositorio.
 | `PUT` | `/api/products/:id` | Reemplazar |
 | `PATCH` | `/api/products/:id` | Actualizar campos sueltos |
 | `DELETE` | `/api/products/:id` | Borrar |
+| `POST` | `/api/auth/register` | Crear cuenta e iniciar sesión |
+| `POST` | `/api/auth/login` | Iniciar sesión |
+| `POST` | `/api/auth/logout` | Cerrar sesión |
+| `GET` | `/api/auth/me` | Usuario de la sesión actual |
 
 Los precios se guardan como enteros en centavos (`priceCents`). Los errores
 siguen un formato JSON único (`invalid_body`, `invalid_id`, `not_found`, ...).
+
+## Auth
+
+- Contraseñas con argon2id (`@node-rs/argon2`).
+- Sesión opaca en cookie `alurageek_session`: `httpOnly`, `SameSite=Lax`,
+  `Secure` en producción y 7 días de duración.
+- En MongoDB solo se guarda el SHA-256 del token, nunca el token real.
+- Login con error genérico `invalid_credentials`.
+- El registro devuelve `409 email_taken` si el email ya existe.
+- Aún no hay CSRF ni rate limit: llegan en el bloque 8. No conectar formularios
+  de auth en el frontend hasta el bloque 9.
 
 ## Estructura
 
@@ -78,11 +93,12 @@ alurageek-react/
 │  │  └─ lib/         validaciones, formato y alertas
 │  └─ shared/         UI y hooks reutilizables
 ├─ server/    API Express + Mongoose
-│  ├─ src/models/     modelo Product
-│  ├─ src/routes/     health y products
+│  ├─ src/models/     modelos Product, User y Session
+│  ├─ src/routes/     health, products y auth
+│  ├─ src/services/   hashing y sesiones
 │  ├─ src/scripts/    seed desde db.json
 │  └─ tests/          Vitest + Supertest + MongoDB en memoria
-├─ shared/    tipos y esquemas Zod compartidos
+├─ shared/    tipos y esquemas Zod compartidos (products y auth)
 ├─ scripts/   smoke test del despliegue
 ├─ docs/      PROGRESS.md y DECISIONS.md
 ├─ render.yaml  blueprint de la API en Render

@@ -86,7 +86,12 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
 - Escritura: `POST`/`PUT` con cuerpo completo; `PATCH` parcial; `DELETE` sin cuerpo.
 - Los campos desconocidos se descartan (Zod) y los errores siguen un formato único
   (`invalid_body`, `invalid_id`, `invalid_json`, `not_found`).
-- Colecciones previstas: `products`, `users`, `sessions`, `carts`, `orders`, `auditlogs`.
+- Colecciones implementadas: `products`, `users`, `sessions`.
+  Previstas: `carts`, `orders`, `auditlogs`.
+- `User`: email único en minúsculas, hash argon2id, rol `user`/`admin`.
+- `Session`: token opaco en cookie; en Mongo solo el SHA-256 del token, con TTL.
+- `GET /api/auth/me`, `POST /api/auth/register`, `login` y `logout` implementados.
+- CSRF, rate limit, bloqueo y revocación llegan en el bloque 8.
 
 ## Seguridad
 
@@ -135,3 +140,9 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
   incluir Zod en el bundle del navegador.
 - Configuración de despliegue preparada: `render.yaml`, `vercel.json`, proxy
   `/api` en Vite y Vercel, guardas de entorno de producción y smoke test.
+- Auth backend: argon2id (`@node-rs/argon2`), cookie `alurageek_session`
+  `httpOnly` + `SameSite=Lax` + `Secure` en producción, sesiones de 7 días,
+  token aleatorio de 32 bytes y solo SHA-256 en Mongo.
+- `DUMMY_PASSWORD_HASH` en el login para igualar el tiempo entre email existente
+  e inexistente.
+- El registro devuelve `409 email_taken`; se endurece en el bloque 8.

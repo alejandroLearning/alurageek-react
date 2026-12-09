@@ -1,28 +1,18 @@
-import { Router, type Response } from 'express'
+import { Router } from 'express'
 import { isValidObjectId } from 'mongoose'
-import type { ZodError } from 'zod'
 import {
   productInputSchema,
   productListQuerySchema,
   productPatchSchema,
 } from '../../../shared/products'
 import { Product, toProductDto } from '../models/product'
+import { sendInvalidBody } from './helpers'
 
 export const productsRouter = Router()
 
 /** Escapa caracteres especiales para que la búsqueda sea literal. */
 function escapeRegex(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-}
-
-function sendInvalidBody(res: Response, error: ZodError): void {
-  res.status(400).json({
-    error: 'invalid_body',
-    details: error.issues.map((issue) => ({
-      field: issue.path.join('.'),
-      message: issue.message,
-    })),
-  })
 }
 
 function isValidId(id: string): boolean {

@@ -4,9 +4,10 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 
 ## Estado actual
 
-- Bloques 0, 1, 2, 3, 4, 5 y 6 completados.
+- Bloques 0, 1, 2, 3, 4, 5, 6 y 7 completados.
 - Frontend desplegado en https://alurageek-react.vercel.app y API en
   https://alurageek-api-alejandro.onrender.com.
+- Auth backend listo: registro, login, logout, `me`, argon2id y sesión opaca.
 - La app lee y escribe productos únicamente contra la API Express.
 - `json-server`, mockAPI y el despliegue a GitHub Pages se retiraron del proyecto.
 - Los campos de producto son `name`, `priceCents` e `imageUrl` en toda la UI.
@@ -22,7 +23,7 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 - [x] 4. Frontend: cliente API y lectura con TanStack Query
 - [x] 5. Frontend: escritura contra la API y retirada de json-server/mock
 - [x] 6. Despliegue: Atlas + Render + proxy en Vercel
-- [ ] 7. Auth: usuarios, registro, login y sesión
+- [x] 7. Auth: usuarios, registro, login y sesión
 - [ ] 8. Auth: CSRF, rate limit, bloqueo y revocación
 - [ ] 9. Frontend: router, sesión, login y rutas protegidas
 - [ ] 10. OAuth: Google y GitHub
@@ -37,8 +38,36 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 
 ## Siguiente paso
 
-Bloque 7: usuarios, registro, login, logout y sesión opaca con cookie
-`httpOnly`. CSRF, rate limit y revocación quedan para el bloque 8.
+Bloque 8: CSRF, rate limit, bloqueo progresivo y revocación de sesiones. No
+conectar todavía el login en el frontend; eso es el bloque 9.
+
+## Notas del bloque 7
+
+- Endpoints nuevos:
+  - `POST /api/auth/register`: crea usuario e inicia sesión (201).
+  - `POST /api/auth/login`: valida credenciales y crea sesión (200).
+  - `POST /api/auth/logout`: borra la sesión y limpia la cookie (204).
+  - `GET /api/auth/me`: devuelve el usuario de la sesión o 401.
+- Modelos:
+  - `User`: email único en minúsculas, `passwordHash` con `select: false`,
+    `role` (`user`/`admin`) y timestamps.
+  - `Session`: `tokenHash` único, `userId`, `expiresAt`, índice TTL.
+- Contraseñas con argon2id (`m=19456`, `t=2`, `p=1`).
+- Sesión:
+  - Token aleatorio de 32 bytes en cookie `alurageek_session`.
+  - En Mongo solo se guarda el SHA-256; el token real nunca se persiste.
+  - Cookie `httpOnly`, `SameSite=Lax`, `Secure` en producción, 7 días.
+  - Logout es idempotente y borra la sesión.
+- Login:
+  - Error único `invalid_credentials`.
+  - Verifica siempre un hash (real o dummy) para no filtrar emails por tiempo.
+- Registro:
+  - Email duplicado devuelve `409 email_taken` (se revisará en el bloque 8).
+  - El rol enviado por el cliente se descarta; siempre nace como `user`.
+- `shared/auth.ts` contiene los esquemas Zod y el DTO `AuthUserDto`.
+- Tests de la API: 54 (41 anteriores + 13 de auth).
+- Pendiente para el bloque 8: CSRF, rate limit, bloqueo progresivo, revocación
+  de sesiones y mensajes de registro sin enumeración.
 
 ## Notas del bloque 6
 

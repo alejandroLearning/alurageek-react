@@ -1,8 +1,10 @@
+import cookieParser from 'cookie-parser'
 import cors from 'cors'
 import express, { type ErrorRequestHandler } from 'express'
 import helmet from 'helmet'
 import mongoose from 'mongoose'
 import { env, isProduction } from './config/env'
+import { authRouter } from './routes/auth'
 import { healthRouter } from './routes/health'
 import { productsRouter } from './routes/products'
 
@@ -20,10 +22,12 @@ export function createApp(): express.Express {
     }),
   )
   app.use(express.json({ limit: '100kb' }))
+  app.use(cookieParser())
 
   // Render comprueba la raíz; el frontend usa /api a través del proxy de Vercel.
   app.use('/health', healthRouter)
   app.use('/api/health', healthRouter)
+  app.use('/api/auth', authRouter)
   app.use('/api/products', productsRouter)
 
   app.use((_req, res) => {
