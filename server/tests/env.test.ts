@@ -73,20 +73,20 @@ describe('parseEnv', () => {
 
     expect(env.GOOGLE_CLIENT_ID).toBeUndefined()
     expect(env.GOOGLE_CLIENT_SECRET).toBeUndefined()
-    expect(env.FACEBOOK_CLIENT_ID).toBeUndefined()
-    expect(env.FACEBOOK_CLIENT_SECRET).toBeUndefined()
+    expect(env.YAHOO_CLIENT_ID).toBeUndefined()
+    expect(env.YAHOO_CLIENT_SECRET).toBeUndefined()
   })
 
   it('acepta cada proveedor con su par de credenciales', () => {
     const env = parseEnv({
       GOOGLE_CLIENT_ID: 'google-id',
       GOOGLE_CLIENT_SECRET: 'google-secret',
-      FACEBOOK_CLIENT_ID: 'facebook-id',
-      FACEBOOK_CLIENT_SECRET: 'facebook-secret',
+      YAHOO_CLIENT_ID: 'yahoo-id',
+      YAHOO_CLIENT_SECRET: 'yahoo-secret',
     })
 
     expect(env.GOOGLE_CLIENT_ID).toBe('google-id')
-    expect(env.FACEBOOK_CLIENT_SECRET).toBe('facebook-secret')
+    expect(env.YAHOO_CLIENT_SECRET).toBe('yahoo-secret')
   })
 
   it('trata los valores vacíos como no configurados', () => {
@@ -104,8 +104,8 @@ describe('parseEnv', () => {
       /GOOGLE_CLIENT_ID y GOOGLE_CLIENT_SECRET deben configurarse juntos/,
     )
 
-    expect(() => parseEnv({ FACEBOOK_CLIENT_SECRET: 'solo-secret' })).toThrow(
-      /FACEBOOK_CLIENT_ID y FACEBOOK_CLIENT_SECRET deben configurarse juntos/,
+    expect(() => parseEnv({ YAHOO_CLIENT_SECRET: 'solo-secret' })).toThrow(
+      /YAHOO_CLIENT_ID y YAHOO_CLIENT_SECRET deben configurarse juntos/,
     )
   })
 
@@ -125,32 +125,35 @@ describe('buildOAuthConfig', () => {
     const config = buildOAuthConfig({
       GOOGLE_CLIENT_ID: 'google-id',
       GOOGLE_CLIENT_SECRET: 'google-secret',
-      FACEBOOK_CLIENT_ID: undefined,
-      FACEBOOK_CLIENT_SECRET: undefined,
+      YAHOO_CLIENT_ID: undefined,
+      YAHOO_CLIENT_SECRET: undefined,
     })
 
     expect(Object.keys(config.providers)).toEqual(['google'])
     expect(config.providers.google).toMatchObject({
       clientId: 'google-id',
       pkce: true,
-      tokenMethod: 'POST',
       scope: 'openid email profile',
+      userinfoUrl: 'https://openidconnect.googleapis.com/v1/userinfo',
     })
   })
 
-  it('marca Facebook sin PKCE, con canje GET y scope de email', () => {
+  it('marca Yahoo con PKCE, nonce y userinfo OIDC', () => {
     const config = buildOAuthConfig({
       GOOGLE_CLIENT_ID: undefined,
       GOOGLE_CLIENT_SECRET: undefined,
-      FACEBOOK_CLIENT_ID: 'facebook-id',
-      FACEBOOK_CLIENT_SECRET: 'facebook-secret',
+      YAHOO_CLIENT_ID: 'yahoo-id',
+      YAHOO_CLIENT_SECRET: 'yahoo-secret',
     })
 
-    expect(config.providers.facebook).toMatchObject({
-      clientId: 'facebook-id',
-      pkce: false,
-      tokenMethod: 'GET',
-      scope: 'email',
+    expect(config.providers.yahoo).toMatchObject({
+      clientId: 'yahoo-id',
+      pkce: true,
+      nonce: true,
+      scope: 'openid email profile',
+      authorizeUrl: 'https://api.login.yahoo.com/oauth2/request_auth',
+      tokenUrl: 'https://api.login.yahoo.com/oauth2/get_token',
+      userinfoUrl: 'https://api.login.yahoo.com/openid/v1/userinfo',
     })
   })
 })

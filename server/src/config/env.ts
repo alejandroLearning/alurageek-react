@@ -57,13 +57,13 @@ const envSchema = z
     // responden 503 y el frontend no muestra su botón.
     GOOGLE_CLIENT_ID: optionalSecret,
     GOOGLE_CLIENT_SECRET: optionalSecret,
-    FACEBOOK_CLIENT_ID: optionalSecret,
-    FACEBOOK_CLIENT_SECRET: optionalSecret,
+    YAHOO_CLIENT_ID: optionalSecret,
+    YAHOO_CLIENT_SECRET: optionalSecret,
   })
   .superRefine((value, ctx) => {
     const pairs = [
       ['GOOGLE', value.GOOGLE_CLIENT_ID, value.GOOGLE_CLIENT_SECRET],
-      ['FACEBOOK', value.FACEBOOK_CLIENT_ID, value.FACEBOOK_CLIENT_SECRET],
+      ['YAHOO', value.YAHOO_CLIENT_ID, value.YAHOO_CLIENT_SECRET],
     ] as const
 
     for (const [provider, clientId, clientSecret] of pairs) {

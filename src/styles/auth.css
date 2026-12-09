@@ -154,9 +154,9 @@
     filter: brightness(0.96);
 }
 
-.auth-oauth-button--facebook {
-    background-color: #1877f2;
-    border-color: #1877f2;
+.auth-oauth-button--yahoo {
+    background-color: #6001d2;
+    border-color: #6001d2;
     color: #ffffff;
 }
 

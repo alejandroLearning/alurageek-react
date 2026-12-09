@@ -11,10 +11,10 @@ const PROVIDERS: Record<
     icon: 'fa-brands fa-google',
     className: 'auth-oauth-button--google',
   },
-  facebook: {
-    label: 'Facebook',
-    icon: 'fa-brands fa-facebook',
-    className: 'auth-oauth-button--facebook',
+  yahoo: {
+    label: 'Yahoo',
+    icon: 'fa-brands fa-yahoo',
+    className: 'auth-oauth-button--yahoo',
   },
 }
 

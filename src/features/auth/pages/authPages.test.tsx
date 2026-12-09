@@ -49,7 +49,7 @@ beforeEach(() => {
     }
 
     if (url.endsWith('/auth/oauth/providers')) {
-      return jsonResponse({ providers: ['google', 'facebook'] })
+      return jsonResponse({ providers: ['google', 'yahoo'] })
     }
 
     throw new Error(`fetch inesperado: ${url}`)
@@ -144,7 +144,7 @@ describe('LoginPage', () => {
       await screen.findByRole('button', { name: 'Continuar con Google' }),
     ).toBeInTheDocument()
     expect(
-      screen.getByRole('button', { name: 'Continuar con Facebook' }),
+      screen.getByRole('button', { name: 'Continuar con Yahoo' }),
     ).toBeInTheDocument()
     expect(screen.getByText('o usa tu email')).toBeInTheDocument()
   })
@@ -304,7 +304,7 @@ describe('RegisterPage', () => {
       await screen.findByRole('button', { name: 'Continuar con Google' }),
     ).toBeInTheDocument()
     expect(
-      screen.getByRole('button', { name: 'Continuar con Facebook' }),
+      screen.getByRole('button', { name: 'Continuar con Yahoo' }),
     ).toBeInTheDocument()
   })
 })

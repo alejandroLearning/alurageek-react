@@ -29,7 +29,7 @@ const userSchema = new Schema(
       unique: true,
       sparse: true,
     },
-    facebookId: {
+    yahooId: {
       type: String,
       unique: true,
       sparse: true,

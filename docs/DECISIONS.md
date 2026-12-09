@@ -26,7 +26,7 @@ Regla de trabajo:
 | Validación | Zod (esquemas compartidos en `shared/`) |
 | Contraseñas | argon2id |
 | Sesiones | Token opaco en cookie `httpOnly` + validación de `Origin` |
-| OAuth | Google + Facebook (`state` ligado a cookie; PKCE en Google) |
+| OAuth | Google + Yahoo (`state` ligado a cookie; PKCE S256 y `nonce` en Yahoo) |
 | Pagos | Stripe modo test (Checkout alojado) |
 | Tests | Vitest + Supertest + `mongodb-memory-server`; Playwright para E2E |
 | CI | GitHub Actions |
@@ -90,7 +90,7 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
 - Colecciones implementadas: `products`, `users`, `sessions`, `loginattempts`.
   Previstas: `carts`, `orders`, `auditlogs`.
 - `User`: email único en minúsculas, hash argon2id, rol `user`/`admin`.
-  `passwordHash` es opcional (cuentas solo OAuth) y `googleId`/`facebookId` son
+  `passwordHash` es opcional (cuentas solo OAuth) y `googleId`/`yahooId` son
   únicos con índice `sparse`.
 - `Session`: token opaco en cookie; en Mongo solo el SHA-256 del token, con TTL.
 - `LoginAttempt`: clave SHA-256 del email, fallos, `lockedUntil` y TTL de 24 h.
@@ -111,11 +111,11 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
 - Validación Zod en todos los endpoints; sanitización contra inyección NoSQL.
 - Helmet, CSP, CORS con allowlist, límite de body.
 - OAuth con `state` de un solo uso ligado a cookie, SHA-256 en Mongo y TTL de
-  10 min; PKCE S256 en Google (Facebook Login no lo documenta para web).
-- Los emails de Google (`email_verified`) y de Facebook (email presente =
-  confirmado) se aceptan; sin email se responde `email_missing`. Una cuenta
-  local con contraseña no se vincula automáticamente (`account_exists`) hasta
-  que exista verificación de email, para evitar el secuestro previo de cuentas.
+  10 min; PKCE S256 en Google y Yahoo, y `nonce` adicional en Yahoo.
+- Los emails de Google y Yahoo se aceptan solo con `email_verified === true`;
+  sin email se responde `email_missing`. Una cuenta local con contraseña no se
+  vincula automáticamente (`account_exists`) hasta que exista verificación de
+  email, para evitar el secuestro previo de cuentas.
 - `returnTo` de OAuth limitado a rutas internas; sin redirecciones abiertas.
 - Secretos solo en variables de entorno; logs sin PII.
 - `npm audit` y Dependabot en CI.
@@ -163,9 +163,10 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
   e inexistente.
 - El registro devuelve `409 email_taken`; se endurece en el bloque 8.
 - OAuth backend: `/api/auth/oauth/providers` y `/:provider[/callback]`,
-  `OAuthState` con TTL, PKCE en Google, emails verificados, vinculación entre
-  proveedores OAuth y `returnTo` solo interno. Facebook canjea por `GET` y lee
-  `graph.facebook.com/v23.0/me?fields=id,email`; sin email → `email_missing`.
+  `OAuthState` con TTL, PKCE S256 en ambos proveedores, emails verificados,
+  vinculación entre proveedores OAuth y `returnTo` solo interno. Google y Yahoo
+  comparten la lectura de perfil OIDC (`sub`, `email`, `email_verified`); Yahoo
+  añade `nonce` y canjea el código por `POST`.
 - Las cookies de sesión y de OAuth comparten opciones en
   `server/src/lib/sessionCookie.ts`.
 - `createApp({ oauth })` permite inyectar proveedores de prueba; sin
@@ -185,7 +186,9 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
 - Los errores del callback se leen de `/login?oauth=error&reason=...` y se
   traducen en `lib/errors.ts`; un motivo desconocido cae en un mensaje genérico,
   sin exponer detalles internos.
-- 2026-12-09: GitHub se reemplaza por Facebook como segundo proveedor. Google se
-  mantiene. No había credenciales ni cuentas de GitHub que migrar; se eliminan
-  los restos (`GITHUB_*`, `githubId` y su índice). Facebook usa una sola app para
-  local y producción y no ofrece flag de verificación de email.
+- 2026-12-09: GitHub se reemplaza primero por Facebook y después por Yahoo como
+  segundo proveedor; Google se mantiene. La cuenta de Facebook del usuario quedó
+  bloqueada, así que se descarta. No había credenciales ni cuentas que migrar; se
+  eliminan los restos (`FACEBOOK_*`, `facebookId`) y quedan índices obsoletos
+  `githubId_1` y `facebookId_1` (sparse, inofensivos) pendientes de borrar en
+  Atlas. Yahoo es OIDC estándar, gratuito, con PKCE S256 y `email_verified`.

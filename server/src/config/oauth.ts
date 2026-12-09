@@ -14,20 +14,18 @@ export const oauthProviderNames = oauthProviders
 
 export type OAuthProviderName = OAuthProvider
 
-/** Versión de Graph API; subir cuando Meta retire esta. */
-export const FACEBOOK_GRAPH_VERSION = 'v23.0'
-
 export interface OAuthProviderConfig {
   name: OAuthProviderName
   clientId: string
   clientSecret: string
   authorizeUrl: string
   tokenUrl: string
+  userinfoUrl: string
   scope: string
-  /** Google soporta PKCE S256; Facebook no lo documenta para el flujo web. */
+  /** Google y Yahoo soportan PKCE S256. */
   pkce: boolean
-  /** Cómo espera el proveedor el canje del código. */
-  tokenMethod: 'POST' | 'GET'
+  /** Yahoo exige `nonce` en la petición de autorización. */
+  nonce?: boolean
 }
 
 export interface OAuthConfig {
@@ -39,26 +37,25 @@ export type OAuthEnv = Pick<
   Env,
   | 'GOOGLE_CLIENT_ID'
   | 'GOOGLE_CLIENT_SECRET'
-  | 'FACEBOOK_CLIENT_ID'
-  | 'FACEBOOK_CLIENT_SECRET'
+  | 'YAHOO_CLIENT_ID'
+  | 'YAHOO_CLIENT_SECRET'
 >
 
 const GOOGLE = {
   authorizeUrl: 'https://accounts.google.com/o/oauth2/v2/auth',
   tokenUrl: 'https://oauth2.googleapis.com/token',
+  userinfoUrl: 'https://openidconnect.googleapis.com/v1/userinfo',
   scope: 'openid email profile',
   pkce: true,
-  tokenMethod: 'POST',
 } as const
 
-const FACEBOOK = {
-  authorizeUrl: `https://www.facebook.com/${FACEBOOK_GRAPH_VERSION}/dialog/oauth`,
-  tokenUrl: `https://graph.facebook.com/${FACEBOOK_GRAPH_VERSION}/oauth/access_token`,
-  scope: 'email',
-  // Facebook Login no documenta PKCE para el flujo web; el `state` ligado a
-  // cookie y el client secret siguen protegiendo el flujo.
-  pkce: false,
-  tokenMethod: 'GET',
+const YAHOO = {
+  authorizeUrl: 'https://api.login.yahoo.com/oauth2/request_auth',
+  tokenUrl: 'https://api.login.yahoo.com/oauth2/get_token',
+  userinfoUrl: 'https://api.login.yahoo.com/openid/v1/userinfo',
+  scope: 'openid email profile',
+  pkce: true,
+  nonce: true,
 } as const
 
 /** Construye la configuración solo con los proveedores completos. */
@@ -74,12 +71,12 @@ export function buildOAuthConfig(env: OAuthEnv): OAuthConfig {
     }
   }
 
-  if (env.FACEBOOK_CLIENT_ID && env.FACEBOOK_CLIENT_SECRET) {
-    providers.facebook = {
-      name: 'facebook',
-      clientId: env.FACEBOOK_CLIENT_ID,
-      clientSecret: env.FACEBOOK_CLIENT_SECRET,
-      ...FACEBOOK,
+  if (env.YAHOO_CLIENT_ID && env.YAHOO_CLIENT_SECRET) {
+    providers.yahoo = {
+      name: 'yahoo',
+      clientId: env.YAHOO_CLIENT_ID,
+      clientSecret: env.YAHOO_CLIENT_SECRET,
+      ...YAHOO,
     }
   }
 

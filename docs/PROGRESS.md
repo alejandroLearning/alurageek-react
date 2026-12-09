@@ -32,7 +32,7 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 - [x] 7. Auth: usuarios, registro, login y sesión
 - [x] 8. Auth: CSRF, rate limit, bloqueo y revocación
 - [x] 9. Frontend: router, sesión, login y rutas protegidas
-- [x] 10. OAuth: Google y Facebook
+- [x] 10. OAuth: Google y Yahoo
 - [x] 11. OAuth frontend
 - [ ] 12. Roles y panel admin
 - [ ] 13. i18n es/en
@@ -46,31 +46,28 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 
 Bloque 12: roles y panel de administración. Añadir `admin` a las rutas de
 escritura de productos, crear el panel en el frontend y los tests de permisos.
-Las credenciales de Google y Facebook siguen pendientes de crear para probar el
+Las credenciales de Google y Yahoo siguen pendientes de crear para probar el
 consentimiento real; el flujo ya está implementado y probado con `fetch`
 simulado.
 
-## Revisión: GitHub → Facebook (2026-12-09)
+## Revisión: proveedores OAuth (GitHub → Facebook → Yahoo)
 
-- Se sustituye GitHub por Facebook como segundo proveedor OAuth; Google se
-  mantiene.
-- Backend: `FACEBOOK_CLIENT_ID/SECRET`, `facebookId` en `User`, canje por `GET`
-  y perfil en `graph.facebook.com/{v23.0}/me?fields=id,email`.
-- Facebook Login no documenta PKCE para el flujo web: se mantienen `state`
-  ligado a cookie y client secret. Google sigue con PKCE S256.
-- Facebook no devuelve flag de verificación: si viene `email` se considera
-  confirmado; si el usuario entró con teléfono, se responde `email_missing`.
-- Una sola app de Meta sirve para local y producción (admite varias redirect
-  URIs), a diferencia de las dos apps que exigía GitHub.
-- Frontend: botón de Facebook, mensaje para `email_missing` y tests
-  actualizados.
-- No había credenciales ni cuentas de GitHub que migrar. En Atlas queda un
-  índice `githubId_1` obsoleto (sparse, inofensivo) porque la limpieza local no
-  pudo conectar por la whitelist de IP; se puede borrar desde Atlas o al
-  restablecer el acceso. `facebookId_1` lo crea `User.init()` al arrancar.
-- Verificado en producción tras el despliegue (2026-12-09): smoke OK, bundle
-  con Facebook y sin la clase del botón de GitHub, `/providers` → `[]`,
-  `/api/auth/oauth/facebook` → `503` y `/api/auth/oauth/github` → `404`.
+- Google se mantuvo siempre. GitHub se retiró y Facebook se probó brevemente,
+  pero la cuenta de Facebook del usuario quedó bloqueada. Yahoo es la
+  alternativa elegida: OIDC estándar, gratuito y con PKCE.
+- Backend final: `YAHOO_CLIENT_ID/SECRET`, `yahooId` en `User`, authorize en
+  `api.login.yahoo.com/oauth2/request_auth`, token POST en `/oauth2/get_token` y
+  perfil OIDC en `/openid/v1/userinfo`.
+- Yahoo exige `nonce` además de `state`, soporta PKCE S256 y devuelve
+  `email_verified`; comparte la lectura de perfil con Google.
+- En YDN se configura un *callback domain*. Si solo admite uno por app, harán
+  falta dos apps (local y producción). Si rechaza `localhost`, Yahoo se deja
+  solo en producción (sin `YAHOO_*` en local).
+- Sin credenciales ni cuentas de GitHub/Facebook que migrar. Quedan índices
+  obsoletos `githubId_1` y `facebookId_1` (sparse, inofensivos); la limpieza
+  local sigue bloqueada por la whitelist de IP de Atlas. `yahooId_1` lo crea
+  `User.init()` al arrancar.
+- Frontend: botón de Yahoo y tests actualizados.
 - Tests: API 96 en 9 archivos; frontend 112 en 19. Lint, tipos y builds OK.
 
 ## Notas del bloque 11
@@ -111,13 +108,11 @@ simulado.
   - El registro guarda `webOrigin` y `returnTo`; el callback reconstruye la
     `redirect_uri` con ese origen.
 - PKCE:
-  - Google usa `S256` (verifier aleatorio guardado junto al state).
-  - Facebook Login no documenta PKCE para el flujo web; se mantiene `state`
-    ligado a cookie + client secret.
+  - Google y Yahoo usan `S256` (verifier aleatorio guardado junto al state).
+  - Yahoo exige además un `nonce` aleatorio en la petición de autorización.
 - Emails:
-  - Google: `email_verified === true` en el userinfo de OpenID Connect.
-  - Facebook: se pide `fields=id,email`; si hay email se considera confirmado
-    por Facebook y, si falta (cuenta de teléfono), se responde `email_missing`.
+  - Google y Yahoo exponen userinfo OIDC; se exige `email_verified === true`.
+  - Sin email en la respuesta se devuelve `email_missing`.
 - Vinculación (`services/oauthAccounts.ts`):
   - Mismo id de proveedor → inicia sesión en esa cuenta.
   - Cuenta creada con OAuth + mismo email verificado → añade el otro proveedor.
@@ -132,20 +127,21 @@ simulado.
 - Anti-fijación: el callback revoca la sesión previa de la cookie antes de crear
   la nueva.
 - Variables nuevas y opcionales: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
-  `FACEBOOK_CLIENT_ID`, `FACEBOOK_CLIENT_SECRET`; se validan por pares.
+  `YAHOO_CLIENT_ID`, `YAHOO_CLIENT_SECRET`; se validan por pares.
 - Rate limit propio de `/api/auth/oauth`: 60 peticiones/15 min y cliente.
 - Sin credenciales, `/providers` devuelve `[]` y las rutas responden
   `503 oauth_not_configured`.
 - Tests de la API: 96 en 9 archivos (23 nuevos de OAuth y configuración).
 - Verificado en local: `npm run check` y `npm run build`; flujo completo con
-  `fetch` simulado (Google y Facebook, PKCE de Google, errores, conflicto y
+  `fetch` simulado (Google y Yahoo, PKCE, nonce, errores, conflicto y
   reutilización).
 - Verificado en producción el 2026-12-09:
   - smoke OK con `oauth: sin configurar` y 22 productos.
   - `/api/auth/oauth/providers` devuelve `{"providers":[]}`.
-  - Google y Facebook responden `503 oauth_not_configured` hasta configurar.
+  - Google y Yahoo responden `503 oauth_not_configured` hasta configurar;
+    Facebook y GitHub responden `404` al ya no ser proveedores.
   - El resto de auth sigue igual (`me` sin sesión `401`).
-- Pendiente: probar el consentimiento real de Google y Facebook cuando existan
+- Pendiente: probar el consentimiento real de Google y Yahoo cuando existan
   credenciales en Render y en `server/.env`.
 
 ## Notas del bloque 9

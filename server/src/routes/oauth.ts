@@ -177,6 +177,9 @@ export function createOAuthRouter(
 
     const state = randomBytes(32).toString('base64url')
     const pkce = providerConfig.pkce ? createPkcePair() : null
+    const nonce = providerConfig.nonce
+      ? randomBytes(16).toString('base64url')
+      : undefined
 
     await OAuthState.create({
       stateHash: hashOAuthState(state),
@@ -194,6 +197,7 @@ export function createOAuthRouter(
         redirectUri: callbackUrl(webOrigin, provider),
         state,
         codeChallenge: pkce?.challenge,
+        nonce,
       }),
     )
   })
@@ -249,7 +253,7 @@ export function createOAuthRouter(
         codeVerifier: stateRecord.codeVerifier,
       })
 
-      profile = await fetchOAuthProfile(provider, accessToken)
+      profile = await fetchOAuthProfile(providerConfig, accessToken)
     } catch (error) {
       const reason = error instanceof OAuthError ? error.code : 'exchange_failed'
       console.error(`[oauth] fallo con ${provider}: ${reason}`)

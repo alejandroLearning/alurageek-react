@@ -1,14 +1,8 @@
 import { createHash, randomBytes } from 'node:crypto'
 import { z } from 'zod'
-import {
-  FACEBOOK_GRAPH_VERSION,
-  type OAuthProviderConfig,
-  type OAuthProviderName,
-} from '../config/oauth'
+import type { OAuthProviderConfig } from '../config/oauth'
 
 const FETCH_TIMEOUT_MS = 10_000
-const GOOGLE_USERINFO = 'https://openidconnect.googleapis.com/v1/userinfo'
-const FACEBOOK_API = `https://graph.facebook.com/${FACEBOOK_GRAPH_VERSION}`
 
 /** Error controlado del flujo OAuth; `code` viaja al frontend. */
 export class OAuthError extends Error {
@@ -39,11 +33,12 @@ interface AuthorizationParams {
   redirectUri: string
   state: string
   codeChallenge?: string
+  nonce?: string
 }
 
 export function buildAuthorizeUrl(
   provider: OAuthProviderConfig,
-  { redirectUri, state, codeChallenge }: AuthorizationParams,
+  { redirectUri, state, codeChallenge, nonce }: AuthorizationParams,
 ): string {
   const url = new URL(provider.authorizeUrl)
   url.searchParams.set('client_id', provider.clientId)
@@ -55,6 +50,10 @@ export function buildAuthorizeUrl(
   if (provider.pkce && codeChallenge) {
     url.searchParams.set('code_challenge', codeChallenge)
     url.searchParams.set('code_challenge_method', 'S256')
+  }
+
+  if (provider.nonce && nonce) {
+    url.searchParams.set('nonce', nonce)
   }
 
   // Google: permite elegir cuenta aunque ya haya una sesión abierta.
@@ -76,33 +75,6 @@ interface ExchangeParams {
   codeVerifier?: string | null
 }
 
-async function postForm(
-  url: string,
-  body: URLSearchParams,
-  headers: Record<string, string>,
-): Promise<Response> {
-  return fetch(url, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/x-www-form-urlencoded',
-      Accept: 'application/json',
-      ...headers,
-    },
-    body: body.toString(),
-    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-  })
-}
-
-async function getWithParams(url: string, params: URLSearchParams): Promise<Response> {
-  return fetch(`${url}?${params.toString()}`, {
-    headers: {
-      Accept: 'application/json',
-      'User-Agent': 'alurageek-api',
-    },
-    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-  })
-}
-
 /** Canjea el código de autorización por un access token. */
 export async function exchangeCode(
   provider: OAuthProviderConfig,
@@ -120,12 +92,16 @@ export async function exchangeCode(
     body.set('code_verifier', codeVerifier)
   }
 
-  const response =
-    provider.tokenMethod === 'GET'
-      ? await getWithParams(provider.tokenUrl, body)
-      : await postForm(provider.tokenUrl, body, {
-          'User-Agent': 'alurageek-api',
-        })
+  const response = await fetch(provider.tokenUrl, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Accept: 'application/json',
+      'User-Agent': 'alurageek-api',
+    },
+    body: body.toString(),
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+  })
 
   if (!response.ok) throw new OAuthError('exchange_failed')
 
@@ -140,15 +116,10 @@ export async function exchangeCode(
   return parsed.data.access_token
 }
 
-const googleUserSchema = z.object({
+const oidcUserSchema = z.object({
   sub: z.string().min(1),
   email: z.string().optional(),
   email_verified: z.boolean().optional(),
-})
-
-const facebookUserSchema = z.object({
-  id: z.union([z.number(), z.string()]),
-  email: z.string().optional(),
 })
 
 export interface OAuthProfile {
@@ -176,11 +147,18 @@ async function getJson(
   return response.json().catch(() => null)
 }
 
-async function fetchGoogleProfile(accessToken: string): Promise<OAuthProfile> {
-  const data = await getJson(GOOGLE_USERINFO, {
+/**
+ * Google y Yahoo exponen userinfo con el mismo formato OIDC
+ * (`sub`, `email`, `email_verified`), así que se lee igual para ambos.
+ */
+async function fetchOidcProfile(
+  provider: OAuthProviderConfig,
+  accessToken: string,
+): Promise<OAuthProfile> {
+  const data = await getJson(provider.userinfoUrl, {
     Authorization: `Bearer ${accessToken}`,
   })
-  const parsed = googleUserSchema.safeParse(data)
+  const parsed = oidcUserSchema.safeParse(data)
 
   if (!parsed.success) throw new OAuthError('profile_failed')
 
@@ -191,35 +169,9 @@ async function fetchGoogleProfile(accessToken: string): Promise<OAuthProfile> {
   }
 }
 
-async function fetchFacebookProfile(accessToken: string): Promise<OAuthProfile> {
-  const url = new URL(`${FACEBOOK_API}/me`)
-  url.searchParams.set('fields', 'id,email')
-  url.searchParams.set('access_token', accessToken)
-
-  const data = await getJson(url.toString())
-  const parsed = facebookUserSchema.safeParse(data)
-
-  if (!parsed.success) throw new OAuthError('profile_failed')
-
-  // Facebook no expone un flag de verificación: si devuelve email es que el
-  // usuario lo confirmó en su cuenta. Si entró con teléfono, no habrá email.
-  const email = parsed.data.email?.trim().toLowerCase() || null
-
-  return {
-    providerId: String(parsed.data.id),
-    email,
-    emailVerified: Boolean(email),
-  }
-}
-
 export async function fetchOAuthProfile(
-  provider: OAuthProviderName,
+  provider: OAuthProviderConfig,
   accessToken: string,
 ): Promise<OAuthProfile> {
-  switch (provider) {
-    case 'google':
-      return fetchGoogleProfile(accessToken)
-    case 'facebook':
-      return fetchFacebookProfile(accessToken)
-  }
+  return fetchOidcProfile(provider, accessToken)
 }

@@ -15,8 +15,8 @@ export interface OAuthAccountResult {
   error?: OAuthAccountError
 }
 
-function providerField(provider: OAuthProviderName): 'googleId' | 'facebookId' {
-  return provider === 'google' ? 'googleId' : 'facebookId'
+function providerField(provider: OAuthProviderName): 'googleId' | 'yahooId' {
+  return provider === 'google' ? 'googleId' : 'yahooId'
 }
 
 function isDuplicateKeyError(error: unknown): boolean {

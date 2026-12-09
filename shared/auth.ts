@@ -52,7 +52,7 @@ export interface RegisterResponse {
 }
 
 /** Proveedores OAuth que la API puede habilitar por configuración. */
-export const oauthProviders = ['google', 'facebook'] as const
+export const oauthProviders = ['google', 'yahoo'] as const
 export type OAuthProvider = (typeof oauthProviders)[number]
 
 /** GET /api/auth/oauth/providers: solo aparecen los configurados. */

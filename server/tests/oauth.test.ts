@@ -3,7 +3,6 @@ import request from 'supertest'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createApp } from '../src/app'
 import {
-  FACEBOOK_GRAPH_VERSION,
   OAUTH_STATE_COOKIE,
   type OAuthConfig,
   type OAuthProviderName,
@@ -18,8 +17,8 @@ import { startTestDatabase, type TestDatabase } from './helpers/testDatabase'
 const WEB_ORIGIN = 'http://localhost:5173'
 const GOOGLE_TOKEN = 'https://oauth2.googleapis.com/token'
 const GOOGLE_USERINFO = 'https://openidconnect.googleapis.com/v1/userinfo'
-const FACEBOOK_TOKEN = `https://graph.facebook.com/${FACEBOOK_GRAPH_VERSION}/oauth/access_token`
-const FACEBOOK_ME = `https://graph.facebook.com/${FACEBOOK_GRAPH_VERSION}/me`
+const YAHOO_TOKEN = 'https://api.login.yahoo.com/oauth2/get_token'
+const YAHOO_USERINFO = 'https://api.login.yahoo.com/openid/v1/userinfo'
 
 const googleProvider = {
   name: 'google' as const,
@@ -27,24 +26,25 @@ const googleProvider = {
   clientSecret: 'google-secret',
   authorizeUrl: 'https://accounts.google.com/o/oauth2/v2/auth',
   tokenUrl: GOOGLE_TOKEN,
+  userinfoUrl: GOOGLE_USERINFO,
   scope: 'openid email profile',
   pkce: true,
-  tokenMethod: 'POST' as const,
 }
 
-const facebookProvider = {
-  name: 'facebook' as const,
-  clientId: 'facebook-client',
-  clientSecret: 'facebook-secret',
-  authorizeUrl: `https://www.facebook.com/${FACEBOOK_GRAPH_VERSION}/dialog/oauth`,
-  tokenUrl: FACEBOOK_TOKEN,
-  scope: 'email',
-  pkce: false,
-  tokenMethod: 'GET' as const,
+const yahooProvider = {
+  name: 'yahoo' as const,
+  clientId: 'yahoo-client',
+  clientSecret: 'yahoo-secret',
+  authorizeUrl: 'https://api.login.yahoo.com/oauth2/request_auth',
+  tokenUrl: YAHOO_TOKEN,
+  userinfoUrl: YAHOO_USERINFO,
+  scope: 'openid email profile',
+  pkce: true,
+  nonce: true,
 }
 
 const fullConfig: OAuthConfig = {
-  providers: { google: googleProvider, facebook: facebookProvider },
+  providers: { google: googleProvider, yahoo: yahooProvider },
 }
 
 const app = createApp({ oauth: fullConfig })
@@ -152,17 +152,18 @@ function mockGoogle(
   })
 }
 
-function mockFacebook(
-  profile: Record<string, unknown> = { id: '42', email: 'Ana@Example.com' },
+function mockYahoo(
+  profile: Record<string, unknown> = {
+    sub: 'yahoo-1',
+    email: 'Ana@Example.com',
+    email_verified: true,
+  },
 ) {
   fetchMock.mockImplementation(async (input: unknown) => {
     const url = String(input)
 
-    if (url.startsWith(`${FACEBOOK_TOKEN}?`)) {
-      return json({ access_token: 'facebook-access' })
-    }
-
-    if (url.startsWith(FACEBOOK_ME)) return json(profile)
+    if (url === YAHOO_TOKEN) return json({ access_token: 'yahoo-access' })
+    if (url === YAHOO_USERINFO) return json(profile)
 
     throw new Error(`fetch inesperado: ${url}`)
   })
@@ -177,7 +178,7 @@ describe('GET /api/auth/oauth/providers', () => {
     const both = await request(app).get('/api/auth/oauth/providers')
 
     expect(both.status).toBe(200)
-    expect(both.body).toEqual({ providers: ['google', 'facebook'] })
+    expect(both.body).toEqual({ providers: ['google', 'yahoo'] })
     expect(both.headers['cache-control']).toContain('no-store')
 
     const onlyGoogle = createApp({
@@ -201,7 +202,7 @@ describe('GET /api/auth/oauth/providers', () => {
       oauth: { providers: { google: googleProvider } },
     })
 
-    const response = await request(onlyGoogle).get('/api/auth/oauth/facebook')
+    const response = await request(onlyGoogle).get('/api/auth/oauth/yahoo')
 
     expect(response.status).toBe(503)
     expect(response.body).toEqual({ error: 'oauth_not_configured' })
@@ -219,6 +220,7 @@ describe('GET /api/auth/oauth/:provider', () => {
     expect(location.searchParams.get('state')).toBe(state)
     expect(location.searchParams.get('code_challenge_method')).toBe('S256')
     expect(location.searchParams.get('code_challenge')).toBeTruthy()
+    expect(location.searchParams.get('nonce')).toBeNull()
     expect(location.searchParams.get('redirect_uri')).toBe(
       `${WEB_ORIGIN}/api/auth/oauth/google/callback`,
     )
@@ -233,17 +235,19 @@ describe('GET /api/auth/oauth/:provider', () => {
     expect(cookie).toContain('SameSite=Lax')
   })
 
-  it('redirige a Facebook sin PKCE y pide solo email', async () => {
-    const { location } = await begin('facebook')
+  it('redirige a Yahoo con PKCE, nonce y los scopes OIDC', async () => {
+    const { location, state } = await begin('yahoo')
 
-    expect(location.origin).toBe('https://www.facebook.com')
-    expect(location.pathname).toBe(`/${FACEBOOK_GRAPH_VERSION}/dialog/oauth`)
-    expect(location.searchParams.get('client_id')).toBe('facebook-client')
-    expect(location.searchParams.get('scope')).toBe('email')
-    expect(location.searchParams.get('code_challenge')).toBeNull()
-    expect(location.searchParams.get('code_challenge_method')).toBeNull()
+    expect(location.origin).toBe('https://api.login.yahoo.com')
+    expect(location.pathname).toBe('/oauth2/request_auth')
+    expect(location.searchParams.get('client_id')).toBe('yahoo-client')
+    expect(location.searchParams.get('scope')).toBe('openid email profile')
+    expect(location.searchParams.get('code_challenge_method')).toBe('S256')
+    expect(location.searchParams.get('code_challenge')).toBeTruthy()
+    expect(location.searchParams.get('nonce')).toBeTruthy()
+    expect(location.searchParams.get('nonce')).not.toBe(state)
     expect(location.searchParams.get('redirect_uri')).toBe(
-      `${WEB_ORIGIN}/api/auth/oauth/facebook/callback`,
+      `${WEB_ORIGIN}/api/auth/oauth/yahoo/callback`,
     )
   })
 
@@ -267,14 +271,6 @@ describe('GET /api/auth/oauth/:provider', () => {
       .digest('base64url')
 
     expect(location.searchParams.get('code_challenge')).toBe(expected)
-  })
-
-  it('no guarda verifier cuando el proveedor no usa PKCE', async () => {
-    await begin('facebook')
-    const record = await OAuthState.findOne({ provider: 'facebook' })
-
-    expect(record).not.toBeNull()
-    expect(record?.codeVerifier).toBeNull()
   })
 
   it('descarta redirects externos y conserva solo rutas internas', async () => {
@@ -321,17 +317,17 @@ describe('GET /api/auth/oauth/:provider/callback', () => {
     expect(me.body.user).toMatchObject({ email: 'ana@example.com' })
   })
 
-  it('crea la cuenta con Facebook usando el email normalizado', async () => {
-    mockFacebook({ id: 42, email: 'Ana@Example.com' })
-    const { state, cookie } = await begin('facebook')
+  it('crea la cuenta con Yahoo usando el email normalizado', async () => {
+    mockYahoo({ sub: 'yahoo-1', email: 'Ana@Example.com', email_verified: true })
+    const { state, cookie } = await begin('yahoo')
 
-    const response = await callback('facebook', state, cookie)
+    const response = await callback('yahoo', state, cookie)
 
     expect(response.status).toBe(302)
     expect(response.headers.location).toBe(`${WEB_ORIGIN}/cuenta`)
 
     const user = await User.findOne({ email: 'ana@example.com' })
-    expect(user?.facebookId).toBe('42')
+    expect(user?.yahooId).toBe('yahoo-1')
     expect(user?.googleId).toBeUndefined()
     expect(user?.passwordHash).toBeUndefined()
   })
@@ -360,27 +356,31 @@ describe('GET /api/auth/oauth/:provider/callback', () => {
     )
   })
 
-  it('canjea el código de Facebook por GET con el redirect exacto', async () => {
-    mockFacebook()
-    const { state, cookie } = await begin('facebook')
+  it('canjea el código de Yahoo con su verifier y redirect exacto', async () => {
+    mockYahoo()
+    const { state, cookie, location } = await begin('yahoo')
 
-    await callback('facebook', state, cookie)
+    await callback('yahoo', state, cookie)
 
-    const tokenCall = fetchMock.mock.calls.find(([url]) =>
-      String(url).startsWith(`${FACEBOOK_TOKEN}?`),
+    const tokenCall = fetchMock.mock.calls.find(
+      ([url]) => String(url) === YAHOO_TOKEN,
     )
 
     if (!tokenCall) throw new Error('no se llamó al endpoint de token')
 
-    const url = new URL(String(tokenCall[0]))
-    expect(url.searchParams.get('client_id')).toBe('facebook-client')
-    expect(url.searchParams.get('client_secret')).toBe('facebook-secret')
-    expect(url.searchParams.get('code')).toBe('code-123')
-    expect(url.searchParams.get('redirect_uri')).toBe(
-      `${WEB_ORIGIN}/api/auth/oauth/facebook/callback`,
+    const body = new URLSearchParams(String((tokenCall[1] as RequestInit).body))
+    const verifier = body.get('code_verifier')
+
+    expect(body.get('client_id')).toBe('yahoo-client')
+    expect(body.get('code')).toBe('code-123')
+    expect(body.get('redirect_uri')).toBe(
+      `${WEB_ORIGIN}/api/auth/oauth/yahoo/callback`,
     )
-    expect(url.searchParams.get('code_verifier')).toBeNull()
-    expect((tokenCall[1] as RequestInit).method).toBeUndefined()
+    expect(verifier).toBeTruthy()
+    expect(createHash('sha256').update(verifier as string).digest('base64url')).toBe(
+      location.searchParams.get('code_challenge'),
+    )
+    expect((tokenCall[1] as RequestInit).method).toBe('POST')
   })
 
   it('rechaza un email de Google no verificado', async () => {
@@ -394,11 +394,21 @@ describe('GET /api/auth/oauth/:provider/callback', () => {
     expect(cookieValue(response, SESSION_COOKIE_NAME)).toBeNull()
   })
 
-  it('rechaza Facebook si el usuario no comparte email', async () => {
-    mockFacebook({ id: '42' })
-    const { state, cookie } = await begin('facebook')
+  it('rechaza un email de Yahoo no verificado', async () => {
+    mockYahoo({ sub: 'yahoo-1', email: 'ana@example.com', email_verified: false })
+    const { state, cookie } = await begin('yahoo')
 
-    const response = await callback('facebook', state, cookie)
+    const response = await callback('yahoo', state, cookie)
+
+    expect(redirectParams(response).get('reason')).toBe('email_unverified')
+    expect(await User.countDocuments({})).toBe(0)
+  })
+
+  it('rechaza Yahoo si el usuario no comparte email', async () => {
+    mockYahoo({ sub: 'yahoo-1', email_verified: true })
+    const { state, cookie } = await begin('yahoo')
+
+    const response = await callback('yahoo', state, cookie)
 
     expect(redirectParams(response).get('reason')).toBe('email_missing')
     expect(await User.countDocuments({})).toBe(0)
@@ -504,9 +514,9 @@ describe('GET /api/auth/oauth/:provider/callback', () => {
     ) as string
     const original = await User.findOne({ email: 'ana@example.com' })
 
-    mockFacebook()
-    const second = await begin('facebook')
-    const response = await callback('facebook', second.state, second.cookie, {
+    mockYahoo()
+    const second = await begin('yahoo')
+    const response = await callback('yahoo', second.state, second.cookie, {
       sessionCookie: firstSession,
     })
 
@@ -516,7 +526,7 @@ describe('GET /api/auth/oauth/:provider/callback', () => {
     const linked = await User.findOne({ email: 'ana@example.com' })
     expect(linked?._id.toString()).toBe(original?._id.toString())
     expect(linked?.googleId).toBe('google-1')
-    expect(linked?.facebookId).toBe('42')
+    expect(linked?.yahooId).toBe('yahoo-1')
 
     const oldToken = await Session.findOne({
       tokenHash: hashSessionToken(firstSession),
@@ -543,9 +553,9 @@ describe('GET /api/auth/oauth/:provider/callback', () => {
   })
 
   it('una cuenta creada con OAuth no puede entrar con contraseña', async () => {
-    mockFacebook()
-    const { state, cookie } = await begin('facebook')
-    await callback('facebook', state, cookie)
+    mockYahoo()
+    const { state, cookie } = await begin('yahoo')
+    await callback('yahoo', state, cookie)
 
     const login = await request(app)
       .post('/api/auth/login')
