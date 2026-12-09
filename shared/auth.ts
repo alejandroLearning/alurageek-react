@@ -42,3 +42,8 @@ export interface AuthUserDto {
 export interface AuthResponse {
   user: AuthUserDto
 }
+
+/** Respuesta genérica de registro: no revela si el email ya existía. */
+export interface RegisterResponse {
+  status: 'accepted'
+}

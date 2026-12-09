@@ -2,6 +2,7 @@ import request from 'supertest'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { createApp } from '../src/app'
 import { SESSION_COOKIE_NAME } from '../src/config/session'
+import { LoginAttempt } from '../src/models/loginAttempt'
 import { Session } from '../src/models/session'
 import { User } from '../src/models/user'
 import { hashSessionToken } from '../src/services/auth'
@@ -17,7 +18,11 @@ const VALID_CREDENTIALS = {
 
 beforeAll(async () => {
   db = await startTestDatabase()
-  await Promise.all([User.init(), Session.init()])
+  await Promise.all([
+    User.init(),
+    Session.init(),
+    LoginAttempt.init(),
+  ])
 })
 
 afterAll(async () => {
@@ -25,7 +30,11 @@ afterAll(async () => {
 })
 
 beforeEach(async () => {
-  await Promise.all([User.deleteMany({}), Session.deleteMany({})])
+  await Promise.all([
+    User.deleteMany({}),
+    Session.deleteMany({}),
+    LoginAttempt.deleteMany({}),
+  ])
 })
 
 function setCookieHeader(response: request.Response): string {
@@ -40,20 +49,37 @@ function sessionToken(response: request.Response): string {
   return setCookieHeader(response).split(';')[0].split('=')[1]
 }
 
+/** Registro con un cliente sin cookies; la cuenta queda creada. */
+async function registerAccount() {
+  const response = await request(app)
+    .post('/api/auth/register')
+    .send(VALID_CREDENTIALS)
+
+  expect(response.status).toBe(202)
+  return response
+}
+
 describe('POST /api/auth/register', () => {
-  it('crea el usuario, inicia sesión y devuelve el DTO sin hash', async () => {
-    const response = await request(app)
+  it('crea el usuario, inicia sesión y responde de forma genérica', async () => {
+    const agent = request.agent(app)
+
+    const response = await agent
       .post('/api/auth/register')
       .send(VALID_CREDENTIALS)
 
-    expect(response.status).toBe(201)
-    expect(response.body.user).toMatchObject({
+    expect(response.status).toBe(202)
+    expect(response.body).toEqual({ status: 'accepted' })
+
+    const me = await agent.get('/api/auth/me')
+
+    expect(me.status).toBe(200)
+    expect(me.body.user).toMatchObject({
       email: 'test@example.com',
       role: 'user',
     })
-    expect(response.body.user.id).toBeTypeOf('string')
-    expect(response.body.user.createdAt).toBeTypeOf('string')
-    expect(response.body.user.passwordHash).toBeUndefined()
+    expect(me.body.user.id).toBeTypeOf('string')
+    expect(me.body.user.createdAt).toBeTypeOf('string')
+    expect(me.body.user.passwordHash).toBeUndefined()
 
     const user = await User.findOne({ email: 'test@example.com' }).select(
       '+passwordHash',
@@ -82,15 +108,17 @@ describe('POST /api/auth/register', () => {
     expect(session?.expiresAt.getTime()).toBeGreaterThan(Date.now())
   })
 
-  it('rechaza un email ya registrado sin distinguir mayúsculas', async () => {
-    await request(app).post('/api/auth/register').send(VALID_CREDENTIALS)
+  it('no revela si el email ya existe y no crea una segunda cuenta', async () => {
+    const first = await registerAccount()
 
-    const response = await request(app)
+    const second = await request(app)
       .post('/api/auth/register')
       .send({ ...VALID_CREDENTIALS, email: 'TEST@example.com' })
 
-    expect(response.status).toBe(409)
-    expect(response.body).toEqual({ error: 'email_taken' })
+    expect(second.status).toBe(202)
+    expect(second.body).toEqual(first.body)
+    expect(second.headers['set-cookie']).toBeUndefined()
+    expect(await User.countDocuments({})).toBe(1)
   })
 
   it('valida email y contraseña', async () => {
@@ -109,27 +137,25 @@ describe('POST /api/auth/register', () => {
   })
 
   it('ignora un rol enviado por el cliente', async () => {
-    const response = await request(app)
+    const agent = request.agent(app)
+
+    await agent
       .post('/api/auth/register')
       .send({ ...VALID_CREDENTIALS, role: 'admin' })
 
-    expect(response.status).toBe(201)
-    expect(response.body.user.role).toBe('user')
+    const me = await agent.get('/api/auth/me')
+    expect(me.body.user.role).toBe('user')
   })
 })
 
 describe('POST /api/auth/login', () => {
-  beforeEach(async () => {
-    await request(app).post('/api/auth/register').send(VALID_CREDENTIALS)
-  })
-
   it('acepta el email con otra capitalización y devuelve el usuario', async () => {
-    const response = await request(app)
-      .post('/api/auth/login')
-      .send({
-        email: 'TEST@EXAMPLE.COM',
-        password: VALID_CREDENTIALS.password,
-      })
+    await registerAccount()
+
+    const response = await request(app).post('/api/auth/login').send({
+      email: 'TEST@EXAMPLE.COM',
+      password: VALID_CREDENTIALS.password,
+    })
 
     expect(response.status).toBe(200)
     expect(response.body.user.email).toBe('test@example.com')
@@ -137,6 +163,8 @@ describe('POST /api/auth/login', () => {
   })
 
   it('rechaza una contraseña incorrecta con un error genérico', async () => {
+    await registerAccount()
+
     const response = await request(app)
       .post('/api/auth/login')
       .send({ ...VALID_CREDENTIALS, password: 'otra contraseña larga' })
@@ -154,20 +182,81 @@ describe('POST /api/auth/login', () => {
     expect(response.status).toBe(401)
     expect(response.body).toEqual({ error: 'invalid_credentials' })
   })
-})
 
-describe('GET /api/auth/me', () => {
-  it('devuelve el usuario de la sesión', async () => {
+  it('bloquea de forma progresiva tras varios fallos y se libera al caducar', async () => {
+    await registerAccount()
+
+    for (let attempt = 1; attempt <= 4; attempt += 1) {
+      const response = await request(app)
+        .post('/api/auth/login')
+        .send({ ...VALID_CREDENTIALS, password: 'fallo seguro' })
+
+      expect(response.status).toBe(401)
+    }
+
+    const fifth = await request(app)
+      .post('/api/auth/login')
+      .send({ ...VALID_CREDENTIALS, password: 'fallo seguro' })
+
+    expect(fifth.status).toBe(429)
+    expect(fifth.body.error).toBe('too_many_attempts')
+    expect(fifth.body.retryAfterSeconds).toBeGreaterThan(0)
+    expect(fifth.headers['retry-after']).toBeDefined()
+
+    // Incluso con la contraseña correcta, sigue bloqueado.
+    const blocked = await request(app)
+      .post('/api/auth/login')
+      .send(VALID_CREDENTIALS)
+
+    expect(blocked.status).toBe(429)
+
+    // Simulamos que el bloqueo ya expiró.
+    await LoginAttempt.updateMany(
+      {},
+      { lockedUntil: new Date(Date.now() - 1000) },
+    )
+
+    const unlocked = await request(app)
+      .post('/api/auth/login')
+      .send(VALID_CREDENTIALS)
+
+    expect(unlocked.status).toBe(200)
+    expect(await LoginAttempt.countDocuments({})).toBe(0)
+  })
+
+  it('rota la sesión: el login descarta la sesión previa de la cookie', async () => {
     const agent = request.agent(app)
 
     const registered = await agent
       .post('/api/auth/register')
       .send(VALID_CREDENTIALS)
+    const firstToken = sessionToken(registered)
+
+    const login = await agent.post('/api/auth/login').send(VALID_CREDENTIALS)
+
+    expect(login.status).toBe(200)
+    expect(await Session.countDocuments({})).toBe(1)
+
+    const oldSession = await request(app)
+      .get('/api/auth/me')
+      .set('Cookie', `${SESSION_COOKIE_NAME}=${firstToken}`)
+
+    expect(oldSession.status).toBe(401)
+  })
+})
+
+describe('GET /api/auth/me', () => {
+  it('devuelve el usuario de la sesión', async () => {
+    const agent = request.agent(app)
+    await agent.post('/api/auth/register').send(VALID_CREDENTIALS)
 
     const response = await agent.get('/api/auth/me')
 
     expect(response.status).toBe(200)
-    expect(response.body.user).toEqual(registered.body.user)
+    expect(response.body.user).toMatchObject({
+      email: 'test@example.com',
+      role: 'user',
+    })
   })
 
   it('devuelve 401 sin cookie o con un token manipulado', async () => {
@@ -223,5 +312,36 @@ describe('POST /api/auth/logout', () => {
     const response = await request(app).post('/api/auth/logout')
 
     expect(response.status).toBe(204)
+  })
+})
+
+describe('POST /api/auth/logout-all', () => {
+  it('revoca todas las sesiones de la cuenta', async () => {
+    const agentA = request.agent(app)
+    await agentA.post('/api/auth/register').send(VALID_CREDENTIALS)
+
+    const agentB = request.agent(app)
+    await agentB.post('/api/auth/login').send(VALID_CREDENTIALS)
+
+    expect(await Session.countDocuments({})).toBe(2)
+
+    const response = await agentA.post('/api/auth/logout-all')
+
+    expect(response.status).toBe(204)
+    expect(await Session.countDocuments({})).toBe(0)
+
+    expect((await agentA.get('/api/auth/me')).status).toBe(401)
+    expect((await agentB.get('/api/auth/me')).status).toBe(401)
+  })
+
+  it('devuelve 401 sin sesión válida', async () => {
+    const withoutCookie = await request(app).post('/api/auth/logout-all')
+    expect(withoutCookie.status).toBe(401)
+
+    const tampered = await request(app)
+      .post('/api/auth/logout-all')
+      .set('Cookie', `${SESSION_COOKIE_NAME}=inventado`)
+
+    expect(tampered.status).toBe(401)
   })
 })

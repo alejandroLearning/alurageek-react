@@ -60,6 +60,13 @@ export async function deleteSessionByToken(token: string): Promise<void> {
   await Session.deleteOne({ tokenHash: hashSessionToken(token) })
 }
 
+/** Revoca todas las sesiones de una cuenta (logout global). */
+export async function deleteSessionsForUser(
+  userId: Types.ObjectId | string,
+): Promise<void> {
+  await Session.deleteMany({ userId })
+}
+
 /** Devuelve el usuario dueño de una sesión válida, o null. */
 export async function findUserBySessionToken(
   token: string,

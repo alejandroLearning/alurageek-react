@@ -10,13 +10,22 @@ import {
   DUMMY_PASSWORD_HASH,
   createSession,
   deleteSessionByToken,
+  deleteSessionsForUser,
   findUserBySessionToken,
   hashPassword,
   verifyPassword,
 } from '../services/auth'
+import {
+  getLockRemainingMs,
+  registerFailedLogin,
+  resetLoginAttempts,
+} from '../services/loginAttempts'
 import { sendInvalidBody } from './helpers'
 
 export const authRouter = Router()
+
+/** Respuesta idéntica para email nuevo y email ya registrado. */
+const REGISTER_ACCEPTED = { status: 'accepted' } as const
 
 function cookieOptions(): CookieOptions {
   return {
@@ -42,6 +51,21 @@ function getSessionToken(req: Request): string | undefined {
   return typeof token === 'string' && token.length > 0 ? token : undefined
 }
 
+/**
+ * IP para el bloqueo progresivo. Con el proxy de Vercel/Render `req.ip` ya
+ * viene resuelta gracias a `trust proxy`; si no existe, usamos un marcador
+ * común para que el bloqueo siga funcionando.
+ */
+function clientIp(req: Request): string {
+  return req.ip ?? 'unknown'
+}
+
+/** Evita fijación de sesión: al autenticarse se descarta la sesión previa. */
+async function revokeCurrentSession(req: Request): Promise<void> {
+  const token = getSessionToken(req)
+  if (token) await deleteSessionByToken(token)
+}
+
 function isDuplicateKeyError(error: unknown): boolean {
   return (
     typeof error === 'object' &&
@@ -61,6 +85,12 @@ async function createUser(email: string, passwordHash: string) {
   }
 }
 
+function sendTooManyAttempts(res: Response, retryAfterMs: number): void {
+  const retryAfterSeconds = Math.max(1, Math.ceil(retryAfterMs / 1000))
+  res.setHeader('Retry-After', String(retryAfterSeconds))
+  res.status(429).json({ error: 'too_many_attempts', retryAfterSeconds })
+}
+
 // Las respuestas de auth no deben quedar en cachés intermedias.
 authRouter.use((_req, res, next) => {
   res.setHeader('Cache-Control', 'no-store')
@@ -77,24 +107,28 @@ authRouter.post('/register', async (req, res) => {
 
   const { email, password } = parsed.data
 
+  // Se hashea siempre, incluso si el email ya existe, para que el tiempo de
+  // respuesta no delate qué emails están registrados.
+  const passwordHash = await hashPassword(password)
+
   if (await User.exists({ email })) {
-    res.status(409).json({ error: 'email_taken' })
+    res.status(202).json(REGISTER_ACCEPTED)
     return
   }
 
-  const passwordHash = await hashPassword(password)
   const user = await createUser(email, passwordHash)
 
   if (!user) {
-    // Dos registros simultáneos con el mismo email: el índice único decide.
-    res.status(409).json({ error: 'email_taken' })
+    // Otro registro simultáneo ganó la carrera: misma respuesta genérica.
+    res.status(202).json(REGISTER_ACCEPTED)
     return
   }
 
+  await revokeCurrentSession(req)
   const { token } = await createSession(user._id)
   res.cookie(SESSION_COOKIE_NAME, token, cookieOptions())
 
-  res.status(201).json({ user: toAuthUserDto(user) })
+  res.status(202).json(REGISTER_ACCEPTED)
 })
 
 authRouter.post('/login', async (req, res) => {
@@ -106,6 +140,15 @@ authRouter.post('/login', async (req, res) => {
   }
 
   const { email, password } = parsed.data
+  const ip = clientIp(req)
+
+  const lockRemainingMs = await getLockRemainingMs(email, ip)
+
+  if (lockRemainingMs > 0) {
+    sendTooManyAttempts(res, lockRemainingMs)
+    return
+  }
+
   const user = await User.findOne({ email }).select('+passwordHash')
 
   // Verificamos siempre, exista o no el email, para no filtrar por tiempo.
@@ -113,9 +156,19 @@ authRouter.post('/login', async (req, res) => {
   const passwordIsValid = await verifyPassword(passwordHash, password)
 
   if (!user || !passwordIsValid) {
+    const newLockMs = await registerFailedLogin(email, ip)
+
+    if (newLockMs > 0) {
+      sendTooManyAttempts(res, newLockMs)
+      return
+    }
+
     res.status(401).json({ error: 'invalid_credentials' })
     return
   }
+
+  await resetLoginAttempts(email, ip)
+  await revokeCurrentSession(req)
 
   const { token } = await createSession(user._id)
   res.cookie(SESSION_COOKIE_NAME, token, cookieOptions())
@@ -128,6 +181,21 @@ authRouter.post('/logout', async (req, res) => {
 
   if (token) await deleteSessionByToken(token)
 
+  clearSessionCookie(res)
+  res.status(204).end()
+})
+
+authRouter.post('/logout-all', async (req, res) => {
+  const token = getSessionToken(req)
+  const user = token ? await findUserBySessionToken(token) : null
+
+  if (!user) {
+    clearSessionCookie(res)
+    res.status(401).json({ error: 'unauthorized' })
+    return
+  }
+
+  await deleteSessionsForUser(user._id.toString())
   clearSessionCookie(res)
   res.status(204).end()
 })

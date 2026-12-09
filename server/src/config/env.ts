@@ -39,7 +39,7 @@ const envSchema = z.object({
     .default('mongodb://127.0.0.1:27017/alurageek'),
   CORS_ORIGIN: z
     .string()
-    .default('http://localhost:5173')
+    .default('http://localhost:5173,http://localhost:4173')
     .transform(splitOrigins)
     .refine(
       (origins) => origins.length > 0 && origins.every(isValidOrigin),

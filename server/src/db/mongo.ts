@@ -1,5 +1,6 @@
 import mongoose from 'mongoose'
 import { env } from '../config/env'
+import { LoginAttempt } from '../models/loginAttempt'
 import { Product } from '../models/product'
 import { Session } from '../models/session'
 import { User } from '../models/user'
@@ -29,7 +30,12 @@ export async function connectToDatabase(uri = env.MONGODB_URI): Promise<void> {
   })
 
   // Garantiza los índices críticos: email único, token de sesión único y TTL.
-  await Promise.all([Product.init(), User.init(), Session.init()])
+  await Promise.all([
+    Product.init(),
+    User.init(),
+    Session.init(),
+    LoginAttempt.init(),
+  ])
 }
 
 export async function disconnectFromDatabase(): Promise<void> {

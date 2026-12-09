@@ -4,15 +4,35 @@ import express, { type ErrorRequestHandler } from 'express'
 import helmet from 'helmet'
 import mongoose from 'mongoose'
 import { env, isProduction } from './config/env'
+import { createOriginCheck } from './middleware/originCheck'
+import { createRateLimiter } from './middleware/rateLimit'
 import { authRouter } from './routes/auth'
 import { healthRouter } from './routes/health'
 import { productsRouter } from './routes/products'
+
+// Los tests no deben chocar con los límites; el middleware se prueba aparte.
+const limitScale = env.NODE_ENV === 'test' ? 1000 : 1
 
 export function createApp(): express.Express {
   const app = express()
 
   app.disable('x-powered-by')
   app.set('trust proxy', 1)
+
+  // Limitadores propios de esta app: memoria aislada por instancia.
+  const generalLimiter = createRateLimiter({
+    windowMs: 15 * 60 * 1000,
+    limit: 1000 * limitScale,
+  })
+  const registerLimiter = createRateLimiter({
+    windowMs: 60 * 60 * 1000,
+    limit: 30 * limitScale,
+  })
+  const loginLimiter = createRateLimiter({
+    windowMs: 15 * 60 * 1000,
+    limit: 20 * limitScale,
+    skipSuccessfulRequests: true,
+  })
 
   app.use(helmet())
   app.use(
@@ -23,6 +43,13 @@ export function createApp(): express.Express {
   )
   app.use(express.json({ limit: '100kb' }))
   app.use(cookieParser())
+
+  // CSRF: solo se aceptan peticiones que cambian estado desde el frontend.
+  app.use(createOriginCheck(env.CORS_ORIGIN))
+
+  app.use('/api', generalLimiter)
+  app.use('/api/auth/register', registerLimiter)
+  app.use('/api/auth/login', loginLimiter)
 
   // Render comprueba la raíz; el frontend usa /api a través del proxy de Vercel.
   app.use('/health', healthRouter)

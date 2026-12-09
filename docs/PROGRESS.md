@@ -4,10 +4,11 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 
 ## Estado actual
 
-- Bloques 0, 1, 2, 3, 4, 5, 6 y 7 completados.
+- Bloques 0, 1, 2, 3, 4, 5, 6, 7 y 8 completados.
 - Frontend desplegado en https://alurageek-react.vercel.app y API en
   https://alurageek-api-alejandro.onrender.com.
-- Auth backend listo: registro, login, logout, `me`, argon2id y sesión opaca.
+- Auth backend listo: registro, login, logout, `logout-all`, `me`, argon2id,
+  sesión opaca, CSRF por origen, rate limit y bloqueo progresivo.
 - La app lee y escribe productos únicamente contra la API Express.
 - `json-server`, mockAPI y el despliegue a GitHub Pages se retiraron del proyecto.
 - Los campos de producto son `name`, `priceCents` e `imageUrl` en toda la UI.
@@ -24,7 +25,7 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 - [x] 5. Frontend: escritura contra la API y retirada de json-server/mock
 - [x] 6. Despliegue: Atlas + Render + proxy en Vercel
 - [x] 7. Auth: usuarios, registro, login y sesión
-- [ ] 8. Auth: CSRF, rate limit, bloqueo y revocación
+- [x] 8. Auth: CSRF, rate limit, bloqueo y revocación
 - [ ] 9. Frontend: router, sesión, login y rutas protegidas
 - [ ] 10. OAuth: Google y GitHub
 - [ ] 11. OAuth frontend
@@ -38,8 +39,42 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 
 ## Siguiente paso
 
-Bloque 8: CSRF, rate limit, bloqueo progresivo y revocación de sesiones. No
-conectar todavía el login en el frontend; eso es el bloque 9.
+Bloque 9: router en el frontend, sesión con `GET /api/auth/me`, formularios de
+registro/login y rutas protegidas. Recordar que el registro ahora responde
+`202 { status: 'accepted' }` y la sesión se confirma consultando `me`.
+
+## Notas del bloque 8
+
+- CSRF sin token: `createOriginCheck` rechaza `POST`/`PUT`/`PATCH`/`DELETE`
+  cuyo `Origin` (o `Referer`) no esté en `CORS_ORIGIN`.
+  - Sin `Origin` se deja pasar: curl, scripts y healthchecks no llevan cookies.
+  - Respuesta: `403 { error: 'invalid_origin' }`.
+- Rate limit con `express-rate-limit` y store en memoria:
+  - general `/api`: 1000 peticiones / 15 min.
+  - registro: 30 / hora.
+  - login: 20 fallos / 15 min (`skipSuccessfulRequests`).
+  - Respuesta: `429 { error: 'rate_limited' }` con cabeceras `RateLimit-*`.
+  - En tests los límites se multiplican por 1000; el middleware se prueba aparte.
+- Bloqueo progresivo por pareja (email, IP) en `LoginAttempt`:
+  - 5 fallos → 1 min; 10 → 5 min; 15 → 30 min.
+  - Los intentos caducan a las 24 h; un login correcto borra el registro.
+  - Respuesta: `429 { error: 'too_many_attempts', retryAfterSeconds }` y
+    `Retry-After`.
+  - Se comprueba antes de verificar la contraseña, así que un bloqueo no gasta
+    argon2.
+- Registro sin enumeración:
+  - Responde siempre `202 { status: 'accepted' }` (email nuevo o existente).
+  - Hashea la contraseña también cuando el email ya existe para igualar tiempos.
+  - Solo el email nuevo recibe cookie de sesión; el frontend debe confirmar con
+    `GET /api/auth/me`.
+- Revocación de sesiones:
+  - `POST /api/auth/logout-all` borra todas las sesiones de la cuenta.
+  - Login y registro revocan la sesión previa de la cookie (anti-fijación).
+- Modelo nuevo `LoginAttempt` con índice TTL; `connectToDatabase` ejecuta
+  `LoginAttempt.init()`.
+- Tests de la API: 66 en 8 archivos (auth, seguridad, productos, health y
+  entorno).
+- Pendiente: probar el flujo en producción tras el despliegue de Render.
 
 ## Notas del bloque 7
 

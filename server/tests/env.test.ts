@@ -10,7 +10,10 @@ describe('parseEnv', () => {
     expect(env.NODE_ENV).toBe('development')
     expect(env.PORT).toBe(4000)
     expect(env.MONGODB_URI).toBe('mongodb://127.0.0.1:27017/alurageek')
-    expect(env.CORS_ORIGIN).toEqual(['http://localhost:5173'])
+    expect(env.CORS_ORIGIN).toEqual([
+      'http://localhost:5173',
+      'http://localhost:4173',
+    ])
   })
 
   it('separa varios orígenes por comas', () => {

@@ -64,7 +64,8 @@ sube al repositorio.
 | `DELETE` | `/api/products/:id` | Borrar |
 | `POST` | `/api/auth/register` | Crear cuenta e iniciar sesión |
 | `POST` | `/api/auth/login` | Iniciar sesión |
-| `POST` | `/api/auth/logout` | Cerrar sesión |
+| `POST` | `/api/auth/logout` | Cerrar la sesión actual |
+| `POST` | `/api/auth/logout-all` | Revocar todas las sesiones |
 | `GET` | `/api/auth/me` | Usuario de la sesión actual |
 
 Los precios se guardan como enteros en centavos (`priceCents`). Los errores
@@ -77,9 +78,14 @@ siguen un formato JSON único (`invalid_body`, `invalid_id`, `not_found`, ...).
   `Secure` en producción y 7 días de duración.
 - En MongoDB solo se guarda el SHA-256 del token, nunca el token real.
 - Login con error genérico `invalid_credentials`.
-- El registro devuelve `409 email_taken` si el email ya existe.
-- Aún no hay CSRF ni rate limit: llegan en el bloque 8. No conectar formularios
-  de auth en el frontend hasta el bloque 9.
+- El registro responde siempre `202 { status: 'accepted' }`, exista o no el
+  email; el frontend confirma la sesión con `GET /api/auth/me`.
+- CSRF por validación de `Origin`/`Referer` contra `CORS_ORIGIN`.
+- Rate limit en `/api`, registro y login; bloqueo progresivo por pareja
+  (email, IP): 5 fallos → 1 min, 10 → 5 min, 15 → 30 min.
+- `POST /api/auth/logout-all` revoca todas las sesiones; login y registro
+  renuevan la sesión de la cookie.
+- No conectar formularios de auth en el frontend hasta el bloque 9.
 
 ## Estructura
 
@@ -93,9 +99,10 @@ alurageek-react/
 │  │  └─ lib/         validaciones, formato y alertas
 │  └─ shared/         UI y hooks reutilizables
 ├─ server/    API Express + Mongoose
-│  ├─ src/models/     modelos Product, User y Session
+│  ├─ src/models/     modelos Product, User, Session y LoginAttempt
 │  ├─ src/routes/     health, products y auth
-│  ├─ src/services/   hashing y sesiones
+│  ├─ src/middleware/ CSRF por origen y rate limit
+│  ├─ src/services/   hashing, sesiones e intentos de login
 │  ├─ src/scripts/    seed desde db.json
 │  └─ tests/          Vitest + Supertest + MongoDB en memoria
 ├─ shared/    tipos y esquemas Zod compartidos (products y auth)

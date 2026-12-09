@@ -25,7 +25,7 @@ Regla de trabajo:
 | Base de datos | MongoDB Atlas M0 + Mongoose |
 | Validación | Zod (esquemas compartidos en `shared/`) |
 | Contraseñas | argon2id |
-| Sesiones | Token opaco en cookie `httpOnly` + token CSRF |
+| Sesiones | Token opaco en cookie `httpOnly` + validación de `Origin` |
 | OAuth | Google + GitHub (`state` + PKCE) |
 | Pagos | Stripe modo test (Checkout alojado) |
 | Tests | Vitest + Supertest + `mongodb-memory-server`; Playwright para E2E |
@@ -86,18 +86,23 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
 - Escritura: `POST`/`PUT` con cuerpo completo; `PATCH` parcial; `DELETE` sin cuerpo.
 - Los campos desconocidos se descartan (Zod) y los errores siguen un formato único
   (`invalid_body`, `invalid_id`, `invalid_json`, `not_found`).
-- Colecciones implementadas: `products`, `users`, `sessions`.
+- Colecciones implementadas: `products`, `users`, `sessions`, `loginattempts`.
   Previstas: `carts`, `orders`, `auditlogs`.
 - `User`: email único en minúsculas, hash argon2id, rol `user`/`admin`.
 - `Session`: token opaco en cookie; en Mongo solo el SHA-256 del token, con TTL.
-- `GET /api/auth/me`, `POST /api/auth/register`, `login` y `logout` implementados.
-- CSRF, rate limit, bloqueo y revocación llegan en el bloque 8.
+- `LoginAttempt`: clave SHA-256 de (email, IP), fallos, `lockedUntil` y TTL de 24 h.
+- `GET /api/auth/me`, `POST /api/auth/register`, `login`, `logout` y
+  `logout-all` implementados.
+- CSRF por validación de `Origin`/`Referer`; rate limit con
+  `express-rate-limit` (memoria, suficiente para una instancia free).
 
 ## Seguridad
 
 - Cookies `httpOnly`, `Secure`, `SameSite=Lax`; jamás tokens en `localStorage`.
-- CSRF token en mutaciones.
-- Rate limit y bloqueo progresivo en login/registro; mensajes genéricos.
+- CSRF por validación de `Origin` (y `Referer` como respaldo); los clientes sin
+  origen (curl, healthchecks) pasan porque no llevan cookies ambientales.
+- Rate limit en memoria: general `/api`, registro por hora y login por fallos.
+  El bloqueo progresivo es por pareja (email, IP) para no permitir DoS de cuentas.
 - Validación Zod en todos los endpoints; sanitización contra inyección NoSQL.
 - Helmet, CSP, CORS con allowlist, límite de body.
 - OAuth con `state` + PKCE y validación de `email_verified`.
