@@ -56,6 +56,24 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
 - Así el navegador ve un único origen y la cookie funciona con `SameSite=Lax`.
 - CORS se mantiene con allowlist como defensa adicional.
 
+## Despliegue
+
+- Atlas M0 con base `alurageek`; usuario de BD con `readWrite` solo en esa base.
+- `render.yaml` define la API free: `rootDir: server`, build
+  `npm ci --include=dev && npm run build`, start `npm start` y healthcheck `/health`.
+  El `--include=dev` es necesario porque Render define `NODE_ENV=production` también
+  durante el build y npm omitiría `tsup`/TypeScript.
+- Vercel sirve el frontend y reescribe `/api/:path*` a Render. El nombre del
+  servicio (`alurageek-api-alejandro`) está en `render.yaml` y `vercel.json`.
+- El frontend usa `API_URL = '/api'`: mismo origen en local (proxy de Vite) y en
+  producción (proxy de Vercel). No se configura una URL absoluta en el navegador.
+- En producción el arranque exige `MONGODB_URI` y `CORS_ORIGIN` y rechaza Mongo
+  local. Es preferible fallar al desplegar que arrancar con valores de desarrollo.
+- `npm run smoke:prod -- <url>` verifica health, proxy y lectura de productos.
+- Render free se duerme por inactividad; se acepta el arranque en frío de 30–60 s.
+- Atlas permite `0.0.0.0/0` porque Render free no ofrece IPs de salida fijas; se
+  compensa con contraseña larga y usuario limitado a `alurageek`.
+
 ## Modelo de datos
 
 - `priceCents`: entero en centavos. Se formatea con `Intl.NumberFormat`. Nunca usar floats para dinero.
@@ -113,3 +131,5 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
   hasta que el formulario edite stock en un bloque posterior.
 - Alias `@shared` para tipos compartidos; los imports son `import type` para no
   incluir Zod en el bundle del navegador.
+- Configuración de despliegue preparada: `render.yaml`, `vercel.json`, proxy
+  `/api` en Vite y Vercel, guardas de entorno de producción y smoke test.

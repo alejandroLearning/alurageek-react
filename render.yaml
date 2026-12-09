@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: alurageek-api-alejandro
+    runtime: node
+    plan: free
+    rootDir: server
+    # Render define NODE_ENV=production también en el build; forzamos devDeps
+    # porque tsup y TypeScript viven ahí.
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: MONGODB_URI
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false

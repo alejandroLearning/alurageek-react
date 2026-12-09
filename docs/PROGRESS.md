@@ -5,6 +5,7 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 ## Estado actual
 
 - Bloques 0, 1, 2, 3, 4 y 5 completados.
+- Bloque 6 preparado en el repositorio; falta aplicarlo en Render y Vercel y verificar el healthcheck real.
 - La app lee y escribe productos únicamente contra la API Express.
 - `json-server`, mockAPI y el despliegue a GitHub Pages se retiraron del proyecto.
 - Los campos de producto son `name`, `priceCents` e `imageUrl` en toda la UI.
@@ -19,7 +20,7 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 - [x] 3. Productos: creación, edición, borrado y errores
 - [x] 4. Frontend: cliente API y lectura con TanStack Query
 - [x] 5. Frontend: escritura contra la API y retirada de json-server/mock
-- [ ] 6. Despliegue: Atlas + Render + proxy en Vercel
+- [ ] 6. Despliegue: Atlas + Render + proxy en Vercel (configuración lista)
 - [ ] 7. Auth: usuarios, registro, login y sesión
 - [ ] 8. Auth: CSRF, rate limit, bloqueo y revocación
 - [ ] 9. Frontend: router, sesión, login y rutas protegidas
@@ -35,9 +36,38 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 
 ## Siguiente paso
 
-Bloque 6: desplegar Atlas + Render + Vercel con proxy `/api/*`, variables de
-entorno y comprobación del healthcheck en producción. Coste 0 y sin datos
-bancarios.
+Completar el bloque 6 en las cuentas reales:
+
+1. Aplicar `render.yaml` en Render con `MONGODB_URI` y `CORS_ORIGIN`.
+2. Importar el repo en Vercel y comprobar que `vercel.json` proxya `/api/*`.
+3. Ejecutar `npm run smoke:prod -- https://tu-app.vercel.app` y guardar la URL.
+
+Después, bloque 7: usuarios, registro, login y sesión.
+
+## Notas del bloque 6
+
+- La app usa `API_URL = '/api'` por defecto. En local, `vite.config.ts` reenvía
+  `/api` a `http://localhost:4000`; en producción lo hace Vercel.
+- `vercel.json` reescribe `/api/:path*` hacia
+  `https://alurageek-api-alejandro.onrender.com/api/:path*`. Si el nombre del
+  servicio cambia en Render, hay que actualizar ambos archivos.
+- `render.yaml`: servicio web free, `rootDir: server`, build
+  `npm ci --include=dev && npm run build`, start `npm start` y healthcheck `/health`.
+  `--include=dev` evita que npm omita `tsup`/TypeScript con
+  `NODE_ENV=production`.
+- `server/src/config/env.ts` ahora:
+  - exige `MONGODB_URI` y `CORS_ORIGIN` cuando `NODE_ENV=production`;
+  - rechaza una URI de Mongo que apunte a localhost en producción;
+  - valida el esquema `mongodb://`/`mongodb+srv://` y los orígenes CORS.
+- `scripts/check-production.mjs` (`npm run smoke:prod -- URL`) comprueba el
+  frontend, el proxy, `/api/health` y la lectura de productos.
+- Atlas: usuario con `readWrite` solo sobre `alurageek`; `0.0.0.0/0` en Network
+  Access porque Render free no tiene IPs de salida fijas.
+- El servicio de Render se duerme por inactividad; el smoke test espera hasta
+  90 s para tolerar el arranque en frío.
+- Tests de la API: 41 (34 anteriores + 7 de variables de entorno).
+- Las rutas de escritura siguen abiertas: no exponer el panel hasta los bloques
+  de auth.
 
 ## Notas del bloque 5
 

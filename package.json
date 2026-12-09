@@ -16,7 +16,8 @@
     "dev:api": "npm --prefix server run dev",
     "seed:api": "npm --prefix server run seed",
     "check:api": "npm --prefix server run check",
-    "build:api": "npm --prefix server run build"
+    "build:api": "npm --prefix server run build",
+    "smoke:prod": "node scripts/check-production.mjs"
   },
   "dependencies": {
     "@diffusionstudio/vits-web": "^1.0.3",

@@ -28,9 +28,11 @@ npm start
 - Web: `http://localhost:5173`
 - API: `http://localhost:4000/api/health`
 
-El frontend lee `VITE_API_URL` del `.env` de la raíz
-(`http://localhost:4000/api` por defecto). La API valida sus variables en
-`server/.env`; ninguna de las dos se sube al repositorio.
+El frontend pide siempre a `/api`. En local, Vite reenvía `/api` a
+`http://localhost:4000` (ver `vite.config.ts`); en producción hace lo mismo el
+proxy de Vercel. Por eso no hace falta configurar CORS ni una URL absoluta en el
+navegador. La API valida sus variables en `server/.env`; ninguna de las dos se
+sube al repositorio.
 
 ## Scripts
 
@@ -47,6 +49,7 @@ El frontend lee `VITE_API_URL` del `.env` de la raíz
 | `npm test` | Tests del frontend |
 | `npm run check` | Lint + tipos + tests del frontend |
 | `npm run check:api` | Tipos + tests de la API |
+| `npm run smoke:prod` | Comprueba health, proxy y productos en producción |
 
 ## API
 
@@ -80,7 +83,10 @@ alurageek-react/
 │  ├─ src/scripts/    seed desde db.json
 │  └─ tests/          Vitest + Supertest + MongoDB en memoria
 ├─ shared/    tipos y esquemas Zod compartidos
-└─ docs/      PROGRESS.md y DECISIONS.md
+├─ scripts/   smoke test del despliegue
+├─ docs/      PROGRESS.md y DECISIONS.md
+├─ render.yaml  blueprint de la API en Render
+└─ vercel.json  build y proxy /api en Vercel
 ```
 
 ## Tests
@@ -89,8 +95,72 @@ alurageek-react/
 - API: Vitest + Supertest + `mongodb-memory-server` (no necesita Mongo real).
 - CI: lint, tipos, tests y build de ambos paquetes en GitHub Actions.
 
-## Despliegue
+## Despliegue (gratis)
 
-Pendiente del bloque 6: frontend en Vercel, API en Render y MongoDB Atlas M0.
-El antiguo despliegue a GitHub Pages con mockAPI se retiró junto con los
-backends temporales.
+```
+Vercel (React)  ──/api/*──►  Render (Express)  ──►  MongoDB Atlas M0
+```
+
+Vercel hace de proxy para que el navegador vea un único origen. Así las cookies
+de sesión (bloques 7+) funcionarán con `SameSite=Lax` y sin CORS en el navegador.
+
+### 1. MongoDB Atlas M0
+
+- Crea un clúster M0 y una base de datos llamada `alurageek`.
+- Crea un usuario de base de datos con permiso `readWrite` **solo** sobre
+  `alurageek`; no uses un usuario administrador.
+- En *Network Access*, permite `0.0.0.0/0`: Render free no ofrece IPs de salida
+  fijas. Compensa con una contraseña larga y única.
+- Copia la cadena `mongodb+srv://.../alurageek?retryWrites=true&w=majority`.
+
+### 2. API en Render
+
+- En Render: **New → Blueprint**, conecta este repositorio y aplica
+  `render.yaml`.
+- El blueprint crea el servicio `alurageek-api-alejandro` con plan free,
+  `rootDir: server`, build `npm ci --include=dev && npm run build` y healthcheck
+  `/health`.
+- Si el nombre ya está ocupado, cámbialo en `render.yaml` **y** en el
+  `destination` de `vercel.json`.
+- Configura las variables que Render pedirá:
+  - `MONGODB_URI`: la cadena de Atlas.
+  - `CORS_ORIGIN`: la URL de Vercel, por ejemplo
+    `https://alurageek.vercel.app`. Puedes añadir varias separadas por comas.
+- Al terminar, abre `https://alurageek-api-alejandro.onrender.com/health`:
+  debe responder `"db": "connected"`.
+- El servicio free se duerme por inactividad; la primera petición puede tardar
+  entre 30 y 60 segundos.
+
+### 3. Frontend en Vercel
+
+- Importa el repositorio en Vercel. `vercel.json` fija el framework Vite, el
+  build y la salida `dist`.
+- No hace falta configurar `VITE_API_URL`: la app usa `/api` por defecto.
+- `vercel.json` reescribe `/api/:path*` hacia
+  `https://alurageek-api-alejandro.onrender.com/api/:path*`.
+- Tras el primer deploy, copia la URL final y actualiza `CORS_ORIGIN` en Render.
+
+### 4. Datos iniciales
+
+El seed ya se ejecutó contra Atlas en el bloque 2. Para recargar los 21
+productos desde `server/db.json`:
+
+```powershell
+npm run seed:api
+```
+
+El seed borra la colección antes de insertar. En producción exige `--force` de
+forma explícita.
+
+### 5. Verificar el despliegue
+
+```powershell
+npm run smoke:prod -- https://tu-app.vercel.app
+```
+
+Comprueba a la vez el frontend, el proxy `/api`, el healthcheck y la lectura de
+productos. Si la API estaba dormida, espera unos segundos y repite.
+
+> Las rutas de escritura siguen sin autenticación. No publiques el panel de
+> administración ni uses datos reales hasta completar los bloques de auth
+> (7–12).

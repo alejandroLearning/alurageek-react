@@ -1,0 +1,4 @@
+# La API se despliega en Render, no en Vercel.
+server
+docs
+.github
