@@ -58,6 +58,8 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
 
 ## Despliegue
 
+- Producción verificada: frontend `https://alurageek-react.vercel.app`, API
+  `https://alurageek-api-alejandro.onrender.com`, ambos con Mongo Atlas conectado.
 - Atlas M0 con base `alurageek`; usuario de BD con `readWrite` solo en esa base.
 - `render.yaml` define la API free: `rootDir: server`, build
   `npm ci --include=dev && npm run build`, start `npm start` y healthcheck `/health`.

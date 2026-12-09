@@ -4,8 +4,9 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 
 ## Estado actual
 
-- Bloques 0, 1, 2, 3, 4 y 5 completados.
-- Bloque 6 preparado en el repositorio; falta aplicarlo en Render y Vercel y verificar el healthcheck real.
+- Bloques 0, 1, 2, 3, 4, 5 y 6 completados.
+- Frontend desplegado en https://alurageek-react.vercel.app y API en
+  https://alurageek-api-alejandro.onrender.com.
 - La app lee y escribe productos únicamente contra la API Express.
 - `json-server`, mockAPI y el despliegue a GitHub Pages se retiraron del proyecto.
 - Los campos de producto son `name`, `priceCents` e `imageUrl` en toda la UI.
@@ -20,7 +21,7 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 - [x] 3. Productos: creación, edición, borrado y errores
 - [x] 4. Frontend: cliente API y lectura con TanStack Query
 - [x] 5. Frontend: escritura contra la API y retirada de json-server/mock
-- [ ] 6. Despliegue: Atlas + Render + proxy en Vercel (configuración lista)
+- [x] 6. Despliegue: Atlas + Render + proxy en Vercel
 - [ ] 7. Auth: usuarios, registro, login y sesión
 - [ ] 8. Auth: CSRF, rate limit, bloqueo y revocación
 - [ ] 9. Frontend: router, sesión, login y rutas protegidas
@@ -36,16 +37,16 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 
 ## Siguiente paso
 
-Completar el bloque 6 en las cuentas reales:
-
-1. Aplicar `render.yaml` en Render con `MONGODB_URI` y `CORS_ORIGIN`.
-2. Importar el repo en Vercel y comprobar que `vercel.json` proxya `/api/*`.
-3. Ejecutar `npm run smoke:prod -- https://tu-app.vercel.app` y guardar la URL.
-
-Después, bloque 7: usuarios, registro, login y sesión.
+Bloque 7: usuarios, registro, login, logout y sesión opaca con cookie
+`httpOnly`. CSRF, rate limit y revocación quedan para el bloque 8.
 
 ## Notas del bloque 6
 
+- Producción verificada el 2026-12-09:
+  - `https://alurageek-api-alejandro.onrender.com/health` → `db: connected`.
+  - `https://alurageek-react.vercel.app/api/health` → `200` a través del proxy.
+  - `npm run smoke:prod -- https://alurageek-react.vercel.app` → OK, 22 productos.
+  - CORS directo desde el dominio de Vercel devuelve el `Allow-Origin` correcto.
 - La app usa `API_URL = '/api'` por defecto. En local, `vite.config.ts` reenvía
   `/api` a `http://localhost:4000`; en producción lo hace Vercel.
 - `vercel.json` reescribe `/api/:path*` hacia
@@ -65,7 +66,6 @@ Después, bloque 7: usuarios, registro, login y sesión.
   Access porque Render free no tiene IPs de salida fijas.
 - El servicio de Render se duerme por inactividad; el smoke test espera hasta
   90 s para tolerar el arranque en frío.
-- Tests de la API: 41 (34 anteriores + 7 de variables de entorno).
 - Las rutas de escritura siguen abiertas: no exponer el panel hasta los bloques
   de auth.
 
