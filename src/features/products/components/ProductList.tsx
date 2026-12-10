@@ -4,8 +4,8 @@ import ProductCard from './ProductCard'
 
 interface ProductListProps {
   products: Product[]
-  onEdit: (product: Product) => void
-  onDelete: (id: string) => void
+  onEdit?: (product: Product) => void
+  onDelete?: (id: string) => void
   listRef: Ref<HTMLUListElement>
 }
 

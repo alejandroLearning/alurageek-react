@@ -1,7 +1,14 @@
 import type { ReactNode } from 'react'
+import type { UserRole } from '@shared/auth'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { authErrorMessage } from '../lib/errors'
 import { useLogout, useLogoutAll, useSession } from '../hooks/useAuth'
+
+const ROLE_LABELS: Record<UserRole, string> = {
+  user: 'Cliente',
+  admin: 'Administrador',
+  superadmin: 'Superusuario',
+}
 
 function formatDate(isoDate: string): string {
   return new Intl.DateTimeFormat('es', { dateStyle: 'long' }).format(
@@ -41,7 +48,7 @@ export default function AccountPage() {
           </div>
           <div>
             <dt>Rol</dt>
-            <dd>{user.role === 'admin' ? 'Administrador' : 'Usuario'}</dd>
+            <dd>{ROLE_LABELS[user.role]}</dd>
           </div>
           <div>
             <dt>Miembro desde</dt>

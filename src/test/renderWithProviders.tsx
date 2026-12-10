@@ -2,9 +2,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render } from '@testing-library/react'
 import type { ReactElement } from 'react'
 import { MemoryRouter } from 'react-router-dom'
+import type { MemoryRouterProps } from 'react-router-dom'
 
 interface RenderOptions {
-  initialEntries?: string[]
+  initialEntries?: MemoryRouterProps['initialEntries']
 }
 
 /**

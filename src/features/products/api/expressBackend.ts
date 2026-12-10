@@ -59,7 +59,7 @@ export function createExpressBackend(baseUrl: string) {
     },
 
     createProduct: async (input: ProductInput): Promise<Product> => {
-      const dto = await requestJson<ProductDto>(baseUrl, '/products', {
+      const dto = await requestJson<ProductDto>(baseUrl, '/admin/products', {
         method: 'POST',
         body: {
           ...input,
@@ -76,16 +76,20 @@ export function createExpressBackend(baseUrl: string) {
       id: string,
       input: ProductInput,
     ): Promise<Product> => {
-      const dto = await requestJson<ProductDto>(baseUrl, `/products/${id}`, {
-        method: 'PATCH',
-        body: input,
-      })
+      const dto = await requestJson<ProductDto>(
+        baseUrl,
+        `/admin/products/${id}`,
+        {
+          method: 'PATCH',
+          body: input,
+        },
+      )
 
       return toProduct(dto)
     },
 
     deleteProduct: async (id: string): Promise<void> => {
-      await requestJson<void>(baseUrl, `/products/${id}`, {
+      await requestJson<void>(baseUrl, `/admin/products/${id}`, {
         method: 'DELETE',
       })
     },

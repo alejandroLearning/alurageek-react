@@ -23,8 +23,8 @@ interface ProductsSectionProps {
   onToggleMute: () => void
   voiceStatus?: PiperStatus
   voiceProgress?: number
-  onEdit: (product: Product) => void
-  onDelete: (id: string) => void
+  onEdit?: (product: Product) => void
+  onDelete?: (id: string) => void
   listRef: Ref<HTMLUListElement>
 }
 

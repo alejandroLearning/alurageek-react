@@ -1,10 +1,12 @@
 import { screen } from '@testing-library/react'
+import type { UserRole } from '@shared/auth'
 import { Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { jsonResponse } from '@/test/mocks'
 import { renderWithProviders } from '@/test/renderWithProviders'
 import GuestOnly from './components/GuestOnly'
 import RequireAuth from './components/RequireAuth'
+import RequireRole from './components/RequireRole'
 
 const user = {
   id: '1',
@@ -12,6 +14,9 @@ const user = {
   role: 'user' as const,
   createdAt: '2026-12-09T00:00:00.000Z',
 }
+
+const admin = { ...user, role: 'admin' as const }
+const superadmin = { ...user, role: 'superadmin' as const }
 
 const fetchMock = vi.fn()
 
@@ -81,8 +86,61 @@ describe('RequireAuth', () => {
   })
 })
 
-describe('GuestOnly', () => {
-  it('lleva a /cuenta si el usuario ya tiene sesión', async () => {
+function renderAdminPanel(
+  allow: UserRole[],
+  initialPath = '/admin',
+) {
+  return renderWithProviders(
+    <Routes>
+      <Route element={<RequireRole allow={allow} />}>
+        <Route path="/admin" element={<p>panel admin</p>} />
+      </Route>
+      <Route path="/login" element={<p>pantalla de login</p>} />
+    </Routes>,
+    { initialEntries: [initialPath] },
+  )
+}
+
+describe('RequireRole', () => {
+  it('redirige a /login cuando no hay sesión', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ error: 'unauthorized' }, 401))
+
+    renderAdminPanel(['admin', 'superadmin'])
+
+    expect(await screen.findByText('pantalla de login')).toBeInTheDocument()
+    expect(screen.queryByText('panel admin')).not.toBeInTheDocument()
+  })
+
+  it('muestra 403 a un cliente', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ user }))
+
+    renderAdminPanel(['admin', 'superadmin'])
+
+    expect(await screen.findByText('Acceso restringido')).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: 'Volver al catálogo' }),
+    ).toHaveAttribute('href', '/')
+    expect(screen.queryByText('panel admin')).not.toBeInTheDocument()
+  })
+
+  it('deja pasar a un admin', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ user: admin }))
+
+    renderAdminPanel(['admin', 'superadmin'])
+
+    expect(await screen.findByText('panel admin')).toBeInTheDocument()
+  })
+
+  it('deja pasar a un superadmin', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ user: superadmin }))
+
+    renderAdminPanel(['superadmin'])
+
+    expect(await screen.findByText('panel admin')).toBeInTheDocument()
+  })
+})
+
+describe('GuestOnly', () => {  it('lleva a /cuenta si el usuario ya tiene sesión', async () => {
     fetchMock.mockResolvedValue(jsonResponse({ user }))
 
     renderWithProviders(

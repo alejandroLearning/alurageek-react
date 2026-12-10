@@ -1,10 +1,12 @@
 import { Route, Routes } from 'react-router-dom'
+import { AdminProductsPage, AdminUsersPage } from '@/features/admin'
 import {
   AccountPage,
   GuestOnly,
   LoginPage,
   RegisterPage,
   RequireAuth,
+  RequireRole,
 } from '@/features/auth'
 import HomePage from '@/pages/HomePage'
 import NotFoundPage from '@/pages/NotFoundPage'
@@ -13,7 +15,8 @@ import MainLayout from '@/shared/components/layout/MainLayout'
 /**
  * Mapa de rutas de la app.
  *
- * `/login` y `/register` son solo para invitados; `/cuenta` exige sesión.
+ * `/login` y `/register` son solo para invitados; `/cuenta` exige sesión;
+ * `/admin` y `/admin/usuarios` exigen rol administrativo.
  */
 export default function App() {
   return (
@@ -28,6 +31,14 @@ export default function App() {
 
         <Route element={<RequireAuth />}>
           <Route path="cuenta" element={<AccountPage />} />
+        </Route>
+
+        <Route element={<RequireRole allow={['admin', 'superadmin']} />}>
+          <Route path="admin" element={<AdminProductsPage />} />
+        </Route>
+
+        <Route element={<RequireRole allow={['superadmin']} />}>
+          <Route path="admin/usuarios" element={<AdminUsersPage />} />
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />

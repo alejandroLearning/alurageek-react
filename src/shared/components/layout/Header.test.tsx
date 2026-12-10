@@ -12,6 +12,9 @@ const user = {
   createdAt: '2026-12-09T00:00:00.000Z',
 }
 
+const admin = { ...user, role: 'admin' as const }
+const superadmin = { ...user, role: 'superadmin' as const }
+
 const fetchMock = vi.fn()
 
 beforeEach(() => {
@@ -60,5 +63,42 @@ describe('Header', () => {
     expect(logoutCall?.[1]).toEqual(
       expect.objectContaining({ method: 'POST' }),
     )
+  })
+
+  it('no muestra enlaces de administración a un cliente', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ user }))
+
+    renderWithProviders(<Header />)
+
+    expect(await screen.findByText(user.email)).toBeInTheDocument()
+    expect(
+      screen.queryByRole('link', { name: 'Administración' }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('link', { name: 'Usuarios' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('muestra Administración a un admin, sin Usuarios', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ user: admin }))
+
+    renderWithProviders(<Header />)
+
+    expect(
+      await screen.findByRole('link', { name: 'Administración' }),
+    ).toHaveAttribute('href', '/admin')
+    expect(
+      screen.queryByRole('link', { name: 'Usuarios' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('muestra también Usuarios a un superadmin', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ user: superadmin }))
+
+    renderWithProviders(<Header />)
+
+    expect(
+      await screen.findByRole('link', { name: 'Usuarios' }),
+    ).toHaveAttribute('href', '/admin/usuarios')
   })
 })

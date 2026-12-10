@@ -4,6 +4,7 @@ export { default as RegisterPage } from './pages/RegisterPage'
 export { default as GuestOnly } from './components/GuestOnly'
 export { default as OAuthButtons } from './components/OAuthButtons'
 export { default as RequireAuth } from './components/RequireAuth'
+export { default as RequireRole } from './components/RequireRole'
 export {
   authKeys,
   useLogin,

@@ -1,0 +1,98 @@
+import { Router } from 'express'
+import {
+  productInputSchema,
+  productPatchSchema,
+} from '../../../shared/products'
+import { isValidId } from '../lib/objectId'
+import { Product, toProductDto } from '../models/product'
+import { sendInvalidBody } from './helpers'
+
+/**
+ * Escrituras del catálogo. `app.ts` monta este router detrás de
+ * `requireRole('admin')`, así que aquí ya hay sesión de administrador.
+ */
+export const adminProductsRouter = Router()
+
+adminProductsRouter.post('/', async (req, res) => {
+  const parsed = productInputSchema.safeParse(req.body)
+
+  if (!parsed.success) {
+    sendInvalidBody(res, parsed.error)
+    return
+  }
+
+  const product = await Product.create(parsed.data)
+
+  res
+    .status(201)
+    .location(`/api/admin/products/${product._id.toString()}`)
+    .json(toProductDto(product))
+})
+
+adminProductsRouter.put('/:id', async (req, res) => {
+  if (!isValidId(req.params.id)) {
+    res.status(400).json({ error: 'invalid_id' })
+    return
+  }
+
+  const parsed = productInputSchema.safeParse(req.body)
+
+  if (!parsed.success) {
+    sendInvalidBody(res, parsed.error)
+    return
+  }
+
+  const product = await Product.findByIdAndUpdate(req.params.id, parsed.data, {
+    returnDocument: 'after',
+    runValidators: true,
+  })
+
+  if (!product) {
+    res.status(404).json({ error: 'not_found' })
+    return
+  }
+
+  res.json(toProductDto(product))
+})
+
+adminProductsRouter.patch('/:id', async (req, res) => {
+  if (!isValidId(req.params.id)) {
+    res.status(400).json({ error: 'invalid_id' })
+    return
+  }
+
+  const parsed = productPatchSchema.safeParse(req.body)
+
+  if (!parsed.success) {
+    sendInvalidBody(res, parsed.error)
+    return
+  }
+
+  const product = await Product.findByIdAndUpdate(req.params.id, parsed.data, {
+    returnDocument: 'after',
+    runValidators: true,
+  })
+
+  if (!product) {
+    res.status(404).json({ error: 'not_found' })
+    return
+  }
+
+  res.json(toProductDto(product))
+})
+
+adminProductsRouter.delete('/:id', async (req, res) => {
+  if (!isValidId(req.params.id)) {
+    res.status(400).json({ error: 'invalid_id' })
+    return
+  }
+
+  const product = await Product.findByIdAndDelete(req.params.id)
+
+  if (!product) {
+    res.status(404).json({ error: 'not_found' })
+    return
+  }
+
+  res.status(204).end()
+})

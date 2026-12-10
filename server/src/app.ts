@@ -7,6 +7,9 @@ import { env, isProduction } from './config/env'
 import { buildOAuthConfig, type OAuthConfig } from './config/oauth'
 import { createOriginCheck } from './middleware/originCheck'
 import { createRateLimiter } from './middleware/rateLimit'
+import { requireRole } from './middleware/requireRole'
+import { adminProductsRouter } from './routes/adminProducts'
+import { adminUsersRouter } from './routes/adminUsers'
 import { authRouter } from './routes/auth'
 import { healthRouter } from './routes/health'
 import { createOAuthRouter } from './routes/oauth'
@@ -69,7 +72,10 @@ export function createApp(options: CreateAppOptions = {}): express.Express {
   app.use('/api/health', healthRouter)
   app.use('/api/auth/oauth', createOAuthRouter(oauth, env.CORS_ORIGIN))
   app.use('/api/auth', authRouter)
+  // Lectura pública del catálogo; escritura solo para administradores.
   app.use('/api/products', productsRouter)
+  app.use('/api/admin/products', requireRole('admin'), adminProductsRouter)
+  app.use('/api/admin/users', requireRole('admin'), adminUsersRouter)
 
   app.use((_req, res) => {
     res.status(404).json({ error: 'not_found' })

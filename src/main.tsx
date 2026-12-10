@@ -12,6 +12,7 @@ import './styles/lightbox.css'
 import './styles/speaker.css'
 import './styles/app.css'
 import './styles/auth.css'
+import './styles/admin.css'
 
 import App from './App'
 import { queryClient } from './shared/lib/queryClient'

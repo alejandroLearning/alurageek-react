@@ -4,16 +4,20 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 
 ## Estado actual
 
-- Bloques 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 y 11 completados.
+- Bloques 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 y 12 completados.
 - Frontend desplegado en https://alurageek-react.vercel.app y API en
   https://alurageek-api-alejandro.onrender.com.
 - Auth backend listo: registro, login, logout, `logout-all`, `me`, argon2id,
   sesión opaca, CSRF por origen, rate limit y bloqueo progresivo.
+- Roles `user` (cliente), `admin` y `superadmin` con jerarquía acumulativa;
+  escrituras del catálogo y panel de administración protegidos por rol.
 - OAuth listo de punta a punta: backend con `state` de un solo uso, PKCE en
   Google, email verificado y vinculación segura; botones en login/registro que
   solo aparecen si el proveedor está configurado.
-- Frontend con React Router: `/`, `/login`, `/register`, `/cuenta` y 404;
-  sesión con `GET /api/auth/me`, rutas privadas y navegación de cuenta.
+- Frontend con React Router: `/`, `/login`, `/register`, `/cuenta`,
+  `/admin`, `/admin/usuarios` y 404; sesión con `GET /api/auth/me`, rutas
+  privadas y navegación de cuenta.
+- La portada es un catálogo de solo lectura; el CRUD vive en `/admin`.
 - La app lee y escribe productos únicamente contra la API Express.
 - `json-server`, mockAPI y el despliegue a GitHub Pages se retiraron del proyecto.
 - Los campos de producto son `name`, `priceCents` e `imageUrl` en toda la UI.
@@ -34,7 +38,7 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 - [x] 9. Frontend: router, sesión, login y rutas protegidas
 - [x] 10. OAuth: Google y Yahoo
 - [x] 11. OAuth frontend
-- [ ] 12. Roles y panel admin
+- [x] 12. Roles y panel admin
 - [ ] 13. i18n es/en
 - [ ] 14. Tema y preferencias (tema, productos por página)
 - [ ] 15. Carrito backend (stock, totales, fusión)
@@ -44,11 +48,38 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 
 ## Siguiente paso
 
-Bloque 12: roles y panel de administración. Añadir `admin` a las rutas de
-escritura de productos, crear el panel en el frontend y los tests de permisos.
-Las credenciales de Google y Yahoo siguen pendientes de crear para probar el
-consentimiento real; el flujo ya está implementado y probado con `fetch`
-simulado.
+Bloque 13: i18n es/en. Extraer los textos de la interfaz, añadir un selector de
+idioma y persistir la preferencia sin duplicar los mensajes de error de la API.
+
+## Notas del bloque 12
+
+- Roles finales: `user` (etiqueta “Cliente”), `admin` y `superadmin`, con
+  jerarquía acumulativa (`superadmin` puede todo lo de `admin`, y `admin` todo
+  lo de `user`). Las cuentas existentes conservan su rol.
+- El registro y OAuth crean siempre `user`; ningún body puede imponer un rol.
+- Rutas:
+  - `GET /api/products` y `GET /api/products/:id`: públicas, solo lectura.
+  - `POST/PUT/PATCH/DELETE /api/admin/products`: `admin` o superior.
+  - `GET /api/admin/users`: `admin` o superior.
+  - `PATCH /api/admin/users/:id/role`: solo `superadmin`.
+- `requireRole(minimum)` lee la cookie, busca la sesión y el usuario, y responde
+  `401 unauthorized` sin sesión o `403 forbidden` con rango insuficiente. El rol
+  se consulta en cada petición, así que los cambios se aplican al momento.
+- No hay endpoint oculto de administración ni bootstrap público. El primer
+  superadmin se crea con `npm run role:set -- --email ... --role superadmin`.
+- La API impide degradar al último superadmin (`409 last_superadmin`). También
+  se permite que un superadmin se degrade a sí mismo si queda otro.
+- Frontend:
+  - `RequireRole` reutiliza `useSession`; sin sesión redirige a `/login` con
+    `state.from` y con rol insuficiente muestra una pantalla 403.
+  - `/admin` reutiliza el formulario, la lista y el modal existentes; `/admin/usuarios`
+    lista cuentas y permite cambiar roles (la fila propia queda deshabilitada).
+  - `LoginPage` vuelve a la ruta de origen solo si el rol puede verla; un cliente
+    que intentó `/admin` termina en `/`.
+  - La portada dejó de mostrar el formulario y los botones de edición/borrado.
+- Tests: API 99 en 10 archivos; frontend 126 en 22. Lint, tipos y builds OK.
+- Producción: para promover la cuenta propia hay que ejecutar `role:set` con la
+  `MONGODB_URI` de Atlas (whitelist de IP) o editar `role` en Atlas.
 
 ## Revisión: MongoDB local de desarrollo (2026-12-09)
 

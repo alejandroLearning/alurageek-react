@@ -6,8 +6,8 @@ import type { Product } from '../types'
 
 interface ProductCardProps {
   product: Product
-  onEdit: (product: Product) => void
-  onDelete: (id: string) => void
+  onEdit?: (product: Product) => void
+  onDelete?: (id: string) => void
 }
 
 /**
@@ -41,24 +41,30 @@ export default function ProductCard({ product, onEdit, onDelete }: ProductCardPr
         <hr className="card-divider" />
         <section className="card-footer">
           <span>{formatPrice(priceCents)}</span>
-          <section>
-            <button type="button" className="update-button" onClick={() => onEdit(product)} aria-label="Update">
-              <LordIcon
-                src="https://cdn.lordicon.com/exymduqj.json"
-                stroke="bold"
-                colors="primary:#c675e3,secondary:#848484"
-                size={25}
-              />
-            </button>
-            <button type="button" className="delete-button" onClick={() => onDelete(product.id)} aria-label="Delete">
-              <LordIcon
-                src="https://cdn.lordicon.com/vlnvqvew.json"
-                stroke="bold"
-                colors="primary:#848484"
-                size={25}
-              />
-            </button>
-          </section>
+          {(onEdit || onDelete) && (
+            <section>
+              {onEdit && (
+                <button type="button" className="update-button" onClick={() => onEdit(product)} aria-label="Update">
+                  <LordIcon
+                    src="https://cdn.lordicon.com/exymduqj.json"
+                    stroke="bold"
+                    colors="primary:#c675e3,secondary:#848484"
+                    size={25}
+                  />
+                </button>
+              )}
+              {onDelete && (
+                <button type="button" className="delete-button" onClick={() => onDelete(product.id)} aria-label="Delete">
+                  <LordIcon
+                    src="https://cdn.lordicon.com/vlnvqvew.json"
+                    stroke="bold"
+                    colors="primary:#848484"
+                    size={25}
+                  />
+                </button>
+              )}
+            </section>
+          )}
         </section>
       </section>
 

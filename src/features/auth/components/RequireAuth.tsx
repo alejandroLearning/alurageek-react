@@ -1,6 +1,7 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import PageLoader from '@/shared/components/PageLoader'
 import { useSession } from '../hooks/useAuth'
+import SessionError from './SessionError'
 
 /**
  * Envuelve las rutas privadas. Mientras se comprueba la sesión muestra un
@@ -15,24 +16,7 @@ export default function RequireAuth() {
   }
 
   if (isError) {
-    return (
-      <section className="auth-page">
-        <div className="auth-card">
-          <h2 className="auth-title">No se pudo comprobar la sesión</h2>
-          <p className="auth-text">
-            Puede que la API esté despertando. Inténtalo de nuevo en unos
-            segundos.
-          </p>
-          <button
-            type="button"
-            className="auth-submit"
-            onClick={() => void refetch()}
-          >
-            Reintentar
-          </button>
-        </div>
-      </section>
-    )
+    return <SessionError onRetry={() => void refetch()} />
   }
 
   if (!user) {

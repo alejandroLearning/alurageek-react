@@ -1,3 +1,4 @@
+import { Types } from 'mongoose'
 import request from 'supertest'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { createApp } from '../src/app'
@@ -123,5 +124,34 @@ describe('GET /api/products', () => {
 
     expect(response.status).toBe(400)
     expect(response.body.error).toBe('invalid_query')
+  })
+})
+
+describe('GET /api/products/:id', () => {
+  it('devuelve el producto por id', async () => {
+    await createProducts(1)
+    const [product] = await Product.find()
+
+    const response = await request(app).get(`/api/products/${product._id}`)
+
+    expect(response.status).toBe(200)
+    expect(response.body.id).toBe(product._id.toString())
+    expect(response.body.name).toBe('Figura 01')
+  })
+
+  it('devuelve 400 si el id no es válido', async () => {
+    const response = await request(app).get('/api/products/no-es-un-id')
+
+    expect(response.status).toBe(400)
+    expect(response.body).toEqual({ error: 'invalid_id' })
+  })
+
+  it('devuelve 404 si el producto no existe', async () => {
+    const response = await request(app).get(
+      `/api/products/${new Types.ObjectId().toString()}`,
+    )
+
+    expect(response.status).toBe(404)
+    expect(response.body).toEqual({ error: 'not_found' })
   })
 })

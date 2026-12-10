@@ -7,6 +7,7 @@ import {
   useSearchParams,
 } from 'react-router-dom'
 import { loginInputSchema } from '@shared/auth'
+import type { AuthUserDto } from '@shared/auth'
 import AuthField from '../components/AuthField'
 import OAuthButtons from '../components/OAuthButtons'
 import { useLogin } from '../hooks/useAuth'
@@ -14,6 +15,26 @@ import { authErrorMessage, fieldErrorsOf, oauthErrorMessage } from '../lib/error
 
 interface LocationState {
   from?: { pathname?: string }
+}
+
+/**
+ * Tras entrar, vuelve a la ruta de origen si el rol puede verla. Un cliente
+ * que intentó abrir `/admin` termina en el catálogo, no en un 403 tras el login.
+ */
+function destinationAfterLogin(
+  user: AuthUserDto,
+  from: string | undefined,
+): string {
+  const target =
+    from && from.startsWith('/') && !from.startsWith('//') ? from : undefined
+
+  if (!target) return '/'
+
+  if (target.startsWith('/admin') && user.role === 'user') {
+    return '/'
+  }
+
+  return target
 }
 
 export default function LoginPage() {
@@ -27,7 +48,8 @@ export default function LoginPage() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
 
   const from = (location.state as LocationState | null)?.from?.pathname
-  const destination = from?.startsWith('/') ? from : '/'
+  const destination =
+    from && from.startsWith('/') && !from.startsWith('//') ? from : '/'
 
   const oauthError =
     searchParams.get('oauth') === 'error'
@@ -47,8 +69,8 @@ export default function LoginPage() {
     setFieldErrors({})
 
     try {
-      await login.mutateAsync(parsed.data)
-      navigate(destination, { replace: true })
+      const user = await login.mutateAsync(parsed.data)
+      navigate(destinationAfterLogin(user, from), { replace: true })
     } catch {
       // El error se muestra desde el estado de la mutación.
     }

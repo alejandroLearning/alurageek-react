@@ -15,6 +15,8 @@ const user = {
   createdAt: '2026-12-09T00:00:00.000Z',
 }
 
+const adminUser = { ...user, role: 'admin' as const }
+
 interface Stub {
   body: unknown
   status?: number
@@ -179,6 +181,61 @@ describe('LoginPage', () => {
     expect(
       screen.queryByText(/No se pudo completar el acceso/),
     ).not.toBeInTheDocument()
+  })
+
+  it('vuelve a /admin cuando un admin entró desde esa ruta', async () => {
+    stub('/auth/login', { body: { user: adminUser } })
+
+    const userEventApi = userEvent.setup()
+    renderWithProviders(
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/admin" element={<p>panel admin</p>} />
+        <Route path="/" element={<p>inicio</p>} />
+      </Routes>,
+      {
+        initialEntries: [
+          { pathname: '/login', state: { from: { pathname: '/admin' } } },
+        ],
+      },
+    )
+
+    await userEventApi.type(screen.getByLabelText('Email'), 'admin@example.com')
+    await userEventApi.type(
+      screen.getByLabelText('Contraseña'),
+      'correct horse battery staple',
+    )
+    await userEventApi.click(screen.getByRole('button', { name: 'Ingresar' }))
+
+    expect(await screen.findByText('panel admin')).toBeInTheDocument()
+  })
+
+  it('no manda a un cliente a /admin aunque lo intentara', async () => {
+    stub('/auth/login', { body: { user } })
+
+    const userEventApi = userEvent.setup()
+    renderWithProviders(
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/admin" element={<p>panel admin</p>} />
+        <Route path="/" element={<p>inicio</p>} />
+      </Routes>,
+      {
+        initialEntries: [
+          { pathname: '/login', state: { from: { pathname: '/admin' } } },
+        ],
+      },
+    )
+
+    await userEventApi.type(screen.getByLabelText('Email'), 'ana@example.com')
+    await userEventApi.type(
+      screen.getByLabelText('Contraseña'),
+      'correct horse battery staple',
+    )
+    await userEventApi.click(screen.getByRole('button', { name: 'Ingresar' }))
+
+    expect(await screen.findByText('inicio')).toBeInTheDocument()
+    expect(screen.queryByText('panel admin')).not.toBeInTheDocument()
   })
 })
 

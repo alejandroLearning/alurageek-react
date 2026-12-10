@@ -16,6 +16,7 @@
     "dev:db": "npm --prefix server run dev:db",
     "dev:api": "npm --prefix server run dev",
     "seed:api": "npm --prefix server run seed",
+    "role:set": "npm --prefix server run role:set --",
     "check:api": "npm --prefix server run check",
     "build:api": "npm --prefix server run build",
     "smoke:prod": "node scripts/check-production.mjs"

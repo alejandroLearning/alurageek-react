@@ -1,22 +1,17 @@
 import { Router } from 'express'
-import { isValidObjectId } from 'mongoose'
-import {
-  productInputSchema,
-  productListQuerySchema,
-  productPatchSchema,
-} from '../../../shared/products'
+import { productListQuerySchema } from '../../../shared/products'
+import { isValidId } from '../lib/objectId'
 import { Product, toProductDto } from '../models/product'
-import { sendInvalidBody } from './helpers'
 
+/**
+ * Catálogo público: solo lectura. Las escrituras viven en
+ * `adminProducts.ts`, protegidas por rol.
+ */
 export const productsRouter = Router()
 
 /** Escapa caracteres especiales para que la búsqueda sea literal. */
 function escapeRegex(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-}
-
-function isValidId(id: string): boolean {
-  return isValidObjectId(id)
 }
 
 productsRouter.get('/', async (req, res) => {
@@ -74,88 +69,4 @@ productsRouter.get('/:id', async (req, res) => {
   }
 
   res.json(toProductDto(product))
-})
-
-productsRouter.post('/', async (req, res) => {
-  const parsed = productInputSchema.safeParse(req.body)
-
-  if (!parsed.success) {
-    sendInvalidBody(res, parsed.error)
-    return
-  }
-
-  const product = await Product.create(parsed.data)
-
-  res
-    .status(201)
-    .location(`/api/products/${product._id.toString()}`)
-    .json(toProductDto(product))
-})
-
-productsRouter.put('/:id', async (req, res) => {
-  if (!isValidId(req.params.id)) {
-    res.status(400).json({ error: 'invalid_id' })
-    return
-  }
-
-  const parsed = productInputSchema.safeParse(req.body)
-
-  if (!parsed.success) {
-    sendInvalidBody(res, parsed.error)
-    return
-  }
-
-  const product = await Product.findByIdAndUpdate(req.params.id, parsed.data, {
-    returnDocument: 'after',
-    runValidators: true,
-  })
-
-  if (!product) {
-    res.status(404).json({ error: 'not_found' })
-    return
-  }
-
-  res.json(toProductDto(product))
-})
-
-productsRouter.patch('/:id', async (req, res) => {
-  if (!isValidId(req.params.id)) {
-    res.status(400).json({ error: 'invalid_id' })
-    return
-  }
-
-  const parsed = productPatchSchema.safeParse(req.body)
-
-  if (!parsed.success) {
-    sendInvalidBody(res, parsed.error)
-    return
-  }
-
-  const product = await Product.findByIdAndUpdate(req.params.id, parsed.data, {
-    returnDocument: 'after',
-    runValidators: true,
-  })
-
-  if (!product) {
-    res.status(404).json({ error: 'not_found' })
-    return
-  }
-
-  res.json(toProductDto(product))
-})
-
-productsRouter.delete('/:id', async (req, res) => {
-  if (!isValidId(req.params.id)) {
-    res.status(400).json({ error: 'invalid_id' })
-    return
-  }
-
-  const product = await Product.findByIdAndDelete(req.params.id)
-
-  if (!product) {
-    res.status(404).json({ error: 'not_found' })
-    return
-  }
-
-  res.status(204).end()
 })

@@ -135,7 +135,7 @@ describe('expressBackend.createProduct', () => {
     await expect(backend.createProduct(input)).resolves.toEqual(mapped)
 
     const { url, init } = lastRequest()
-    expect(url).toBe(`${baseUrl}/products`)
+    expect(url).toBe(`${baseUrl}/admin/products`)
     expect(init.method).toBe('POST')
     expect(JSON.parse(String(init.body))).toEqual({
       ...input,
@@ -152,7 +152,7 @@ describe('expressBackend.updateProduct', () => {
     await expect(backend.updateProduct('1', input)).resolves.toEqual(mapped)
 
     const { url, init } = lastRequest()
-    expect(url).toBe(`${baseUrl}/products/1`)
+    expect(url).toBe(`${baseUrl}/admin/products/1`)
     expect(init.method).toBe('PATCH')
     expect(JSON.parse(String(init.body))).toEqual(input)
   })
@@ -170,7 +170,7 @@ describe('expressBackend.deleteProduct', () => {
     await expect(backend.deleteProduct('1')).resolves.toBeUndefined()
 
     const { url, init } = lastRequest()
-    expect(url).toBe(`${baseUrl}/products/1`)
+    expect(url).toBe(`${baseUrl}/admin/products/1`)
     expect(init.method).toBe('DELETE')
     expect(json).not.toHaveBeenCalled()
   })

@@ -40,6 +40,16 @@ export default function Header() {
             </span>
           ) : user ? (
             <>
+              {(user.role === 'admin' || user.role === 'superadmin') && (
+                <NavLink to="/admin" className={navClass}>
+                  Administración
+                </NavLink>
+              )}
+              {user.role === 'superadmin' && (
+                <NavLink to="/admin/usuarios" className={navClass}>
+                  Usuarios
+                </NavLink>
+              )}
               <Link className="header__user" to="/cuenta" title={user.email}>
                 {user.email}
               </Link>

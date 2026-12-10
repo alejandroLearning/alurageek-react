@@ -197,3 +197,29 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
   con `dbPath` persistente en `server/.data/mongo` (ignorado por git). Usa el
   binario cacheado de los tests. La API reintenta la conexión 3 veces solo en
   desarrollo; producción mantiene un único intento y Atlas.
+- 2026-12-09: roles finales `user`/`admin`/`superadmin` con jerarquía acumulativa
+  y sin migrar cuentas. El registro y OAuth siempre asignan `user`; el rol nunca
+  se acepta del cliente. Los roles se añaden al enum compartido de `shared/auth.ts`.
+- 2026-12-09: un único `POST /api/auth/login` para todos. El rol decide el
+  acceso después de autenticar; no hay endpoint separado de administración, para
+  no duplicar superficie ni rate limits y evitar enumeración de roles.
+- 2026-12-09: las escrituras del catálogo se mueven a `/api/admin/products` y
+  `GET /api/products` queda público y de solo lectura. Los endpoints de cliente
+  (`/api/me`, `/api/cart`, `/api/orders`) se separan de los de administración en
+  los bloques 15–17.
+- 2026-12-09: `requireRole(minimum)` en `server/src/middleware/requireRole.ts`
+  aplica la jerarquía por rango, responde `401 unauthorized` / `403 forbidden` y
+  deja el usuario en `res.locals.user`. El rol se lee de Mongo en cada petición
+  para que un cambio se aplique sin invalidar sesiones.
+- 2026-12-09: `GET /api/admin/users` exige `admin`; `PATCH
+  /api/admin/users/:id/role` exige `superadmin`. La API bloquea dejar la tienda
+  sin superadmins (`409 last_superadmin`) y permite la autodegradación solo si
+  queda otro superadmin. La UI deshabilita la fila propia.
+- 2026-12-09: el primer superadmin se crea con `npm run role:set -- --email ...
+  --role ...`, no con un endpoint de bootstrap. El script es idempotente y valida
+  email y rol.
+- 2026-12-09: frontend con `RequireRole` (sin sesión → `/login` con `state.from`;
+  rol insuficiente → pantalla 403) y `LoginPage` que respeta el `from` solo si el
+  rol puede acceder. La portada queda como catálogo de solo lectura; el CRUD se
+  mueve a `/admin`. Los enlaces de administración aparecen en el header según el
+  rol.

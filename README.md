@@ -48,6 +48,7 @@ Si usas Atlas y la API responde `db: "disconnected"`, añade tu IP pública en
 | `npm run dev` | Solo la web (Vite) |
 | `npm run dev:api` | Solo la API (tsx watch) |
 | `npm run seed:api` | Borra y recarga los productos desde `server/db.json` |
+| `npm run role:set -- --email ... --role ...` | Asigna un rol a una cuenta existente |
 | `npm run build` | Build del frontend |
 | `npm run build:api` | Build de la API |
 | `npm run lint` | oxlint |
@@ -64,10 +65,12 @@ Si usas Atlas y la API responde `db: "disconnected"`, añade tu IP pública en
 | `GET` | `/api/health` | Estado de la API y de Mongo |
 | `GET` | `/api/products` | Lista paginada (`page`, `limit`, `search`) |
 | `GET` | `/api/products/:id` | Producto por id |
-| `POST` | `/api/products` | Crear |
-| `PUT` | `/api/products/:id` | Reemplazar |
-| `PATCH` | `/api/products/:id` | Actualizar campos sueltos |
-| `DELETE` | `/api/products/:id` | Borrar |
+| `POST` | `/api/admin/products` | Crear (admin+) |
+| `PUT` | `/api/admin/products/:id` | Reemplazar (admin+) |
+| `PATCH` | `/api/admin/products/:id` | Actualizar campos sueltos (admin+) |
+| `DELETE` | `/api/admin/products/:id` | Borrar (admin+) |
+| `GET` | `/api/admin/users` | Listar cuentas (admin+) |
+| `PATCH` | `/api/admin/users/:id/role` | Cambiar rol (solo superadmin) |
 | `POST` | `/api/auth/register` | Crear cuenta e iniciar sesión |
 | `POST` | `/api/auth/login` | Iniciar sesión |
 | `POST` | `/api/auth/logout` | Cerrar la sesión actual |
@@ -96,6 +99,30 @@ siguen un formato JSON único (`invalid_body`, `invalid_id`, `not_found`, ...).
   renuevan la sesión de la cookie.
 - El frontend ya usa estos endpoints: ver `features/auth`. El registro se
   confirma con `me` y las rutas privadas redirigen a `/login`.
+
+## Roles y panel de administración
+
+Los roles son acumulativos: `user` (cliente) < `admin` < `superadmin`.
+
+- El registro y OAuth crean siempre `user`; el rol nunca se acepta del cliente.
+- `GET /api/admin/*` y las escrituras del catálogo exigen `admin`.
+- `PATCH /api/admin/users/:id/role` exige `superadmin` y no permite dejar la
+  tienda sin ningún superusuario.
+- El rol se lee de la base en cada petición, así que un cambio se aplica al
+  instante sin cerrar sesiones.
+- En el frontend, `/admin` (productos) exige `admin` o `superadmin`; 
+  `/admin/usuarios` exige `superadmin`. La portada `/` es un catálogo de solo
+  lectura.
+
+No hay endpoint público de bootstrap. Para crear el primer superadmin, registra
+una cuenta normal y ejecuta:
+
+```powershell
+npm run role:set -- --email tu@email.com --role superadmin
+```
+
+Contra producción, apunta `MONGODB_URI` a Atlas antes de ejecutarlo (o edita el
+campo `role` de esa cuenta en Atlas).
 
 ## OAuth (Google y Yahoo)
 
@@ -135,16 +162,17 @@ alurageek-react/
 │  │  ├─ hooks/       lectura (TanStack Query) y acciones
 │  │  └─ lib/         validaciones, formato y alertas
 │  ├─ features/auth/  API, hooks de sesión, rutas y páginas de cuenta
+│  ├─ features/admin/ panel de productos y gestión de usuarios
 │  ├─ pages/          HomePage y NotFoundPage
 │  └─ shared/         UI, layout, cliente HTTP y hooks reutilizables
 ├─ server/    API Express + Mongoose
 │  ├─ src/models/     modelos Product, User, Session, LoginAttempt y OAuthState
-│  ├─ src/routes/     health, products, auth y oauth
-│  ├─ src/middleware/ CSRF por origen y rate limit
+│  ├─ src/routes/     health, products, adminProducts, adminUsers, auth y oauth
+│  ├─ src/middleware/ CSRF por origen, rate limit y requireRole
 │  ├─ src/services/   hashing, sesiones, intentos, OAuth y cuentas OAuth
-│  ├─ src/scripts/    seed desde db.json
+│  ├─ src/scripts/    seed desde db.json y asignación de roles
 │  └─ tests/          Vitest + Supertest + MongoDB en memoria
-├─ shared/    tipos y esquemas Zod compartidos (products y auth)
+├─ shared/    tipos y esquemas Zod compartidos (products, auth y admin)
 ├─ scripts/   smoke test del despliegue
 ├─ docs/      PROGRESS.md y DECISIONS.md
 ├─ render.yaml  blueprint de la API en Render
@@ -262,6 +290,6 @@ Comprueba a la vez el frontend, el proxy `/api`, el healthcheck, la lectura de
 productos, los proveedores OAuth y que `/login` sirve el HTML de la SPA. Si la
 API estaba dormida, espera unos segundos y repite.
 
-> Las rutas de escritura siguen sin autenticación. No publiques el panel de
-> administración ni uses datos reales hasta completar los bloques de auth
-> (7–12).
+> Las escrituras del catálogo y el panel de administración ya exigen sesión con
+> rol `admin` o superior. Aun así, no uses datos reales hasta completar los
+> bloques de carrito, órdenes y endurecimiento (13–18).
