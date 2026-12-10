@@ -1,7 +1,11 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
-import { createElement, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import {
+  PreferencesProvider,
+  type ItemsPerPage,
+} from '@/shared/preferences'
 import { getTotalCount, listProducts, searchProducts } from '../api/productService'
 import type { Product } from '../types'
 import { useProducts } from './useProducts'
@@ -12,14 +16,20 @@ vi.mock('../api/productService', () => ({
   getTotalCount: vi.fn(),
 }))
 
-/** Cada test usa una caché limpia y sin reintentos. */
-function createWrapper() {
+/** Cada test usa una caché limpia, sin reintentos y con sus preferencias. */
+function createWrapper(itemsPerPage: ItemsPerPage = 6) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: 0 } },
   })
 
   return function Wrapper({ children }: { children: ReactNode }) {
-    return createElement(QueryClientProvider, { client }, children)
+    return (
+      <PreferencesProvider
+        initialPreferences={{ theme: 'dark', itemsPerPage }}
+      >
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      </PreferencesProvider>
+    )
   }
 }
 
@@ -89,6 +99,15 @@ describe('useProducts', () => {
 
     await waitFor(() => expect(listProducts).toHaveBeenCalledWith(2, 6), { timeout: 2000 })
     await waitFor(() => expect(result.current.loading).toBe(false), { timeout: 2000 })
+  })
+
+  it('usa los productos por página de las preferencias', async () => {
+    const { result } = renderHook(() => useProducts(), {
+      wrapper: createWrapper(12),
+    })
+    await waitFor(() => expect(result.current.loading).toBe(false))
+
+    expect(listProducts).toHaveBeenCalledWith(1, 12)
   })
 
   it('expone un mensaje de error si la API falla', async () => {

@@ -41,6 +41,10 @@ export default function Header() {
         </Link>
 
         <nav className="header__nav" aria-label={t('header.navAria')}>
+          <NavLink to="/preferencias" className={navClass}>
+            <i className="fa-solid fa-sliders" aria-hidden="true"></i>{' '}
+            {t('header.preferences')}
+          </NavLink>
           <LanguageToggle />
 
           {isPending ? (

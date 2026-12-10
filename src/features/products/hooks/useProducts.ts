@@ -7,8 +7,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { SEARCH_DELAY_MS } from '@/shared/config'
 import { useDebounce } from '@/shared/hooks/useDebounce'
 import { useI18n } from '@/shared/i18n'
+import { usePreferences } from '@/shared/preferences'
 import { getTotalCount, listProducts, searchProducts } from '../api/productService'
-import { ITEMS_PER_PAGE } from '../constants'
 
 /**
  * Lee productos de la API: lista paginada, búsqueda, total y errores.
@@ -19,7 +19,15 @@ import { ITEMS_PER_PAGE } from '../constants'
  */
 export function useProducts() {
   const { t } = useI18n()
+  const { itemsPerPage } = usePreferences()
   const [page, setPage] = useState(1)
+  // Cambiar cuántos productos caben por página invalida la posición actual.
+  // Se ajusta durante el render (patrón de React) para no encadenar efectos.
+  const [lastItemsPerPage, setLastItemsPerPage] = useState(itemsPerPage)
+  if (lastItemsPerPage !== itemsPerPage) {
+    setLastItemsPerPage(itemsPerPage)
+    setPage(1)
+  }
   const [search, setSearchValue] = useState('')
   const queryClient = useQueryClient()
 
@@ -28,7 +36,7 @@ export function useProducts() {
   const isSearching = debouncedSearch !== ''
 
   const { data, isPending, isFetching, isError, isPlaceholderData } = useQuery({
-    queryKey: ['products', { page, search: debouncedSearch }],
+    queryKey: ['products', { page, search: debouncedSearch, itemsPerPage }],
     queryFn: async () => {
       if (isSearching) {
         // Modo búsqueda: todas las coincidencias (hasta 48), sin paginar.
@@ -39,7 +47,7 @@ export function useProducts() {
         return { products, totalItems }
       }
 
-      return listProducts(page, ITEMS_PER_PAGE)
+      return listProducts(page, itemsPerPage)
     },
     placeholderData: keepPreviousData,
   })

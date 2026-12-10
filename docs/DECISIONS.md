@@ -21,6 +21,7 @@ Regla de trabajo:
 | Rutas y datos | React Router + TanStack Query |
 | Estado del carrito | Zustand |
 | i18n | Propia y tipada (es/en), sin dependencias; `I18nProvider` + `useI18n` |
+| Tema | Claro/oscuro/sistema con `data-theme` en `<html>` y CSS propio |
 | API | Node + Express 5 + TypeScript |
 | Base de datos | MongoDB Atlas M0 + Mongoose |
 | Validación | Zod (esquemas compartidos en `shared/`) |
@@ -236,3 +237,17 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
   inglés se oculta el altavoz y no se llama a `speak`; los efectos `.mp3` y los
   demás textos sí siguen el idioma. Añadir una voz inglesa queda para un bloque
   posterior.
+- 2026-12-09: las preferencias (tema y productos por página) viven en
+  `src/shared/preferences/` con un contexto propio, igual que i18n, y se guardan
+  juntas en `localStorage` (`alurageek_prefs`) como JSON saneado. No se añade
+  dependencia de estado global para dos valores.
+- 2026-12-09: el tema se aplica con `data-theme` en `<html>` y `color-scheme`.
+  `system` escucha `prefers-color-scheme`; claro y oscuro son explícitos. Un
+  script inline en `index.html` aplica el tema antes del primer pintado para
+  evitar el destello; las claves deben mantenerse sincronizadas.
+- 2026-12-09: el tema claro sobrescribe el diseño oscuro original desde
+  `src/styles/preferences.css`, importado al final. Es la vía de menor riesgo
+  frente a reescribir todos los CSS originales con variables.
+- 2026-12-09: `itemsPerPage` (6, 12 o 24) forma parte de la query del catálogo y
+  se resetea a la página 1 al cambiarlo. 6 sigue siendo el valor por defecto para
+  conservar el aspecto y los tests existentes.

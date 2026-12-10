@@ -5,7 +5,7 @@ import SpeakerToggle from '@/shared/components/SpeakerToggle'
 import Spinner from '@/shared/components/Spinner'
 import { useI18n } from '@/shared/i18n'
 import type { PiperStatus } from '@/shared/lib/piper'
-import { ITEMS_PER_PAGE } from '../constants'
+import { usePreferences } from '@/shared/preferences'
 import type { Product } from '../types'
 import ProductList from './ProductList'
 import ProductSearch from './ProductSearch'
@@ -53,6 +53,7 @@ export default function ProductsSection({
   listRef,
 }: ProductsSectionProps) {
   const { t, language } = useI18n()
+  const { itemsPerPage } = usePreferences()
   const slotRef = useRef<HTMLDivElement>(null)
   // Alto de la lista antes de mostrar el spinner, para que la página no se encoja.
   // Es estado (no ref) porque se usa durante el render.
@@ -114,7 +115,7 @@ export default function ProductsSection({
       {!isSearching && !error && totalItems > 0 && (
         <Pagination
           totalItems={totalItems}
-          itemsPerPage={ITEMS_PER_PAGE}
+          itemsPerPage={itemsPerPage}
           currentPage={page}
           onPageChange={onPageChange}
         />

@@ -29,6 +29,7 @@ export const es = {
 
   'header.brandAria': 'AluraGeek, ir al inicio',
   'header.navAria': 'Cuenta',
+  'header.preferences': 'Ajustes',
   'header.admin': 'Administración',
   'header.users': 'Usuarios',
   'header.logout': 'Salir',
@@ -159,6 +160,19 @@ export const es = {
   'guard.restrictedTitle': 'Acceso restringido',
   'guard.restrictedText':
     'Tu cuenta no tiene permisos para entrar en esta sección.',
+
+  'preferences.title': 'Ajustes',
+  'preferences.text':
+    'Elige cómo se ve la tienda y cuántos productos quieres ver en cada página.',
+  'preferences.theme': 'Tema',
+  'preferences.themeSystem': 'Sistema',
+  'preferences.themeSystemHint': 'Sigue el tema configurado en tu dispositivo.',
+  'preferences.themeLight': 'Claro',
+  'preferences.themeDark': 'Oscuro',
+  'preferences.itemsPerPage': 'Productos por página',
+  'preferences.itemsOption': '{count} productos por página',
+  'preferences.autoSave':
+    'Los cambios se guardan automáticamente en este navegador.',
 
   'notFound.title': 'Página no encontrada',
   'notFound.text': 'La ruta que buscas no existe o cambió de sitio.',

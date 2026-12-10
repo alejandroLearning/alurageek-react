@@ -10,6 +10,7 @@ import {
 } from '@/features/auth'
 import HomePage from '@/pages/HomePage'
 import NotFoundPage from '@/pages/NotFoundPage'
+import PreferencesPage from '@/pages/PreferencesPage'
 import MainLayout from '@/shared/components/layout/MainLayout'
 
 /**
@@ -23,6 +24,7 @@ export default function App() {
     <Routes>
       <Route element={<MainLayout />}>
         <Route index element={<HomePage />} />
+        <Route path="preferencias" element={<PreferencesPage />} />
 
         <Route element={<GuestOnly />}>
           <Route path="login" element={<LoginPage />} />

@@ -13,10 +13,12 @@ import './styles/speaker.css'
 import './styles/app.css'
 import './styles/auth.css'
 import './styles/admin.css'
+import './styles/preferences.css'
 
 import App from './App'
 import { queryClient } from './shared/lib/queryClient'
 import { I18nProvider } from './shared/i18n'
+import { PreferencesProvider } from './shared/preferences'
 
 const rootElement = document.getElementById('root')
 if (!rootElement) throw new Error('No se encontró el elemento #root')
@@ -25,11 +27,13 @@ if (!rootElement) throw new Error('No se encontró el elemento #root')
 createRoot(rootElement).render(
   <StrictMode>
     <I18nProvider>
-      <QueryClientProvider client={queryClient}>
-        <BrowserRouter>
-          <App />
-        </BrowserRouter>
-      </QueryClientProvider>
+      <PreferencesProvider>
+        <QueryClientProvider client={queryClient}>
+          <BrowserRouter>
+            <App />
+          </BrowserRouter>
+        </QueryClientProvider>
+      </PreferencesProvider>
     </I18nProvider>
   </StrictMode>,
 )

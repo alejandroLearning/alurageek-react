@@ -4,6 +4,7 @@ import type { ReactElement } from 'react'
 import { MemoryRouter } from 'react-router-dom'
 import type { MemoryRouterProps } from 'react-router-dom'
 import { I18nProvider } from '@/shared/i18n'
+import { PreferencesProvider } from '@/shared/preferences'
 
 interface RenderOptions {
   initialEntries?: MemoryRouterProps['initialEntries']
@@ -26,9 +27,11 @@ export function renderWithProviders(
 
   return render(
     <I18nProvider>
-      <QueryClientProvider client={queryClient}>
-        <MemoryRouter initialEntries={initialEntries}>{ui}</MemoryRouter>
-      </QueryClientProvider>
+      <PreferencesProvider>
+        <QueryClientProvider client={queryClient}>
+          <MemoryRouter initialEntries={initialEntries}>{ui}</MemoryRouter>
+        </QueryClientProvider>
+      </PreferencesProvider>
     </I18nProvider>,
   )
 }

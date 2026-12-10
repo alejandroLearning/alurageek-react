@@ -1,0 +1,336 @@
+/* Página de ajustes y tema claro. Se importa después del resto de estilos. */
+
+.preferences-card {
+    width: min(100%, 36rem);
+}
+
+.preferences-group {
+    margin-top: 1.5rem;
+    padding: 0;
+    border: 0;
+}
+
+.preferences-group legend {
+    padding: 0;
+    font: var(--font-weight-semibold) 0.8rem var(--font-family-ibm-plex);
+    letter-spacing: 0.04rem;
+    color: #ffd7e2;
+}
+
+.preferences-options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-top: 0.75rem;
+}
+
+.preferences-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.75rem 0.9rem;
+    border: 0.0625rem solid #ffffff26;
+    border-radius: 0.6rem;
+    background-color: #ffffff0f;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.preferences-option:hover {
+    background-color: #ffffff1a;
+}
+
+.preferences-option:has(input:checked) {
+    border-color: #9ff3ef;
+    background-color: #9ff3ef14;
+}
+
+/* Los radios no deben heredar el tamaño y el padding de los inputs de texto. */
+.preferences-option input[type='radio'] {
+    flex: 0 0 auto;
+    width: 1.05rem;
+    height: 1.05rem;
+    margin-top: 0.2rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    accent-color: #0e9390;
+    box-shadow: none;
+    cursor: pointer;
+}
+
+.preferences-option input[type='radio']:focus-visible {
+    outline: 0.125rem solid #9ff3ef;
+    outline-offset: 0.15rem;
+    box-shadow: none;
+}
+
+.preferences-option span {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.preferences-option strong {
+    font: var(--font-weight-semibold) 0.9rem var(--font-family-ibm-plex);
+    color: #f4eaf3;
+}
+
+.preferences-option small {
+    font: var(--font-weight-normal) 0.75rem/1.4 var(--font-family-ibm-plex);
+    color: #cdbccb;
+}
+
+.preferences-note {
+    margin-top: 1.5rem;
+    font: var(--font-weight-normal) 0.75rem/1.5 var(--font-family-ibm-plex);
+    color: #cdbccb;
+}
+
+/* ===== Tema claro ===== */
+
+:root[data-theme='light'] {
+    --header-footer-color: #b3245a;
+    --add-product-section-color: #0a7d7a;
+}
+
+[data-theme='light'] body {
+    background: linear-gradient(#fdf6f8, #f3e7ee);
+    background-color: #fdf6f8;
+    background-image: linear-gradient(#fdf6f8, #f3e7ee);
+    color: #2b1a33;
+}
+
+[data-theme='light'] .header__content {
+    background-image: linear-gradient(180deg, #ffc6d5, #fff5f8 70%, transparent);
+}
+
+[data-theme='light'] .title,
+[data-theme='light'] .product-form__title,
+[data-theme='light'] .stockQuantity {
+    color: #5a2a4a;
+    text-shadow: none;
+}
+
+[data-theme='light'] .product-form__title,
+[data-theme='light'] .stockQuantity {
+    color: #4a2b45;
+}
+
+[data-theme='light'] .header__nav {
+    color: #6a2a4a;
+}
+
+[data-theme='light'] .header__link:hover,
+[data-theme='light'] .header__link--active {
+    background-color: #b3245a1a;
+    color: #45102e;
+}
+
+[data-theme='light'] .header__user {
+    color: #0a7d7a;
+}
+
+[data-theme='light'] .header__button {
+    background-color: #b3245a1f;
+    color: #6a2a4a;
+}
+
+[data-theme='light'] .header__button:hover:not(:disabled) {
+    background-color: #b3245a33;
+}
+
+[data-theme='light'] .header__status {
+    color: #6a4a60;
+}
+
+[data-theme='light'] .language-toggle {
+    border-color: #b3245a33;
+    background-color: #ffffff;
+}
+
+[data-theme='light'] .language-toggle__option {
+    color: #6a2a4a;
+}
+
+[data-theme='light'] .language-toggle__option[aria-pressed='true'] {
+    background-color: #b3245a;
+    color: #ffffff;
+}
+
+[data-theme='light'] .language-toggle__option:hover:not([aria-pressed='true']) {
+    background-color: #b3245a1a;
+    color: #45102e;
+}
+
+[data-theme='light'] input {
+    background-color: #ffffff;
+    color: #6b1240;
+}
+
+[data-theme='light'] .preferences-option input[type='radio'] {
+    background-color: initial;
+}
+
+[data-theme='light'] .product-list__item {
+    background-color: #ffffff;
+    color: #3a2433;
+    text-shadow: none;
+    box-shadow: -0.3125rem 0.375rem 0.5rem 0 #b3245a1f;
+}
+
+[data-theme='light'] .paginacion a {
+    color: #5a3b52;
+    box-shadow: 0 0.2rem 0.5rem #b3245a1f;
+}
+
+[data-theme='light'] .paginacion a.activo {
+    background-color: #b3245a;
+    color: #ffffff;
+}
+
+[data-theme='light'] .paginacion a:hover:not(.activo) {
+    background-color: #b3245a1f;
+    color: #45102e;
+}
+
+[data-theme='light'] .footer-content {
+    background-image: linear-gradient(360deg, #ffc6d5, #ffffff00);
+    color: #6a2a4a;
+}
+
+[data-theme='light'] .footer-content p,
+[data-theme='light'] .footer-link__item a {
+    text-shadow: none;
+}
+
+[data-theme='light'] .footer-link__item a {
+    color: #a3485b;
+}
+
+[data-theme='light'] .auth-card {
+    border-color: #b3245a1f;
+    background-color: #ffffff;
+    box-shadow: 0 0.6rem 1.2rem #b3245a1f;
+    color: #2b1a33;
+}
+
+[data-theme='light'] .auth-title,
+[data-theme='light'] .admin-title {
+    text-shadow: none;
+}
+
+[data-theme='light'] .auth-text,
+[data-theme='light'] .auth-switch,
+[data-theme='light'] .admin-text {
+    color: #4a3345;
+}
+
+[data-theme='light'] .auth-divider,
+[data-theme='light'] .auth-hint,
+[data-theme='light'] .preferences-option small,
+[data-theme='light'] .preferences-note {
+    color: #6a5266;
+}
+
+[data-theme='light'] .auth-divider::before,
+[data-theme='light'] .auth-divider::after {
+    background-color: #b3245a26;
+}
+
+[data-theme='light'] .auth-field label,
+[data-theme='light'] .preferences-group legend {
+    color: #6a2a4a;
+}
+
+[data-theme='light'] .auth-input,
+[data-theme='light'] .admin-role-select {
+    background-color: #ffffff;
+    color: #2b1a33;
+}
+
+[data-theme='light'] .auth-error,
+[data-theme='light'] .admin-error {
+    border-color: #b3245a4d;
+    background-color: #ffe4ea;
+    color: #a3123d;
+}
+
+[data-theme='light'] .auth-field-error,
+[data-theme='light'] .admin-status--error {
+    color: #c0143f;
+}
+
+[data-theme='light'] .auth-notice,
+[data-theme='light'] .admin-status--ok {
+    color: #0a5f5c;
+}
+
+[data-theme='light'] .auth-notice {
+    border-color: #0a7d7a4d;
+    background-color: #d9f6f4;
+}
+
+[data-theme='light'] .auth-switch a,
+[data-theme='light'] .auth-back {
+    color: #0a7d7a;
+}
+
+[data-theme='light'] .account-list dt {
+    color: #7a5a72;
+}
+
+[data-theme='light'] .account-list dd {
+    color: #2b1a33;
+}
+
+[data-theme='light'] .page-loader {
+    color: #6a2a4a;
+}
+
+[data-theme='light'] .admin-table-wrapper {
+    border-color: #b3245a1f;
+    background-color: #ffffff;
+    box-shadow: 0 0.6rem 1.2rem #b3245a1f;
+}
+
+[data-theme='light'] .admin-table {
+    color: #2b1a33;
+}
+
+[data-theme='light'] .admin-table th,
+[data-theme='light'] .admin-table td {
+    border-bottom-color: #b3245a1a;
+}
+
+[data-theme='light'] .admin-table th {
+    background-color: #fbeaf1;
+    color: #7a2a4a;
+}
+
+[data-theme='light'] .admin-badge {
+    background-color: #b3245a1a;
+    color: #9a1a4a;
+}
+
+[data-theme='light'] .preferences-option {
+    border-color: #b3245a26;
+    background-color: #fdf6f8;
+}
+
+[data-theme='light'] .preferences-option:hover {
+    background-color: #fbeaf1;
+}
+
+[data-theme='light'] .preferences-option:has(input:checked) {
+    border-color: #0a7d7a;
+    background-color: #d9f6f4;
+}
+
+[data-theme='light'] .preferences-option strong {
+    color: #2b1a33;
+}
+
+[data-theme='light'] .preferences-option input[type='radio']:focus-visible {
+    outline-color: #0a7d7a;
+}

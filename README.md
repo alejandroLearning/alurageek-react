@@ -138,6 +138,18 @@ campo `role` de esa cuenta en Atlas).
 - La voz natural (Piper) solo está disponible en español; en inglés se oculta el
   altavoz.
 
+## Tema y preferencias
+
+- `/preferencias` (enlace **Ajustes** del header) permite elegir tema
+  **Sistema**, **Claro** u **Oscuro** y mostrar **6, 12 o 24** productos por
+  página. Se guarda automáticamente en `localStorage` (`alurageek_prefs`).
+- El tema se aplica con `data-theme` en `<html>`; un script en `index.html` lo
+  fija antes del primer pintado para evitar el destello oscuro.
+- Las preferencias viven en `src/shared/preferences/` con el mismo patrón de
+  contexto que i18n. Cambiar cuántos productos se muestran vuelve a la página 1.
+- El tema claro está en `src/styles/preferences.css`, que sobrescribe los colores
+  del tema oscuro original.
+
 ## OAuth (Google y Yahoo)
 
 Flujo completo (bloques 10 y 11): los botones de `/login` y `/register` solo
@@ -178,7 +190,7 @@ alurageek-react/
 │  ├─ features/auth/  API, hooks de sesión, rutas y páginas de cuenta
 │  ├─ features/admin/ panel de productos y gestión de usuarios
 │  ├─ pages/          HomePage y NotFoundPage
-│  └─ shared/         UI, layout, i18n, cliente HTTP y hooks reutilizables
+│  └─ shared/         UI, layout, i18n, preferencias, cliente HTTP y hooks
 ├─ server/    API Express + Mongoose
 │  ├─ src/models/     modelos Product, User, Session, LoginAttempt y OAuthState
 │  ├─ src/routes/     health, products, adminProducts, adminUsers, auth y oauth
@@ -195,8 +207,8 @@ alurageek-react/
 
 ## Tests
 
-- Frontend: Vitest + Testing Library (142 tests en 24 archivos, con español por
-  defecto y casos específicos de cambio de idioma).
+- Frontend: Vitest + Testing Library (153 tests en 26 archivos, con español por
+  defecto y casos específicos de cambio de idioma, tema y paginación).
 - API: Vitest + Supertest + `mongodb-memory-server` (no necesita Mongo real).
 - CI: lint, tipos, tests y build de ambos paquetes en GitHub Actions.
 

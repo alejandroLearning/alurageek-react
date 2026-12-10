@@ -28,6 +28,7 @@ export const en: Record<TranslationKey, string> = {
 
   'header.brandAria': 'AluraGeek, go to home',
   'header.navAria': 'Account',
+  'header.preferences': 'Settings',
   'header.admin': 'Admin',
   'header.users': 'Users',
   'header.logout': 'Sign out',
@@ -155,6 +156,20 @@ export const en: Record<TranslationKey, string> = {
   'guard.restrictedTitle': 'Restricted access',
   'guard.restrictedText':
     'Your account does not have permission to access this section.',
+
+  'preferences.title': 'Settings',
+  'preferences.text':
+    'Choose how the store looks and how many products to show per page.',
+  'preferences.theme': 'Theme',
+  'preferences.themeSystem': 'System',
+  'preferences.themeSystemHint':
+    'Follows the theme configured on your device.',
+  'preferences.themeLight': 'Light',
+  'preferences.themeDark': 'Dark',
+  'preferences.itemsPerPage': 'Products per page',
+  'preferences.itemsOption': '{count} products per page',
+  'preferences.autoSave':
+    'Changes are saved automatically in this browser.',
 
   'notFound.title': 'Page not found',
   'notFound.text':

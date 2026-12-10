@@ -14,6 +14,37 @@
     <link rel="icon" href="%BASE_URL%img/eyeglasses.png" type="image/png" />
     <title>Challange Alura Geek</title>
 
+    <!--
+      Aplica el tema antes del primer pintado para evitar el destello oscuro.
+      Debe coincidir con PREFERENCES_STORAGE_KEY y resolveTheme() de
+      src/shared/preferences/preferences.ts.
+    -->
+    <script>
+      ;(function () {
+        try {
+          var theme = 'system'
+          var raw = window.localStorage.getItem('alurageek_prefs')
+          if (raw) {
+            var prefs = JSON.parse(raw)
+            if (prefs && (prefs.theme === 'light' || prefs.theme === 'dark' || prefs.theme === 'system')) {
+              theme = prefs.theme
+            }
+          }
+          if (theme === 'system') {
+            theme =
+              window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches
+                ? 'light'
+                : 'dark'
+          }
+          document.documentElement.dataset.theme = theme
+          document.documentElement.style.colorScheme = theme
+        } catch (error) {
+          document.documentElement.dataset.theme = 'dark'
+          document.documentElement.style.colorScheme = 'dark'
+        }
+      })()
+    </script>
+
     <!-- Fuentes (antes estaban con @import dentro de cada CSS; aquí cargan una sola vez) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

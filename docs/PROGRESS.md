@@ -4,7 +4,7 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 
 ## Estado actual
 
-- Bloques 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 y 13 completados.
+- Bloques 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 y 14 completados.
 - Frontend desplegado en https://alurageek-react.vercel.app y API en
   https://alurageek-api-alejandro.onrender.com.
 - Auth backend listo: registro, login, logout, `logout-all`, `me`, argon2id,
@@ -24,6 +24,8 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 - Voz natural, lightbox y botón "Limpiar" ya están implementados y commiteados.
 - Interfaz bilingüe español/inglés con diccionarios tipados, selector ES/EN en el
   header y preferencia persistida en `localStorage`.
+- Preferencias de tema (sistema, claro u oscuro) y productos por página (6, 12 o
+  24) en `/preferencias`, también persistidas en `localStorage`.
 - La API vive en `server/` (Express 5 + TS) con healthcheck, conexión a Mongo y CRUD de productos.
 
 ## Bloques
@@ -42,7 +44,7 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 - [x] 11. OAuth frontend
 - [x] 12. Roles y panel admin
 - [x] 13. i18n es/en
-- [ ] 14. Tema y preferencias (tema, productos por página)
+- [x] 14. Tema y preferencias (tema, productos por página)
 - [ ] 15. Carrito backend (stock, totales, fusión)
 - [ ] 16. Carrito frontend
 - [ ] 17. Órdenes y Stripe test
@@ -50,8 +52,31 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 
 ## Siguiente paso
 
-Bloque 14: tema y preferencias (tema visual y productos por página), reutilizando
-el mismo patrón de contexto y persistencia que i18n.
+Bloque 15: carrito backend (stock, totales y fusión de líneas).
+
+## Notas del bloque 14
+
+- Preferencias propias en `src/shared/preferences/`, sin dependencias:
+  `preferences.ts` (tipos, valores por defecto, saneado y persistencia),
+  `PreferencesContext`, `PreferencesProvider` y `usePreferences`.
+- Se guardan juntas en `localStorage` (`alurageek_prefs`) como JSON. Un valor
+  corrupto o desconocido se descarta y cae en los valores por defecto.
+- Tema `system` (sigue `prefers-color-scheme`), `light` o `dark`. El provider
+  escribe `data-theme` y `color-scheme` en `<html>` y escucha cambios del
+  sistema cuando el tema es `system`.
+- `index.html` incluye un script mínimo que aplica el tema antes del primer
+  pintado para evitar el destello oscuro; debe mantenerse sincronizado con
+  `PREFERENCES_STORAGE_KEY`.
+- Página `/preferencias` con radios accesibles y guardado automático. Enlace
+  “Ajustes” en el header, visible sin sesión.
+- Catálogo: `useProducts` usa `itemsPerPage` en la query y vuelve a la página 1
+  al cambiarlo (ajuste durante el render, sin efecto). Opciones: 6, 12 y 24;
+  6 sigue siendo el valor por defecto.
+- Tema claro: estilos en `src/styles/preferences.css`, importado al final para
+  sobrescribir el tema oscuro original. Se mantienen las imágenes y el lightbox
+  oscuro.
+- Tests: `preferences.test.ts`, `PreferencesPage.test.tsx` y un caso nuevo en
+  `useProducts.test.tsx`. Frontend 153 en 26 archivos; lint, tipos y build OK.
 
 ## Notas del bloque 13
 
