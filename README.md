@@ -103,6 +103,20 @@ siguen un formato JSON único (`invalid_body`, `invalid_id`, `not_found`, ...).
   devuelven el carrito completo con `totalItems` y `totalPriceCents`.
 - El checkout (bloque 17) volverá a validar stock y precios antes de cobrar.
 
+En el frontend:
+
+- `/carrito` exige sesión y el header muestra el número de unidades. Al entrar o
+  salir de la cuenta, `CartSessionSync` carga o limpia el carrito.
+- Zustand guarda solo la copia para la UI. Cada mutación de la API devuelve el
+  carrito completo y se reemplaza tal cual; nunca se suman precios en el cliente.
+- Las tarjetas del catálogo tienen un botón de añadir. Un invitado va a `/login`
+  y vuelve al catálogo después de entrar.
+- Los códigos de error de la API se traducen en `features/cart/lib/cartErrors.ts`
+  (`insufficient_stock`, `quantity_limit`, `not_in_cart`, ...). SweetAlert avisa
+  de los conflictos y confirma el vaciado del carrito.
+- Si una línea supera el stock actual se muestra un aviso y el botón `+` se
+  desactiva; el usuario puede bajar la cantidad o quitar la línea.
+
 ## Auth
 
 - Contraseñas con argon2id (`@node-rs/argon2`).
@@ -209,7 +223,8 @@ alurageek-react/
 │  │  └─ lib/         validaciones, formato y alertas
 │  ├─ features/auth/  API, hooks de sesión, rutas y páginas de cuenta
 │  ├─ features/admin/ panel de productos y gestión de usuarios
-│  ├─ pages/          HomePage y NotFoundPage
+│  ├─ features/cart/  API, store de Zustand, página y sincronización de sesión
+│  ├─ pages/          HomePage, PreferencesPage y NotFoundPage
 │  └─ shared/         UI, layout, i18n, preferencias, cliente HTTP y hooks
 ├─ server/    API Express + Mongoose
 │  ├─ src/models/     modelos Product, Cart, User, Session, LoginAttempt y OAuthState
@@ -227,8 +242,8 @@ alurageek-react/
 
 ## Tests
 
-- Frontend: Vitest + Testing Library (153 tests en 26 archivos, con español por
-  defecto y casos específicos de cambio de idioma, tema y paginación).
+- Frontend: Vitest + Testing Library (171 tests en 28 archivos, con español por
+  defecto y casos específicos de cambio de idioma, tema, paginación y carrito).
 - API: Vitest + Supertest + `mongodb-memory-server` (122 tests en 11 archivos,
   no necesita Mongo real).
 - CI: lint, tipos, tests y build de ambos paquetes en GitHub Actions.

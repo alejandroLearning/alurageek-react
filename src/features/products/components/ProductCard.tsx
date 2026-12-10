@@ -7,6 +7,7 @@ import type { Product } from '../types'
 
 interface ProductCardProps {
   product: Product
+  onAdd?: (product: Product) => void
   onEdit?: (product: Product) => void
   onDelete?: (id: string) => void
 }
@@ -18,7 +19,7 @@ interface ProductCardProps {
  * Nota de seguridad: React escapa automáticamente el texto ({product.name}),
  * por lo que no existe el riesgo de inyectar HTML que tenía el innerHTML original.
  */
-export default function ProductCard({ product, onEdit, onDelete }: ProductCardProps) {
+export default function ProductCard({ product, onAdd, onEdit, onDelete }: ProductCardProps) {
   const { name, priceCents, imageUrl } = product
   const { t, locale } = useI18n()
   const [isImageOpen, setIsImageOpen] = useState(false)
@@ -43,8 +44,19 @@ export default function ProductCard({ product, onEdit, onDelete }: ProductCardPr
         <hr className="card-divider" />
         <section className="card-footer">
           <span>{formatPrice(priceCents, locale)}</span>
-          {(onEdit || onDelete) && (
-            <section>
+          {(onAdd || onEdit || onDelete) && (
+            <section className="card-actions">
+              {onAdd && (
+                <button
+                  type="button"
+                  className="cart-add-button"
+                  onClick={() => onAdd(product)}
+                  aria-label={t('cart.addAria', { name })}
+                  title={t('cart.add')}
+                >
+                  <i className="fa-solid fa-cart-plus" aria-hidden="true"></i>
+                </button>
+              )}
               {onEdit && (
                 <button type="button" className="update-button" onClick={() => onEdit(product)} aria-label={t('catalog.edit')}>
                   <LordIcon

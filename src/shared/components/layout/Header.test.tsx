@@ -1,6 +1,7 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { useCartStore } from '@/features/cart'
 import { emptyResponse, jsonResponse } from '@/test/mocks'
 import { renderWithProviders } from '@/test/renderWithProviders'
 import Header from './Header'
@@ -23,6 +24,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  useCartStore.getState().reset()
   vi.unstubAllGlobals()
 })
 
@@ -77,6 +79,27 @@ describe('Header', () => {
     expect(
       screen.queryByRole('link', { name: 'Usuarios' }),
     ).not.toBeInTheDocument()
+  })
+
+  it('muestra el carrito con el número de unidades', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ user }))
+    useCartStore.setState({
+      cart: {
+        items: [],
+        totalItems: 3,
+        totalPriceCents: 0,
+        updatedAt: null,
+      },
+      ready: true,
+    })
+
+    renderWithProviders(<Header />)
+
+    const link = await screen.findByRole('link', {
+      name: 'Carrito, 3 unidades',
+    })
+    expect(link).toHaveAttribute('href', '/carrito')
+    expect(screen.getByText('3')).toBeInTheDocument()
   })
 
   it('muestra Administración a un admin, sin Usuarios', async () => {

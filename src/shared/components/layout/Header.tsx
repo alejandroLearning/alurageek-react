@@ -1,5 +1,6 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useLogout, useSession } from '@/features/auth/hooks/useAuth'
+import { useCartStore } from '@/features/cart'
 import LanguageToggle from '@/shared/components/LanguageToggle'
 import { publicAsset } from '@/shared/config'
 import { useI18n } from '@/shared/i18n'
@@ -10,6 +11,7 @@ function navClass({ isActive }: { isActive: boolean }): string {
 
 export default function Header() {
   const { data: user, isPending } = useSession()
+  const cartCount = useCartStore((state) => state.cart?.totalItems ?? 0)
   const { t } = useI18n()
   const logout = useLogout()
   const navigate = useNavigate()
@@ -53,6 +55,23 @@ export default function Header() {
             </span>
           ) : user ? (
             <>
+              <NavLink
+                to="/carrito"
+                className={navClass}
+                aria-label={
+                  cartCount > 0
+                    ? t('header.cartWithCount', { count: cartCount })
+                    : t('header.cart')
+                }
+              >
+                <i className="fa-solid fa-cart-shopping" aria-hidden="true"></i>{' '}
+                {t('header.cart')}
+                {cartCount > 0 && (
+                  <span className="header__cart-count" aria-hidden="true">
+                    {cartCount}
+                  </span>
+                )}
+              </NavLink>
               {(user.role === 'admin' || user.role === 'superadmin') && (
                 <NavLink to="/admin" className={navClass}>
                   {t('header.admin')}

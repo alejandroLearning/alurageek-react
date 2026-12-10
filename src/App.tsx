@@ -8,6 +8,7 @@ import {
   RequireAuth,
   RequireRole,
 } from '@/features/auth'
+import { CartPage } from '@/features/cart'
 import HomePage from '@/pages/HomePage'
 import NotFoundPage from '@/pages/NotFoundPage'
 import PreferencesPage from '@/pages/PreferencesPage'
@@ -33,6 +34,7 @@ export default function App() {
 
         <Route element={<RequireAuth />}>
           <Route path="cuenta" element={<AccountPage />} />
+          <Route path="carrito" element={<CartPage />} />
         </Route>
 
         <Route element={<RequireRole allow={['admin', 'superadmin']} />}>

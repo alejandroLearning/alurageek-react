@@ -37,6 +37,9 @@ describe('HomePage', () => {
     fetchMock.mockImplementation(async (input: unknown) => {
       const url = String(input)
 
+      if (url.includes('/auth/me')) {
+        return jsonResponse({ error: 'unauthorized' }, 401)
+      }
       if (url.includes('/products?')) return jsonResponse(page)
 
       throw new Error(`fetch inesperado: ${url}`)

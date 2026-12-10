@@ -4,6 +4,7 @@ import ProductCard from './ProductCard'
 
 interface ProductListProps {
   products: Product[]
+  onAdd?: (product: Product) => void
   onEdit?: (product: Product) => void
   onDelete?: (id: string) => void
   listRef: Ref<HTMLUListElement>
@@ -14,11 +15,17 @@ interface ProductListProps {
  * `key` le permite a React identificar cada elemento y actualizar solo lo que cambió.
  * `listRef` deja que App.tsx haga scroll hasta esta lista después de agregar un producto.
  */
-export default function ProductList({ products, onEdit, onDelete, listRef }: ProductListProps) {
+export default function ProductList({ products, onAdd, onEdit, onDelete, listRef }: ProductListProps) {
   return (
     <ul className="product-list" id="product-list" ref={listRef}>
       {products.map((product) => (
-        <ProductCard key={product.id} product={product} onEdit={onEdit} onDelete={onDelete} />
+        <ProductCard
+          key={product.id}
+          product={product}
+          onAdd={onAdd}
+          onEdit={onEdit}
+          onDelete={onDelete}
+        />
       ))}
     </ul>
   )

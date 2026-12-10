@@ -4,7 +4,7 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 
 ## Estado actual
 
-- Bloques 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14 y 15 completados.
+- Bloques 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 y 16 completados.
 - Frontend desplegado en https://alurageek-react.vercel.app y API en
   https://alurageek-api-alejandro.onrender.com.
 - Auth backend listo: registro, login, logout, `logout-all`, `me`, argon2id,
@@ -15,9 +15,10 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
   Google, email verificado y vinculación segura; botones en login/registro que
   solo aparecen si el proveedor está configurado.
 - Frontend con React Router: `/`, `/login`, `/register`, `/cuenta`,
-  `/admin`, `/admin/usuarios` y 404; sesión con `GET /api/auth/me`, rutas
-  privadas y navegación de cuenta.
-- La portada es un catálogo de solo lectura; el CRUD vive en `/admin`.
+  `/carrito`, `/admin`, `/admin/usuarios` y 404; sesión con `GET /api/auth/me`,
+  rutas privadas y navegación de cuenta.
+- La portada es un catálogo con botón de añadir al carrito; el CRUD vive en
+  `/admin`.
 - La app lee y escribe productos únicamente contra la API Express.
 - `json-server`, mockAPI y el despliegue a GitHub Pages se retiraron del proyecto.
 - Los campos de producto son `name`, `priceCents` e `imageUrl` en toda la UI.
@@ -28,6 +29,8 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
   24) en `/preferencias`, también persistidas en `localStorage`.
 - Carrito backend por usuario en Mongo: fusión de líneas, stock validado y
   totales calculados en la API desde el precio actual del producto.
+- Carrito frontend con Zustand: contador en el header, página `/carrito`,
+  cantidades, avisos de stock y errores traducidos.
 - La API vive en `server/` (Express 5 + TS) con healthcheck, conexión a Mongo y CRUD de productos.
 
 ## Bloques
@@ -48,13 +51,40 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 - [x] 13. i18n es/en
 - [x] 14. Tema y preferencias (tema, productos por página)
 - [x] 15. Carrito backend (stock, totales, fusión)
-- [ ] 16. Carrito frontend
+- [x] 16. Carrito frontend
 - [ ] 17. Órdenes y Stripe test
 - [ ] 18. Endurecer y documentar (email, CSP, OpenAPI, E2E)
 
 ## Siguiente paso
 
-Bloque 16: carrito frontend (Zustand + API, contador y página de carrito).
+Bloque 17: órdenes y Stripe en modo test.
+
+## Notas del bloque 16
+
+- El estado vive en `src/features/cart/`:
+  - `api/cartApi.ts` → llamadas a `/api/cart`.
+  - `store/cartStore.ts` → Zustand: `cart`, `isLoading`, `isMutating`, `ready`
+    y acciones que devuelven el error para que la UI decida qué mostrar.
+  - `lib/cartErrors.ts` → traduce los códigos de la API a mensajes i18n.
+  - `lib/alerts.ts` → toasts, errores y confirmación de vaciado con SweetAlert.
+  - `components/CartSessionSync.tsx` → carga el carrito al entrar y lo limpia al
+    salir; se monta en `MainLayout`.
+  - `pages/CartPage.tsx` → lista, cantidades, avisos y resumen.
+- La API sigue siendo la fuente de verdad. Cada mutación devuelve el carrito
+  completo y el store lo reemplaza; no se calculan totales en el cliente.
+- `POST /api/cart/items` se dispara desde la tarjeta del catálogo. Si no hay
+  sesión, se navega a `/login` con la ruta actual en `state.from`.
+- Contador del header: `totalItems` del store, visible solo con sesión iniciada
+  y con `aria-label` “Carrito, N unidades”.
+- El botón `+` se desactiva al llegar al stock o a 99 unidades. Si el stock baja
+  después de añadir, la línea muestra un aviso y el `+` queda bloqueado.
+- `PATCH` con `quantity: 0` se usa al bajar de 1; el botón de papelera elimina
+  la línea directamente. Vaciar el carrito pide confirmación.
+- Tests: `cartErrors.test.ts` (mapeo de errores), `CartPage.test.tsx` (vacío,
+  líneas, PATCH, DELETE, stock, reintento, vaciado y sesión caducada) y casos
+  nuevos en `Header.test.tsx` y `ProductCard.test.tsx`. Frontend: 171 tests en
+  28 archivos; lint, typecheck y build OK. `setup.ts` incluye un `matchMedia`
+  mínimo para SweetAlert.
 
 ## Notas del bloque 15
 

@@ -24,6 +24,7 @@ interface ProductsSectionProps {
   onToggleMute: () => void
   voiceStatus?: PiperStatus
   voiceProgress?: number
+  onAdd?: (product: Product) => void
   onEdit?: (product: Product) => void
   onDelete?: (id: string) => void
   listRef: Ref<HTMLUListElement>
@@ -48,6 +49,7 @@ export default function ProductsSection({
   onToggleMute,
   voiceStatus,
   voiceProgress,
+  onAdd,
   onEdit,
   onDelete,
   listRef,
@@ -77,7 +79,7 @@ export default function ProductsSection({
       <h2 className="mensaje__Error-Titulo">{t('catalog.empty')}</h2>
     )
   } else {
-    content = <ProductList products={products} onEdit={onEdit} onDelete={onDelete} listRef={listRef} />
+    content = <ProductList products={products} onAdd={onAdd} onEdit={onEdit} onDelete={onDelete} listRef={listRef} />
   }
 
   return (

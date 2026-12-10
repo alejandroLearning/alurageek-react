@@ -267,3 +267,19 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
 - 2026-12-09: los endpoints del carrito viven bajo `/api/cart` con
   `requireRole('user')` y devuelven el carrito completo tras cada mutación. El
   `userId` sale siempre de la sesión, nunca del cuerpo.
+- 2026-12-09: Zustand se añade en el bloque 16 como caché/UI del carrito, no
+  como fuente de verdad. Cada respuesta de la API reemplaza el carrito completo;
+  el store nunca suma precios ni inventa cantidades.
+- 2026-12-09: `CartSessionSync` se monta en `MainLayout` y carga el carrito al
+  confirmar la sesión, limpiándolo al cerrar sesión. Así el contador del header y
+  la página `/carrito` comparten estado sin duplicar peticiones.
+- 2026-12-09: añadir al carrito desde el catálogo exige sesión. Un invitado se
+  redirige a `/login` con `state.from` y vuelve al catálogo después de entrar; el
+  botón de añadir no desaparece, para que la función se descubra.
+- 2026-12-09: la página `/carrito` no calcula totales. Muestra los importes de la
+  API, avisa si una línea supera el stock actual (con `+` desactivado) y pide
+  confirmación antes de vaciar el carrito. Los códigos de error se traducen en
+  `cartErrors.ts`; SweetAlert se usa solo para conflictos y confirmaciones.
+- 2026-12-09: el `setup.ts` de los tests define un `matchMedia` mínimo porque
+  SweetAlert2 lo consulta y jsdom no lo implementa. Es una dependencia de test,
+  no un cambio de comportamiento de la app.

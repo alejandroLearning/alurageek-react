@@ -7,6 +7,25 @@ import { afterEach, beforeEach } from 'vitest'
 import { LANGUAGE_STORAGE_KEY } from '@/shared/i18n'
 import { PREFERENCES_STORAGE_KEY } from '@/shared/preferences'
 
+// SweetAlert2 consulta matchMedia para sus animaciones y jsdom no lo trae.
+if (typeof window !== 'undefined' && typeof window.matchMedia !== 'function') {
+  window.matchMedia = (query: string) => ({
+    matches: false,
+    media: query,
+    onchange: null,
+    addListener: () => {},
+    removeListener: () => {},
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    dispatchEvent: () => false,
+  })
+}
+
+// jsdom tampoco implementa scrollTo, que SweetAlert llama al abrir el modal.
+if (typeof window !== 'undefined') {
+  window.scrollTo = () => {}
+}
+
 beforeEach(() => {
   // Los tests existentes comprueban textos en español: fijamos el idioma.
   window.localStorage.setItem(LANGUAGE_STORAGE_KEY, 'es')

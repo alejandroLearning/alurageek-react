@@ -74,6 +74,18 @@ describe('ProductCard', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
+  it('avisa con el producto al añadirlo al carrito', async () => {
+    const user = userEvent.setup()
+    const onAdd = vi.fn()
+    render(<ProductCard product={PRODUCT} onAdd={onAdd} />)
+
+    await user.click(
+      screen.getByRole('button', { name: 'Añadir Robot al carrito' }),
+    )
+
+    expect(onAdd).toHaveBeenCalledWith(PRODUCT)
+  })
+
   it('cierra la imagen ampliada al hacer clic en el fondo', async () => {
     const user = userEvent.setup()
     render(<ProductCard product={PRODUCT} onEdit={vi.fn()} onDelete={vi.fn()} />)
