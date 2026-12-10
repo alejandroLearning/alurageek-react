@@ -9,6 +9,7 @@
   },
   "scripts": {
     "dev": "tsx watch src/index.ts",
+    "dev:db": "tsx src/scripts/devMongo.ts",
     "build": "tsup",
     "start": "node dist/index.js",
     "seed": "tsx src/scripts/seed.ts",

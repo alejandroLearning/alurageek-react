@@ -192,3 +192,8 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
   eliminan los restos (`FACEBOOK_*`, `facebookId`) y quedan índices obsoletos
   `githubId_1` y `facebookId_1` (sparse, inofensivos) pendientes de borrar en
   Atlas. Yahoo es OIDC estándar, gratuito, con PKCE S256 y `email_verified`.
+- 2026-12-09: para que el desarrollo local no dependa de la whitelist de Atlas,
+  `npm start` levanta un MongoDB de `mongodb-memory-server` en `127.0.0.1:27017`
+  con `dbPath` persistente en `server/.data/mongo` (ignorado por git). Usa el
+  binario cacheado de los tests. La API reintenta la conexión 3 veces solo en
+  desarrollo; producción mantiene un único intento y Atlas.

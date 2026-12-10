@@ -2,6 +2,27 @@ import { createApp } from './app'
 import { env, isProduction } from './config/env'
 import { connectToDatabase, disconnectFromDatabase } from './db/mongo'
 
+/** En local el MongoDB puede tardar en arrancar; en producción, un solo intento. */
+const CONNECT_ATTEMPTS = isProduction ? 1 : 3
+
+async function connectWithRetry(): Promise<void> {
+  for (let attempt = 1; attempt <= CONNECT_ATTEMPTS; attempt += 1) {
+    try {
+      await connectToDatabase()
+      console.log('[api] MongoDB conectado')
+      return
+    } catch (error) {
+      if (attempt === CONNECT_ATTEMPTS) throw error
+
+      const message = error instanceof Error ? error.message : error
+      console.warn(
+        `[api] MongoDB no disponible (intento ${attempt}/${CONNECT_ATTEMPTS}): ${message}`,
+      )
+      await new Promise((resolve) => setTimeout(resolve, 2000))
+    }
+  }
+}
+
 async function main(): Promise<void> {
   const app = createApp()
 
@@ -21,8 +42,7 @@ async function main(): Promise<void> {
   process.on('SIGTERM', () => shutdown('SIGTERM'))
 
   try {
-    await connectToDatabase()
-    console.log('[api] MongoDB conectado')
+    await connectWithRetry()
   } catch (error) {
     console.error(
       '[api] no se pudo conectar a MongoDB:',

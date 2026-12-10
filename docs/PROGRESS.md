@@ -50,6 +50,18 @@ Las credenciales de Google y Yahoo siguen pendientes de crear para probar el
 consentimiento real; el flujo ya está implementado y probado con `fetch`
 simulado.
 
+## Revisión: MongoDB local de desarrollo (2026-12-09)
+
+- `npm start` arranca un MongoDB local con `mongodb-memory-server` (sin instalar
+  nada) y datos persistentes en `server/.data/mongo`.
+- El binario se reutiliza desde `server/.cache/mongodb-binaries`, la misma caché
+  de los tests.
+- La API reintenta la conexión 3 veces en desarrollo para tolerar el arranque
+  lento de Mongo; en producción sigue con un solo intento.
+- `server/.env` local apunta a `mongodb://127.0.0.1:27017/alurageek`; la URI de
+  Atlas queda comentada para poder volver a ella.
+- `npm run seed:api` cargó los 21 productos en la base local.
+
 ## Revisión: proveedores OAuth (GitHub → Facebook → Yahoo)
 
 - Google se mantuvo siempre. GitHub se retiró y Facebook se probó brevemente,

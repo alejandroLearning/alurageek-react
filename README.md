@@ -6,7 +6,10 @@ frontend y una API propia con Node, Express y MongoDB.
 ## Requisitos
 
 - Node 22 o superior.
-- Una base de datos MongoDB: Atlas M0 (gratis) o MongoDB Community local.
+- MongoDB: **no hace falta instalarlo**. `npm start` levanta un MongoDB local
+  automáticamente (binario de `mongodb-memory-server`, datos en
+  `server/.data/mongo`). Si prefieres Atlas M0, cambia `MONGODB_URI` en
+  `server/.env`.
 
 ## Puesta en marcha
 
@@ -14,14 +17,13 @@ frontend y una API propia con Node, Express y MongoDB.
 npm install
 npm --prefix server install
 
-# Configura la API
+# Configura la API (por defecto ya apunta al MongoDB local)
 Copy-Item server/.env.example server/.env
-# Edita server/.env y pon tu MONGODB_URI de Atlas
 
 # Carga los productos iniciales desde server/db.json
 npm run seed:api
 
-# Levanta web y API a la vez
+# Levanta MongoDB local, web y API a la vez
 npm start
 ```
 
@@ -34,11 +36,15 @@ proxy de Vercel. Por eso no hace falta configurar CORS ni una URL absoluta en el
 navegador. La API valida sus variables en `server/.env`; ninguna de las dos se
 sube al repositorio.
 
+Si usas Atlas y la API responde `db: "disconnected"`, añade tu IP pública en
+*Network Access* de Atlas o vuelve a `mongodb://127.0.0.1:27017/alurageek`.
+
 ## Scripts
 
 | Comando | Qué hace |
 |---|---|
-| `npm start` | Web + API a la vez |
+| `npm start` | MongoDB local + web + API |
+| `npm run dev:db` | Solo el MongoDB local persistente |
 | `npm run dev` | Solo la web (Vite) |
 | `npm run dev:api` | Solo la API (tsx watch) |
 | `npm run seed:api` | Borra y recarga los productos desde `server/db.json` |

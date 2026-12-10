@@ -8,6 +8,9 @@ dist-ssr
 # Caché de herramientas (binario de MongoDB para tests)
 server/.cache
 
+# Datos del MongoDB local de desarrollo (persistentes, no se suben)
+server/.data
+
 # Variables de entorno personales (solo se sube la plantilla .env.example)
 .env
 *.local
