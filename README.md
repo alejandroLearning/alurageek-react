@@ -65,6 +65,11 @@ Si usas Atlas y la API responde `db: "disconnected"`, añade tu IP pública en
 | `GET` | `/api/health` | Estado de la API y de Mongo |
 | `GET` | `/api/products` | Lista paginada (`page`, `limit`, `search`) |
 | `GET` | `/api/products/:id` | Producto por id |
+| `GET` | `/api/cart` | Carrito del usuario (user+) |
+| `POST` | `/api/cart/items` | Añadir producto; fusiona líneas |
+| `PATCH` | `/api/cart/items/:productId` | Cambiar cantidad (`0` elimina) |
+| `DELETE` | `/api/cart/items/:productId` | Quitar una línea |
+| `DELETE` | `/api/cart` | Vaciar el carrito |
 | `POST` | `/api/admin/products` | Crear (admin+) |
 | `PUT` | `/api/admin/products/:id` | Reemplazar (admin+) |
 | `PATCH` | `/api/admin/products/:id` | Actualizar campos sueltos (admin+) |
@@ -82,6 +87,21 @@ Si usas Atlas y la API responde `db: "disconnected"`, añade tu IP pública en
 
 Los precios se guardan como enteros en centavos (`priceCents`). Los errores
 siguen un formato JSON único (`invalid_body`, `invalid_id`, `not_found`, ...).
+
+## Carrito
+
+- Un carrito por cuenta en MongoDB (`Cart`), con `userId` único. Los endpoints
+  exigen sesión (`user` o superior).
+- La API guarda solo `productId` y `quantity`; nombre, imagen, precio, stock y
+  totales se calculan al leer, así nunca se confía en precios del cliente.
+- Añadir un producto ya presente fusiona la línea. Se valida el stock y el
+  máximo de 99 unidades por producto (`409 insufficient_stock` /
+  `quantity_limit`).
+- Si un producto se borra, su línea se limpia al leer el carrito. Si baja el
+  stock, la línea queda con `inStock: false` para que el frontend avise.
+- `PATCH` con `quantity: 0` equivale a eliminar la línea. Todas las respuestas
+  devuelven el carrito completo con `totalItems` y `totalPriceCents`.
+- El checkout (bloque 17) volverá a validar stock y precios antes de cobrar.
 
 ## Auth
 
@@ -192,8 +212,8 @@ alurageek-react/
 │  ├─ pages/          HomePage y NotFoundPage
 │  └─ shared/         UI, layout, i18n, preferencias, cliente HTTP y hooks
 ├─ server/    API Express + Mongoose
-│  ├─ src/models/     modelos Product, User, Session, LoginAttempt y OAuthState
-│  ├─ src/routes/     health, products, adminProducts, adminUsers, auth y oauth
+│  ├─ src/models/     modelos Product, Cart, User, Session, LoginAttempt y OAuthState
+│  ├─ src/routes/     health, products, cart, adminProducts, adminUsers, auth y oauth
 │  ├─ src/middleware/ CSRF por origen, rate limit y requireRole
 │  ├─ src/services/   hashing, sesiones, intentos, OAuth y cuentas OAuth
 │  ├─ src/scripts/    seed desde db.json y asignación de roles
@@ -209,7 +229,8 @@ alurageek-react/
 
 - Frontend: Vitest + Testing Library (153 tests en 26 archivos, con español por
   defecto y casos específicos de cambio de idioma, tema y paginación).
-- API: Vitest + Supertest + `mongodb-memory-server` (no necesita Mongo real).
+- API: Vitest + Supertest + `mongodb-memory-server` (122 tests en 11 archivos,
+  no necesita Mongo real).
 - CI: lint, tipos, tests y build de ambos paquetes en GitHub Actions.
 
 ## Despliegue (gratis)

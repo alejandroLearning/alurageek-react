@@ -11,6 +11,7 @@ import { requireRole } from './middleware/requireRole'
 import { adminProductsRouter } from './routes/adminProducts'
 import { adminUsersRouter } from './routes/adminUsers'
 import { authRouter } from './routes/auth'
+import { cartRouter } from './routes/cart'
 import { healthRouter } from './routes/health'
 import { createOAuthRouter } from './routes/oauth'
 import { productsRouter } from './routes/products'
@@ -72,6 +73,8 @@ export function createApp(options: CreateAppOptions = {}): express.Express {
   app.use('/api/health', healthRouter)
   app.use('/api/auth/oauth', createOAuthRouter(oauth, env.CORS_ORIGIN))
   app.use('/api/auth', authRouter)
+  // Carrito privado: cualquier cuenta con sesión (rol `user` o superior).
+  app.use('/api/cart', requireRole('user'), cartRouter)
   // Lectura pública del catálogo; escritura solo para administradores.
   app.use('/api/products', productsRouter)
   app.use('/api/admin/products', requireRole('admin'), adminProductsRouter)

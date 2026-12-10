@@ -4,7 +4,7 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 
 ## Estado actual
 
-- Bloques 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 y 14 completados.
+- Bloques 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14 y 15 completados.
 - Frontend desplegado en https://alurageek-react.vercel.app y API en
   https://alurageek-api-alejandro.onrender.com.
 - Auth backend listo: registro, login, logout, `logout-all`, `me`, argon2id,
@@ -26,6 +26,8 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
   header y preferencia persistida en `localStorage`.
 - Preferencias de tema (sistema, claro u oscuro) y productos por página (6, 12 o
   24) en `/preferencias`, también persistidas en `localStorage`.
+- Carrito backend por usuario en Mongo: fusión de líneas, stock validado y
+  totales calculados en la API desde el precio actual del producto.
 - La API vive en `server/` (Express 5 + TS) con healthcheck, conexión a Mongo y CRUD de productos.
 
 ## Bloques
@@ -45,14 +47,39 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 - [x] 12. Roles y panel admin
 - [x] 13. i18n es/en
 - [x] 14. Tema y preferencias (tema, productos por página)
-- [ ] 15. Carrito backend (stock, totales, fusión)
+- [x] 15. Carrito backend (stock, totales, fusión)
 - [ ] 16. Carrito frontend
 - [ ] 17. Órdenes y Stripe test
 - [ ] 18. Endurecer y documentar (email, CSP, OpenAPI, E2E)
 
 ## Siguiente paso
 
-Bloque 15: carrito backend (stock, totales y fusión de líneas).
+Bloque 16: carrito frontend (Zustand + API, contador y página de carrito).
+
+## Notas del bloque 15
+
+- Modelo `Cart` en `server/src/models/cart.ts`: un documento por usuario
+  (`userId` único) con líneas `{ productId, quantity }` sin `_id` propio.
+  Cantidad entre 1 y 99.
+- Endpoints bajo `/api/cart` (`requireRole('user')`):
+  - `GET /` → carrito completo o vacío.
+  - `POST /items` → añade o fusiona; `quantity` opcional (1 por defecto).
+  - `PATCH /items/:productId` → fija la cantidad; `0` elimina la línea.
+  - `DELETE /items/:productId` → elimina una línea.
+  - `DELETE /` → vacía el carrito.
+- La API nunca acepta precios ni totales del cliente. `services/cart.ts`
+  hidrata las líneas con el producto actual y calcula `lineTotalCents`,
+  `totalItems` y `totalPriceCents`.
+- Errores: `404 product_not_found` / `not_in_cart`, `400 invalid_body` /
+  `invalid_id`, `409 insufficient_stock` (con `available`) y
+  `409 quantity_limit` (con `max: 99`).
+- Las líneas de productos borrados se eliminan al leer; si el stock baja, la
+  línea se conserva con `inStock: false` y el checkout deberá revalidarla.
+- El carrito se crea en la primera escritura mediante un upsert atómico, así
+  dos peticiones simultáneas no generan duplicados.
+- Tests: `server/tests/cart.test.ts` con 23 casos (auth, fusión, stock, totales,
+  precios actuales, aislamiento entre cuentas y limpieza). API: 122 en 11
+  archivos; typecheck y tests OK.
 
 ## Notas del bloque 14
 

@@ -19,7 +19,7 @@ Regla de trabajo:
 |---|---|
 | Frontend | React 19 + Vite + TypeScript (ya existente) |
 | Rutas y datos | React Router + TanStack Query |
-| Estado del carrito | Zustand |
+| Estado del carrito | Zustand en el cliente; carrito persistido en Mongo por usuario |
 | i18n | Propia y tipada (es/en), sin dependencias; `I18nProvider` + `useI18n` |
 | Tema | Claro/oscuro/sistema con `data-theme` en `<html>` y CSS propio |
 | API | Node + Express 5 + TypeScript |
@@ -251,3 +251,19 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
 - 2026-12-09: `itemsPerPage` (6, 12 o 24) forma parte de la query del catálogo y
   se resetea a la página 1 al cambiarlo. 6 sigue siendo el valor por defecto para
   conservar el aspecto y los tests existentes.
+- 2026-12-09: el carrito se persiste en Mongo (`Cart`, un documento por usuario)
+  y no en el cliente. Zustand (bloque 16) será solo la caché/UI; la API es la
+  fuente de verdad para sobrevivir a recargas y cambios de dispositivo.
+- 2026-12-09: las líneas guardan únicamente `productId` y `quantity`. Nombre,
+  imagen, precio, stock y totales se hidratan en cada lectura, de modo que un
+  cambio de precio o stock se refleja al instante y el cliente no puede falsear
+  importes.
+- 2026-12-09: añadir el mismo producto fusiona la línea. Se valida el stock
+  disponible (`409 insufficient_stock` con `available`) y el máximo de 99
+  unidades (`409 quantity_limit`). `PATCH` con cantidad 0 elimina la línea.
+- 2026-12-09: si un producto se borra, la línea se limpia al leer el carrito. Si
+  el stock baja por debajo de la cantidad, la línea se conserva con
+  `inStock: false`; el checkout (bloque 17) volverá a validar antes de cobrar.
+- 2026-12-09: los endpoints del carrito viven bajo `/api/cart` con
+  `requireRole('user')` y devuelven el carrito completo tras cada mutación. El
+  `userId` sale siempre de la sesión, nunca del cuerpo.
