@@ -72,6 +72,36 @@
     font-size: 0.75rem;
 }
 
+/* Selector de idioma del header. */
+.language-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.15rem;
+    padding: 0.15rem;
+    border: 0.0625rem solid #ffffff2e;
+    border-radius: 0.45rem;
+    background-color: #ffffff14;
+}
+
+.language-toggle__option {
+    padding: 0.25rem 0.4rem;
+    border-radius: 0.3rem;
+    color: #e3d4e0;
+    cursor: pointer;
+    font: var(--font-weight-semibold) 0.68rem var(--font-family-ibm-plex);
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.language-toggle__option[aria-pressed='true'] {
+    background-color: #9ff3ef;
+    color: #2a1830;
+}
+
+.language-toggle__option:hover:not([aria-pressed='true']) {
+    background-color: #ffffff26;
+    color: #ffffff;
+}
+
 /* Páginas de auth y cuenta */
 .auth-page {
     display: flex;

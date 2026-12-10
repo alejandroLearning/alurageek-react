@@ -8,6 +8,7 @@ import {
 } from 'react-router-dom'
 import { loginInputSchema } from '@shared/auth'
 import type { AuthUserDto } from '@shared/auth'
+import { useI18n } from '@/shared/i18n'
 import AuthField from '../components/AuthField'
 import OAuthButtons from '../components/OAuthButtons'
 import { useLogin } from '../hooks/useAuth'
@@ -38,6 +39,7 @@ function destinationAfterLogin(
 }
 
 export default function LoginPage() {
+  const { t, language } = useI18n()
   const navigate = useNavigate()
   const location = useLocation()
   const [searchParams] = useSearchParams()
@@ -53,7 +55,7 @@ export default function LoginPage() {
 
   const oauthError =
     searchParams.get('oauth') === 'error'
-      ? oauthErrorMessage(searchParams.get('reason'))
+      ? oauthErrorMessage(searchParams.get('reason'), language)
       : null
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -79,10 +81,8 @@ export default function LoginPage() {
   return (
     <section className="auth-page">
       <div className="auth-card">
-        <h2 className="auth-title">Ingresar</h2>
-        <p className="auth-text">
-          Usa tu email y contraseña para volver a tu cuenta.
-        </p>
+        <h2 className="auth-title">{t('auth.loginTitle')}</h2>
+        <p className="auth-text">{t('auth.loginText')}</p>
 
         {oauthError && (
           <p className="auth-error auth-error--oauth" role="alert">
@@ -95,7 +95,7 @@ export default function LoginPage() {
         <form className="auth-form" onSubmit={handleSubmit} noValidate>
           <AuthField
             id="login-email"
-            label="Email"
+            label={t('common.email')}
             type="email"
             autoComplete="email"
             value={email}
@@ -106,7 +106,7 @@ export default function LoginPage() {
 
           <AuthField
             id="login-password"
-            label="Contraseña"
+            label={t('common.password')}
             type="password"
             autoComplete="current-password"
             value={password}
@@ -117,7 +117,7 @@ export default function LoginPage() {
 
           {login.isError && (
             <p className="auth-error" role="alert">
-              {authErrorMessage(login.error)}
+              {authErrorMessage(login.error, language)}
             </p>
           )}
 
@@ -126,12 +126,15 @@ export default function LoginPage() {
             className="auth-submit"
             disabled={login.isPending}
           >
-            {login.isPending ? 'Ingresando…' : 'Ingresar'}
+            {login.isPending
+              ? t('auth.loginSubmitting')
+              : t('auth.loginSubmit')}
           </button>
         </form>
 
         <p className="auth-switch">
-          ¿No tienes cuenta? <Link to="/register">Crear una cuenta</Link>
+          {t('auth.noAccount')}{' '}
+          <Link to="/register">{t('auth.createAccountLink')}</Link>
         </p>
       </div>
     </section>

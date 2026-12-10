@@ -30,11 +30,11 @@ describe('Pagination', () => {
     const { rerender } = render(
       <Pagination totalItems={13} itemsPerPage={6} currentPage={1} onPageChange={onPageChange} />,
     )
-    await user.click(screen.getByRole('link', { name: '«' }))
+    await user.click(screen.getByRole('link', { name: 'Página anterior' }))
     expect(onPageChange).not.toHaveBeenCalled()
 
     rerender(<Pagination totalItems={13} itemsPerPage={6} currentPage={3} onPageChange={onPageChange} />)
-    await user.click(screen.getByRole('link', { name: '»' }))
+    await user.click(screen.getByRole('link', { name: 'Página siguiente' }))
     expect(onPageChange).not.toHaveBeenCalled()
   })
 })

@@ -1,18 +1,19 @@
 import type { OAuthProvider } from '@shared/auth'
+import { useI18n } from '@/shared/i18n'
 import { useOAuthProviders } from '../hooks/useAuth'
 import { startOAuth } from '../lib/oauth'
 
 const PROVIDERS: Record<
   OAuthProvider,
-  { label: string; icon: string; className: string }
+  { name: string; icon: string; className: string }
 > = {
   google: {
-    label: 'Google',
+    name: 'Google',
     icon: 'fa-brands fa-google',
     className: 'auth-oauth-button--google',
   },
   yahoo: {
-    label: 'Yahoo',
+    name: 'Yahoo',
     icon: 'fa-brands fa-yahoo',
     className: 'auth-oauth-button--yahoo',
   },
@@ -29,6 +30,7 @@ interface OAuthButtonsProps {
  */
 export default function OAuthButtons({ redirect }: OAuthButtonsProps) {
   const { data: providers } = useOAuthProviders()
+  const { t } = useI18n()
 
   if (!providers || providers.length === 0) return null
 
@@ -36,7 +38,7 @@ export default function OAuthButtons({ redirect }: OAuthButtonsProps) {
     <>
       <div className="auth-oauth">
         {providers.map((provider) => {
-          const { label, icon, className } = PROVIDERS[provider]
+          const { name, icon, className } = PROVIDERS[provider]
 
           return (
             <button
@@ -46,12 +48,12 @@ export default function OAuthButtons({ redirect }: OAuthButtonsProps) {
               onClick={() => startOAuth(provider, redirect)}
             >
               <i className={icon} aria-hidden="true"></i>
-              Continuar con {label}
+              {t('auth.oauthContinue', { provider: name })}
             </button>
           )
         })}
       </div>
-      <p className="auth-divider">o usa tu email</p>
+      <p className="auth-divider">{t('auth.oauthDivider')}</p>
     </>
   )
 }

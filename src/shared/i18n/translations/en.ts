@@ -1,0 +1,199 @@
+import type { TranslationKey } from './es'
+
+/** Diccionario inglés. El tipo obliga a cubrir todas las claves de `es`. */
+export const en: Record<TranslationKey, string> = {
+  'app.title': 'AluraGeek Challenge',
+
+  'common.loading': 'Loading…',
+  'common.loadingProducts': 'Loading products',
+  'common.retry': 'Try again',
+  'common.close': 'Close',
+  'common.cancel': 'Cancel',
+  'common.accept': 'OK',
+  'common.success': 'Success!',
+  'common.error': 'Error!',
+  'common.save': 'Save',
+  'common.saving': 'Saving…',
+  'common.saved': 'Saved',
+  'common.backHome': 'Back to home',
+  'common.backCatalog': 'Back to catalog',
+  'common.email': 'Email',
+  'common.password': 'Password',
+  'common.role': 'Role',
+  'common.memberSince': 'Member since',
+
+  'language.label': 'Language',
+  'language.es': 'Spanish',
+  'language.en': 'English',
+
+  'header.brandAria': 'AluraGeek, go to home',
+  'header.navAria': 'Account',
+  'header.admin': 'Admin',
+  'header.users': 'Users',
+  'header.logout': 'Sign out',
+  'header.loggingOut': 'Signing out…',
+  'header.login': 'Sign in',
+  'header.register': 'Create account',
+
+  'footer.credit': 'Developed by Alejandro Corrales M.',
+
+  'catalog.title': 'MY PRODUCTS:',
+  'catalog.stock': 'In stock:',
+  'catalog.empty': 'No items found.',
+  'catalog.connectionError':
+    'Could not connect to the API. Is the API running on port 4000?',
+  'catalog.searchPlaceholder': 'Search...',
+  'catalog.searchAria': 'Search products',
+  'catalog.paginationAria': 'Product pagination',
+  'catalog.previousPage': 'Previous page',
+  'catalog.nextPage': 'Next page',
+  'catalog.expandImage': 'Enlarge image of {name}',
+  'catalog.edit': 'Edit',
+  'catalog.delete': 'Delete',
+  'catalog.lightboxAria': 'Image of {name}',
+  'catalog.closeImage': 'Close enlarged image',
+
+  'speaker.enable': 'Enable speech',
+  'speaker.mute': 'Mute speech',
+  'speaker.downloading': 'Downloading natural voice… {percent}%',
+  'speaker.preparing': 'Preparing natural voice…',
+  'speaker.unavailable': 'Natural voice unavailable: using the system voice',
+  'speaker.onAlt': 'Speech on',
+  'speaker.offAlt': 'Speech off',
+
+  'productForm.title': 'ADD PRODUCT:',
+  'productForm.namePlaceholder': 'Product...',
+  'productForm.nameLabel': 'Product name',
+  'productForm.nameError':
+    "Enter 3 to 13 characters: letters, numbers, - or '.",
+  'productForm.pricePlaceholder': 'Price...',
+  'productForm.priceLabel': 'Product price',
+  'productForm.priceError':
+    'Enter a positive whole number less than 99999.',
+  'productForm.imagePlaceholder': 'Image URL...',
+  'productForm.imageLabel': 'Product image URL',
+  'productForm.imageError': 'Please enter a valid URL.',
+  'productForm.submit': 'Submit',
+  'productForm.submitAria': 'Submit product',
+  'productForm.clean': 'Clear',
+  'productForm.cleanAria': 'Clear form',
+
+  'modal.title': 'UPDATE PRODUCT',
+  'modal.name': 'Product name:',
+  'modal.price': 'Price:',
+  'modal.image': 'Image URL:',
+  'modal.update': 'Update',
+  'modal.close': 'Close',
+  'modal.discard':
+    'Are you sure you want to close without saving your changes?',
+  'modal.required': 'All fields are required.',
+
+  'alerts.added': 'The product was added successfully.',
+  'alerts.updated': 'The product was updated successfully.',
+  'alerts.deletedTitle': 'Deleted!',
+  'alerts.deleted': 'The product was deleted successfully.',
+  'alerts.confirmTitle': 'Are you sure?',
+  'alerts.confirmText': 'You will not be able to undo this action!',
+  'alerts.confirmDelete': 'Yes, delete',
+  'alerts.addError': 'There was a problem adding the product.',
+  'alerts.updateError': 'The product could not be updated. Try again.',
+  'alerts.deleteError': 'There was an error deleting the product.',
+
+  'auth.loginTitle': 'Sign in',
+  'auth.loginText': 'Use your email and password to return to your account.',
+  'auth.loginSubmitting': 'Signing in…',
+  'auth.loginSubmit': 'Sign in',
+  'auth.noAccount': "Don't have an account?",
+  'auth.createAccountLink': 'Create an account',
+  'auth.registerTitle': 'Create account',
+  'auth.registerText':
+    'You only need an email and a password of at least 12 characters.',
+  'auth.confirmPassword': 'Repeat password',
+  'auth.passwordHint': 'At least 12 characters.',
+  'auth.passwordMismatch': 'Passwords do not match.',
+  'auth.registerNoticeBefore':
+    'We could not sign you in automatically. If you already had an account, sign in from',
+  'auth.registerNoticeAfter': 'with your password.',
+  'auth.registerSubmitting': 'Creating account…',
+  'auth.registerSubmit': 'Create account',
+  'auth.haveAccount': 'Already have an account?',
+  'auth.oauthContinue': 'Continue with {provider}',
+  'auth.oauthDivider': 'or use your email',
+
+  'account.title': 'My account',
+  'account.logout': 'Sign out',
+  'account.loggingOut': 'Signing out…',
+  'account.logoutAll': 'Sign out everywhere',
+  'account.loggingOutAll': 'Signing out everywhere…',
+  'account.logoutAllHint':
+    'Signing out everywhere also invalidates sessions on other devices.',
+
+  'roles.user': 'Customer',
+  'roles.admin': 'Administrator',
+  'roles.superadmin': 'Superadmin',
+
+  'adminProducts.title': 'Product administration',
+  'adminProducts.text':
+    'Create, edit, and delete catalog products. Customers only see the store.',
+
+  'adminUsers.title': 'Users',
+  'adminUsers.text':
+    "Change each account's role. The store always keeps at least one superadmin.",
+  'adminUsers.loading': 'Loading users…',
+  'adminUsers.loadError': 'Users could not be loaded. Try again.',
+  'adminUsers.roleAria': 'Role of {email}',
+  'adminUsers.you': 'You',
+  'adminUsers.save': 'Save',
+  'adminUsers.saving': 'Saving…',
+  'adminUsers.saved': 'Saved',
+  'adminUsers.saveError': 'Could not save',
+
+  'guard.checkingSession': 'Checking your session…',
+  'guard.sessionErrorTitle': 'Could not check your session',
+  'guard.sessionErrorText':
+    'The API may be waking up. Try again in a few seconds.',
+  'guard.restrictedTitle': 'Restricted access',
+  'guard.restrictedText':
+    'Your account does not have permission to access this section.',
+
+  'notFound.title': 'Page not found',
+  'notFound.text':
+    'The route you are looking for does not exist or has moved.',
+
+  'errors.invalidCredentials': 'Incorrect email or password.',
+  'errors.tooManyAttempts':
+    'Too many failed attempts. Try again in {seconds} seconds.',
+  'errors.rateLimited': 'Too many requests. Wait a moment and try again.',
+  'errors.invalidOrigin': 'The request does not come from an allowed origin.',
+  'errors.invalidAuthBody': 'Check your email and password.',
+  'errors.unauthorized': 'Your session has expired. Sign in again.',
+  'errors.generic': 'The operation could not be completed. Try again.',
+  'errors.oauth.invalidState':
+    'The external sign-in expired or was opened in another tab. Try again.',
+  'errors.oauth.accessDenied': 'You cancelled access at the provider.',
+  'errors.oauth.missingCode':
+    'The provider did not return an access code. Try again.',
+  'errors.oauth.exchangeFailed':
+    'Could not complete sign-in with the provider. Try again.',
+  'errors.oauth.profileFailed':
+    'Could not read your profile from the provider. Try again.',
+  'errors.oauth.emailUnverified':
+    'The provider has not verified your email, so we cannot create the account.',
+  'errors.oauth.emailMissing':
+    'The provider did not share an email. Use another sign-in method.',
+  'errors.oauth.accountExists':
+    'An account with that email already exists. Sign in with your password.',
+  'errors.oauth.accountConflict':
+    'That email is already linked to another account. Sign in with your password.',
+  'errors.oauth.providerError':
+    'The provider rejected the sign-in. Try again.',
+  'errors.oauth.generic':
+    'Could not complete sign-in with the provider. Try again.',
+
+  'validation.email': 'Invalid email',
+  'validation.passwordRequired': 'Enter your password',
+  'validation.passwordTooShort':
+    'Password must be at least 12 characters',
+  'validation.passwordTooLong': 'Password cannot exceed 128 characters',
+  'validation.generic': 'Check this field.',
+}

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import FormField from '@/shared/components/FormField'
 import type { SoundName } from '@/shared/hooks/useSound'
+import { useI18n } from '@/shared/i18n'
 import type { ProductFormValues, ProductInput } from '../types'
 import { validateProductForm } from '../lib/validators'
 
@@ -24,6 +25,7 @@ interface ProductFormProps {
  *   playSound          -> para el sonido del botón "Limpiar"
  */
 export default function ProductForm({ onSubmit, playSound }: ProductFormProps) {
+  const { t } = useI18n()
   const [values, setValues] = useState<ProductFormValues>(EMPTY_FORM)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
@@ -63,41 +65,41 @@ export default function ProductForm({ onSubmit, playSound }: ProductFormProps) {
   return (
     <form className="product-form" aria-labelledby="add-product-title" onSubmit={handleSubmit} autoComplete="off">
       <h2 id="add-product-title" className="product-form__title title">
-        AGREGAR PRODUCTO:
+        {t('productForm.title')}
       </h2>
 
       <FormField
         iconSrc="https://cdn.lordicon.com/jprtoagx.json"
         name="product-name"
-        placeholder="Producto..."
-        label="Product Name"
+        placeholder={t('productForm.namePlaceholder')}
+        label={t('productForm.nameLabel')}
         value={values.name}
         onChange={handleChange('name')}
         isValid={validity.name}
-        errorMessage="Digitar de 3 a 13 caracteres, letras, números, - ó '."
+        errorMessage={t('productForm.nameError')}
       />
 
       <FormField
         iconSrc="https://cdn.lordicon.com/bsdkzyjd.json"
         name="product-price"
-        placeholder="Precio..."
-        label="Product Price"
+        placeholder={t('productForm.pricePlaceholder')}
+        label={t('productForm.priceLabel')}
         inputMode="numeric"
         value={values.price}
         onChange={handleChange('price')}
         isValid={validity.price}
-        errorMessage="Digitar número entero positivo, y menor a 99999."
+        errorMessage={t('productForm.priceError')}
       />
 
       <FormField
         iconSrc="https://cdn.lordicon.com/rszslpey.json"
         name="product-image"
-        placeholder="Imagen-URL..."
-        label="Product Image URL"
+        placeholder={t('productForm.imagePlaceholder')}
+        label={t('productForm.imageLabel')}
         value={values.url}
         onChange={handleChange('url')}
         isValid={validity.url}
-        errorMessage="Por favor, introduce una URL válida."
+        errorMessage={t('productForm.imageError')}
       />
 
       <div className="button_pair">
@@ -105,19 +107,19 @@ export default function ProductForm({ onSubmit, playSound }: ProductFormProps) {
           type="submit"
           className={`bttn_send bttn_base ${isFormValid ? '' : 'disabled'}`}
           disabled={!isFormValid || isSubmitting}
-          aria-label="Send Product"
+          aria-label={t('productForm.submitAria')}
         >
-          Enviar
+          {t('productForm.submit')}
         </button>
 
         <button
           type="button"
           className={`bttn_clean bttn_base ${canClean ? '' : 'disabled'}`}
           onClick={handleClean}
-          aria-label="Clear Form"
+          aria-label={t('productForm.cleanAria')}
           disabled={!canClean}
         >
-          Limpiar
+          {t('productForm.clean')}
         </button>
       </div>
     </form>

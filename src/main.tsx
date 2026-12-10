@@ -16,6 +16,7 @@ import './styles/admin.css'
 
 import App from './App'
 import { queryClient } from './shared/lib/queryClient'
+import { I18nProvider } from './shared/i18n'
 
 const rootElement = document.getElementById('root')
 if (!rootElement) throw new Error('No se encontró el elemento #root')
@@ -23,10 +24,12 @@ if (!rootElement) throw new Error('No se encontró el elemento #root')
 // Dibuja toda la aplicación React dentro del <div id="root"> de index.html.
 createRoot(rootElement).render(
   <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <App />
-      </BrowserRouter>
-    </QueryClientProvider>
+    <I18nProvider>
+      <QueryClientProvider client={queryClient}>
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
+      </QueryClientProvider>
+    </I18nProvider>
   </StrictMode>,
 )

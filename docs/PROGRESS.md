@@ -4,7 +4,7 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 
 ## Estado actual
 
-- Bloques 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 y 12 completados.
+- Bloques 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 y 13 completados.
 - Frontend desplegado en https://alurageek-react.vercel.app y API en
   https://alurageek-api-alejandro.onrender.com.
 - Auth backend listo: registro, login, logout, `logout-all`, `me`, argon2id,
@@ -22,6 +22,8 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 - `json-server`, mockAPI y el despliegue a GitHub Pages se retiraron del proyecto.
 - Los campos de producto son `name`, `priceCents` e `imageUrl` en toda la UI.
 - Voz natural, lightbox y botón "Limpiar" ya están implementados y commiteados.
+- Interfaz bilingüe español/inglés con diccionarios tipados, selector ES/EN en el
+  header y preferencia persistida en `localStorage`.
 - La API vive en `server/` (Express 5 + TS) con healthcheck, conexión a Mongo y CRUD de productos.
 
 ## Bloques
@@ -39,7 +41,7 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 - [x] 10. OAuth: Google y Yahoo
 - [x] 11. OAuth frontend
 - [x] 12. Roles y panel admin
-- [ ] 13. i18n es/en
+- [x] 13. i18n es/en
 - [ ] 14. Tema y preferencias (tema, productos por página)
 - [ ] 15. Carrito backend (stock, totales, fusión)
 - [ ] 16. Carrito frontend
@@ -48,8 +50,29 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 
 ## Siguiente paso
 
-Bloque 13: i18n es/en. Extraer los textos de la interfaz, añadir un selector de
-idioma y persistir la preferencia sin duplicar los mensajes de error de la API.
+Bloque 14: tema y preferencias (tema visual y productos por página), reutilizando
+el mismo patrón de contexto y persistencia que i18n.
+
+## Notas del bloque 13
+
+- i18n propia, sin `react-i18next`: `src/shared/i18n/` con `es.ts` como fuente de
+  claves y `en.ts` tipado como `Record<TranslationKey, string>`, así TypeScript
+  avisa si falta una traducción.
+- `translate(language, key, vars)` interpola `{name}`; `localeOf()` devuelve `es`
+  o `en-US` para precios y fechas con `Intl`.
+- `I18nProvider` detecta el idioma en este orden: `localStorage`
+  (`alurageek_lang`), navegador (inglés → `en`), español como fallback. Cambia
+  `<html lang>` y `document.title`.
+- `useI18n()` expone `language`, `locale`, `setLanguage` y `t`. El provider se
+  monta en `main.tsx`, `renderWithProviders` y los tests fijan español.
+- `LanguageToggle` (ES/EN con `aria-pressed`) vive en el header. Todos los textos
+  visibles, `aria-label`, placeholders y alertas usan claves.
+- Validación y errores: `fieldErrorsOf` ya no muestra `issue.message`; elige la
+  clave por campo/código. La API sigue devolviendo códigos y el frontend traduce
+  `authErrorMessage`/`oauthErrorMessage`.
+- Voz: el modelo natural solo existe en español; en inglés se oculta el altavoz y
+  no se intenta hablar. Los avisos de éxito/error sí se traducen.
+- Tests: API 99 en 10 archivos; frontend 142 en 24. Lint, tipos y builds OK.
 
 ## Notas del bloque 12
 

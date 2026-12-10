@@ -1,6 +1,7 @@
 import type { UserRole } from '@shared/auth'
 import { Link, Navigate, Outlet, useLocation } from 'react-router-dom'
 import PageLoader from '@/shared/components/PageLoader'
+import { useI18n } from '@/shared/i18n'
 import { useSession } from '../hooks/useAuth'
 import SessionError from './SessionError'
 
@@ -17,10 +18,11 @@ interface RequireRoleProps {
  */
 export default function RequireRole({ allow }: RequireRoleProps) {
   const { data: user, isPending, isError, refetch } = useSession()
+  const { t } = useI18n()
   const location = useLocation()
 
   if (isPending) {
-    return <PageLoader label="Comprobando tu sesión…" />
+    return <PageLoader label={t('guard.checkingSession')} />
   }
 
   if (isError) {
@@ -35,12 +37,10 @@ export default function RequireRole({ allow }: RequireRoleProps) {
     return (
       <section className="auth-page">
         <div className="auth-card">
-          <h2 className="auth-title">Acceso restringido</h2>
-          <p className="auth-text">
-            Tu cuenta no tiene permisos para entrar en esta sección.
-          </p>
+          <h2 className="auth-title">{t('guard.restrictedTitle')}</h2>
+          <p className="auth-text">{t('guard.restrictedText')}</p>
           <Link className="auth-back" to="/">
-            Volver al catálogo
+            {t('common.backCatalog')}
           </Link>
         </div>
       </section>

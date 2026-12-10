@@ -3,6 +3,7 @@ import { render } from '@testing-library/react'
 import type { ReactElement } from 'react'
 import { MemoryRouter } from 'react-router-dom'
 import type { MemoryRouterProps } from 'react-router-dom'
+import { I18nProvider } from '@/shared/i18n'
 
 interface RenderOptions {
   initialEntries?: MemoryRouterProps['initialEntries']
@@ -24,8 +25,10 @@ export function renderWithProviders(
   })
 
   return render(
-    <QueryClientProvider client={queryClient}>
-      <MemoryRouter initialEntries={initialEntries}>{ui}</MemoryRouter>
-    </QueryClientProvider>,
+    <I18nProvider>
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter initialEntries={initialEntries}>{ui}</MemoryRouter>
+      </QueryClientProvider>
+    </I18nProvider>,
   )
 }

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
+import { useI18n } from '@/shared/i18n'
 import type { Product, ProductFormValues, ProductInput } from '../types'
 import { showError } from '../lib/alerts'
 
@@ -16,6 +17,7 @@ interface UpdateProductModalProps {
  * Al aparecer, sus campos arrancan con los datos del producto: no hace falta volver a pedirlos a la API.
  */
 export default function UpdateProductModal({ product, onClose, onSubmit }: UpdateProductModalProps) {
+  const { t } = useI18n()
   const [values, setValues] = useState<ProductFormValues>({
     name: product.name,
     price: String(product.priceCents / 100),
@@ -35,7 +37,7 @@ export default function UpdateProductModal({ product, onClose, onSubmit }: Updat
 
   // Si hay cambios sin guardar, pedimos confirmación antes de cerrar.
   function requestClose() {
-    if (!hasChanges || window.confirm('¿Estás seguro de que deseas cerrar sin guardar los cambios?')) {
+    if (!hasChanges || window.confirm(t('modal.discard'))) {
       onClose()
     }
   }
@@ -44,7 +46,10 @@ export default function UpdateProductModal({ product, onClose, onSubmit }: Updat
     event.preventDefault()
 
     if (!values.name.trim() || values.price === '' || !values.url.trim()) {
-      await showError('Todos los campos son obligatorios.')
+      await showError(t('modal.required'), {
+        title: t('common.error'),
+        accept: t('common.accept'),
+      })
       return
     }
 
@@ -64,13 +69,13 @@ export default function UpdateProductModal({ product, onClose, onSubmit }: Updat
       onClick={(event) => event.target === event.currentTarget && requestClose()}
     >
       <div className="modal-content" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-        <span className="modal-close-btn" onClick={requestClose} role="button" aria-label="Cerrar">
+        <span className="modal-close-btn" onClick={requestClose} role="button" aria-label={t('modal.close')}>
           &times;
         </span>
-        <h2 id="modal-title">ACTUALIZAR PRODUCTO</h2>
+        <h2 id="modal-title">{t('modal.title')}</h2>
 
         <form className="modal-form" onSubmit={handleSubmit}>
-          <label htmlFor="nameUpdate">Nombre del producto:</label>
+          <label htmlFor="nameUpdate">{t('modal.name')}</label>
           <input
             type="text"
             id="nameUpdate"
@@ -79,7 +84,7 @@ export default function UpdateProductModal({ product, onClose, onSubmit }: Updat
             required
           />
 
-          <label htmlFor="priceUpdate">Precio:</label>
+          <label htmlFor="priceUpdate">{t('modal.price')}</label>
           <input
             type="number"
             id="priceUpdate"
@@ -88,10 +93,10 @@ export default function UpdateProductModal({ product, onClose, onSubmit }: Updat
             required
           />
 
-          <label htmlFor="urlUpdate">URL de la imagen:</label>
+          <label htmlFor="urlUpdate">{t('modal.image')}</label>
           <input type="url" id="urlUpdate" value={values.url} onChange={handleChange('url')} required />
 
-          <button type="submit">Actualizar</button>
+          <button type="submit">{t('modal.update')}</button>
         </form>
       </div>
     </div>

@@ -6,9 +6,9 @@ import ProductForm from './ProductForm'
 type User = ReturnType<typeof userEvent.setup>
 
 async function fillValidForm(user: User) {
-  await user.type(screen.getByLabelText('Product Name'), 'Robot')
-  await user.type(screen.getByLabelText('Product Price'), '25')
-  await user.type(screen.getByLabelText('Product Image URL'), 'https://example.com/a.png')
+  await user.type(screen.getByLabelText('Nombre del producto'), 'Robot')
+  await user.type(screen.getByLabelText('Precio del producto'), '25')
+  await user.type(screen.getByLabelText('URL de la imagen'), 'https://example.com/a.png')
 }
 
 describe('ProductForm', () => {
@@ -16,7 +16,7 @@ describe('ProductForm', () => {
     const user = userEvent.setup()
     render(<ProductForm onSubmit={vi.fn()} playSound={vi.fn()} />)
 
-    const submit = screen.getByRole('button', { name: 'Send Product' })
+    const submit = screen.getByRole('button', { name: 'Enviar producto' })
     expect(submit).toBeDisabled()
 
     await fillValidForm(user)
@@ -29,7 +29,7 @@ describe('ProductForm', () => {
     const playSound = vi.fn()
     render(<ProductForm onSubmit={vi.fn()} playSound={playSound} />)
 
-    const clean = screen.getByRole('button', { name: 'Clear Form' })
+    const clean = screen.getByRole('button', { name: 'Limpiar formulario' })
     expect(clean).toBeDisabled()
 
     await user.click(clean)
@@ -40,10 +40,10 @@ describe('ProductForm', () => {
     const user = userEvent.setup()
     render(<ProductForm onSubmit={vi.fn()} playSound={vi.fn()} />)
 
-    const clean = screen.getByRole('button', { name: 'Clear Form' })
+    const clean = screen.getByRole('button', { name: 'Limpiar formulario' })
     expect(clean).toBeDisabled()
 
-    await user.type(screen.getByLabelText('Product Name'), 'R')
+    await user.type(screen.getByLabelText('Nombre del producto'), 'R')
 
     expect(clean).toBeEnabled()
   })
@@ -52,7 +52,7 @@ describe('ProductForm', () => {
     const user = userEvent.setup()
     render(<ProductForm onSubmit={vi.fn()} playSound={vi.fn()} />)
 
-    const nameInput = screen.getByLabelText('Product Name')
+    const nameInput = screen.getByLabelText('Nombre del producto')
     await user.type(nameInput, 'ab')
 
     expect(nameInput).toHaveAttribute('aria-invalid', 'true')
@@ -64,7 +64,7 @@ describe('ProductForm', () => {
     render(<ProductForm onSubmit={onSubmit} playSound={vi.fn()} />)
 
     await fillValidForm(user)
-    await user.click(screen.getByRole('button', { name: 'Send Product' }))
+    await user.click(screen.getByRole('button', { name: 'Enviar producto' }))
 
     await waitFor(() =>
       expect(onSubmit).toHaveBeenCalledWith({
@@ -74,9 +74,9 @@ describe('ProductForm', () => {
       }),
     )
 
-    await waitFor(() => expect(screen.getByLabelText('Product Name')).toHaveValue(''))
-    expect(screen.getByLabelText('Product Price')).toHaveValue('')
-    expect(screen.getByLabelText('Product Image URL')).toHaveValue('')
+    await waitFor(() => expect(screen.getByLabelText('Nombre del producto')).toHaveValue(''))
+    expect(screen.getByLabelText('Precio del producto')).toHaveValue('')
+    expect(screen.getByLabelText('URL de la imagen')).toHaveValue('')
   })
 
   it('no limpia el formulario si el guardado falla', async () => {
@@ -85,10 +85,10 @@ describe('ProductForm', () => {
     render(<ProductForm onSubmit={onSubmit} playSound={vi.fn()} />)
 
     await fillValidForm(user)
-    await user.click(screen.getByRole('button', { name: 'Send Product' }))
+    await user.click(screen.getByRole('button', { name: 'Enviar producto' }))
 
     await waitFor(() => expect(onSubmit).toHaveBeenCalled())
-    expect(screen.getByLabelText('Product Name')).toHaveValue('Robot')
+    expect(screen.getByLabelText('Nombre del producto')).toHaveValue('Robot')
   })
 
   it('el botón Limpiar vacía los campos y reproduce el sonido', async () => {
@@ -97,10 +97,10 @@ describe('ProductForm', () => {
     render(<ProductForm onSubmit={vi.fn()} playSound={playSound} />)
 
     await fillValidForm(user)
-    await user.click(screen.getByRole('button', { name: 'Clear Form' }))
+    await user.click(screen.getByRole('button', { name: 'Limpiar formulario' }))
 
     expect(playSound).toHaveBeenCalledWith('clean')
-    expect(screen.getByLabelText('Product Name')).toHaveValue('')
-    expect(screen.getByRole('button', { name: 'Clear Form' })).toBeDisabled()
+    expect(screen.getByLabelText('Nombre del producto')).toHaveValue('')
+    expect(screen.getByRole('button', { name: 'Limpiar formulario' })).toBeDisabled()
   })
 })

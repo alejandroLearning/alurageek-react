@@ -1,5 +1,6 @@
 import { useCallback } from 'react'
 import type { SoundName } from '@/shared/hooks/useSound'
+import { useI18n } from '@/shared/i18n'
 import { createProduct, deleteProduct, updateProduct } from '../api/productService'
 import type { ProductInput } from '../types'
 import { confirmDelete, showDeleted, showError, showSuccess } from '../lib/alerts'
@@ -19,6 +20,7 @@ interface UseProductActionsOptions {
  * Así este archivo no necesita saber cómo funcionan; solo las usa.
  */
 export function useProductActions({ reload, playSound, speak }: UseProductActionsOptions) {
+  const { t, language } = useI18n()
   // Devuelve true si salió bien, false si falló (el formulario usa ese resultado
   // para saber si debe limpiarse o cerrarse).
   const addProduct = useCallback(
@@ -27,16 +29,25 @@ export function useProductActions({ reload, playSound, speak }: UseProductAction
         await createProduct(data)
         playSound('send_message')
         reload()
-        speak('Producto registrado en la base de datos')
-        showSuccess('El producto se ha añadido correctamente.', { timer: 1000, timerProgressBar: true })
+        // La voz natural disponible sigue siendo española; en inglés no hablamos.
+        if (language === 'es') speak('Producto registrado en la base de datos')
+        showSuccess(t('alerts.added'), {
+          title: t('common.success'),
+          confirmButtonText: t('common.accept'),
+          timer: 1000,
+          timerProgressBar: true,
+        })
         return true
       } catch (error) {
         console.error(error)
-        showError('Hubo un problema al añadir el producto.')
+        showError(t('alerts.addError'), {
+          title: t('common.error'),
+          accept: t('common.accept'),
+        })
         return false
       }
     },
-    [reload, playSound, speak],
+    [language, reload, playSound, speak, t],
   )
 
   const editProduct = useCallback(
@@ -45,35 +56,56 @@ export function useProductActions({ reload, playSound, speak }: UseProductAction
         await updateProduct(id, data)
         playSound('send_message')
         reload()
-        speak('El producto ha sido actualizado')
-        showSuccess('El producto se actualizó correctamente.')
+        if (language === 'es') speak('El producto ha sido actualizado')
+        showSuccess(t('alerts.updated'), {
+          title: t('common.success'),
+          confirmButtonText: t('common.accept'),
+        })
         return true
       } catch (error) {
         console.error('Error al actualizar el producto:', error)
-        showError('No se pudo actualizar el producto. Inténtalo de nuevo.')
+        showError(t('alerts.updateError'), {
+          title: t('common.error'),
+          accept: t('common.accept'),
+        })
         return false
       }
     },
-    [reload, playSound, speak],
+    [language, reload, playSound, speak, t],
   )
 
   const removeProduct = useCallback(
     async (id: string): Promise<void> => {
       // Primero preguntamos; si cancela, no hacemos nada.
-      if (!(await confirmDelete())) return
+      const confirmed = await confirmDelete({
+        title: t('alerts.confirmTitle'),
+        text: t('alerts.confirmText'),
+        confirm: t('alerts.confirmDelete'),
+        cancel: t('common.cancel'),
+      })
+      if (!confirmed) return
 
       try {
         await deleteProduct(id)
         playSound('eliminate')
         reload()
-        speak('Producto eliminado de la base de datos')
-        showDeleted()
+        if (language === 'es') speak('Producto eliminado de la base de datos')
+        showDeleted(
+          {
+            title: t('alerts.deletedTitle'),
+            accept: t('common.accept'),
+          },
+          t('alerts.deleted'),
+        )
       } catch (error) {
         console.error('Ocurrió un error al intentar eliminar el producto:', error)
-        showError('Ocurrió un error al intentar eliminar el producto.')
+        showError(t('alerts.deleteError'), {
+          title: t('common.error'),
+          accept: t('common.accept'),
+        })
       }
     },
-    [reload, playSound, speak],
+    [language, reload, playSound, speak, t],
   )
 
   return { addProduct, editProduct, removeProduct }

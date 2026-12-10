@@ -20,7 +20,7 @@ Regla de trabajo:
 | Frontend | React 19 + Vite + TypeScript (ya existente) |
 | Rutas y datos | React Router + TanStack Query |
 | Estado del carrito | Zustand |
-| i18n | react-i18next (es/en) |
+| i18n | Propia y tipada (es/en), sin dependencias; `I18nProvider` + `useI18n` |
 | API | Node + Express 5 + TypeScript |
 | Base de datos | MongoDB Atlas M0 + Mongoose |
 | Validación | Zod (esquemas compartidos en `shared/`) |
@@ -223,3 +223,16 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
   rol puede acceder. La portada queda como catálogo de solo lectura; el CRUD se
   mueve a `/admin`. Los enlaces de administración aparecen en el header según el
   rol.
+- 2026-12-09: i18n propia en `src/shared/i18n/` en lugar de `react-i18next`. El
+  diccionario español define `TranslationKey` y el inglés se tipa como
+  `Record<TranslationKey, string>`, de modo que una clave sin traducir falla en
+  TypeScript. La preferencia vive en `localStorage` (`alurageek_lang`); el idioma
+  inicial es el del navegador si es inglés y español en cualquier otro caso.
+- 2026-12-09: los datos de producto no se traducen. Precios y fechas usan `Intl`
+  con el locale activo (`es`/`en-US`). Los schemas Zod compartidos conservan sus
+  mensajes en español: `fieldErrorsOf` mapea campo y código a claves, no muestra
+  `issue.message`.
+- 2026-12-09: la voz natural solo existe en español (`es_MX-claude-high`). En
+  inglés se oculta el altavoz y no se llama a `speak`; los efectos `.mp3` y los
+  demás textos sí siguen el idioma. Añadir una voz inglesa queda para un bloque
+  posterior.

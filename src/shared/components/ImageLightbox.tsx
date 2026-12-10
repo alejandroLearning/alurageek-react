@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
+import { useI18n } from '@/shared/i18n'
 
 interface ImageLightboxProps {
   src: string
@@ -15,6 +16,7 @@ interface ImageLightboxProps {
  * con `filter` se posicionaría respecto a la card en lugar de la ventana.
  */
 export default function ImageLightbox({ src, alt, onClose }: ImageLightboxProps) {
+  const { t } = useI18n()
   const closeButtonRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
@@ -42,7 +44,7 @@ export default function ImageLightbox({ src, alt, onClose }: ImageLightboxProps)
       className="lightbox"
       role="dialog"
       aria-modal="true"
-      aria-label={`Imagen de ${alt}`}
+      aria-label={t('catalog.lightboxAria', { name: alt })}
       onClick={(event) => event.target === event.currentTarget && onClose()}
     >
       <button
@@ -50,7 +52,7 @@ export default function ImageLightbox({ src, alt, onClose }: ImageLightboxProps)
         type="button"
         className="lightbox__close"
         onClick={onClose}
-        aria-label="Cerrar imagen ampliada"
+        aria-label={t('catalog.closeImage')}
       >
         &times;
       </button>

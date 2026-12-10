@@ -1,0 +1,206 @@
+/**
+ * Diccionario español. Es la fuente de verdad de las claves: el diccionario
+ * inglés debe cubrirlas todas, así que TypeScript avisa si falta alguna.
+ */
+export const es = {
+  'app.title': 'Challange Alura Geek',
+
+  'common.loading': 'Cargando…',
+  'common.loadingProducts': 'Cargando productos',
+  'common.retry': 'Reintentar',
+  'common.close': 'Cerrar',
+  'common.cancel': 'Cancelar',
+  'common.accept': 'Aceptar',
+  'common.success': '¡Éxito!',
+  'common.error': '¡Error!',
+  'common.save': 'Guardar',
+  'common.saving': 'Guardando…',
+  'common.saved': 'Guardado',
+  'common.backHome': 'Volver al inicio',
+  'common.backCatalog': 'Volver al catálogo',
+  'common.email': 'Email',
+  'common.password': 'Contraseña',
+  'common.role': 'Rol',
+  'common.memberSince': 'Miembro desde',
+
+  'language.label': 'Idioma',
+  'language.es': 'Español',
+  'language.en': 'Inglés',
+
+  'header.brandAria': 'AluraGeek, ir al inicio',
+  'header.navAria': 'Cuenta',
+  'header.admin': 'Administración',
+  'header.users': 'Usuarios',
+  'header.logout': 'Salir',
+  'header.loggingOut': 'Saliendo…',
+  'header.login': 'Ingresar',
+  'header.register': 'Crear cuenta',
+
+  'footer.credit': 'Desarrollado por Alejandro Corrales M.',
+
+  'catalog.title': 'MIS PRODUCTOS:',
+  'catalog.stock': 'En stock:',
+  'catalog.empty': 'No se encontraron elementos.',
+  'catalog.connectionError':
+    'No se pudo conectar con la API. ¿Está arrancada la API en el puerto 4000?',
+  'catalog.searchPlaceholder': 'Buscar...',
+  'catalog.searchAria': 'Buscar productos',
+  'catalog.paginationAria': 'Paginación de productos',
+  'catalog.previousPage': 'Página anterior',
+  'catalog.nextPage': 'Página siguiente',
+  'catalog.expandImage': 'Ampliar imagen de {name}',
+  'catalog.edit': 'Editar',
+  'catalog.delete': 'Eliminar',
+  'catalog.lightboxAria': 'Imagen de {name}',
+  'catalog.closeImage': 'Cerrar imagen ampliada',
+
+  'speaker.enable': 'Activar síntesis de voz',
+  'speaker.mute': 'Silenciar síntesis de voz',
+  'speaker.downloading': 'Descargando voz natural… {percent}%',
+  'speaker.preparing': 'Preparando voz natural…',
+  'speaker.unavailable': 'Voz natural no disponible: usando la voz del sistema',
+  'speaker.onAlt': 'Voz activada',
+  'speaker.offAlt': 'Voz silenciada',
+
+  'productForm.title': 'AGREGAR PRODUCTO:',
+  'productForm.namePlaceholder': 'Producto...',
+  'productForm.nameLabel': 'Nombre del producto',
+  'productForm.nameError':
+    "Digitar de 3 a 13 caracteres, letras, números, - ó '.",
+  'productForm.pricePlaceholder': 'Precio...',
+  'productForm.priceLabel': 'Precio del producto',
+  'productForm.priceError':
+    'Digitar número entero positivo, y menor a 99999.',
+  'productForm.imagePlaceholder': 'Imagen-URL...',
+  'productForm.imageLabel': 'URL de la imagen',
+  'productForm.imageError': 'Por favor, introduce una URL válida.',
+  'productForm.submit': 'Enviar',
+  'productForm.submitAria': 'Enviar producto',
+  'productForm.clean': 'Limpiar',
+  'productForm.cleanAria': 'Limpiar formulario',
+
+  'modal.title': 'ACTUALIZAR PRODUCTO',
+  'modal.name': 'Nombre del producto:',
+  'modal.price': 'Precio:',
+  'modal.image': 'URL de la imagen:',
+  'modal.update': 'Actualizar',
+  'modal.close': 'Cerrar',
+  'modal.discard':
+    '¿Estás seguro de que deseas cerrar sin guardar los cambios?',
+  'modal.required': 'Todos los campos son obligatorios.',
+
+  'alerts.added': 'El producto se ha añadido correctamente.',
+  'alerts.updated': 'El producto se actualizó correctamente.',
+  'alerts.deletedTitle': '¡Eliminado!',
+  'alerts.deleted': 'El producto ha sido eliminado con éxito.',
+  'alerts.confirmTitle': '¿Estás seguro?',
+  'alerts.confirmText': '¡No podrás revertir esta acción!',
+  'alerts.confirmDelete': 'Sí, eliminar',
+  'alerts.addError': 'Hubo un problema al añadir el producto.',
+  'alerts.updateError':
+    'No se pudo actualizar el producto. Inténtalo de nuevo.',
+  'alerts.deleteError':
+    'Ocurrió un error al intentar eliminar el producto.',
+
+  'auth.loginTitle': 'Ingresar',
+  'auth.loginText': 'Usa tu email y contraseña para volver a tu cuenta.',
+  'auth.loginSubmitting': 'Ingresando…',
+  'auth.loginSubmit': 'Ingresar',
+  'auth.noAccount': '¿No tienes cuenta?',
+  'auth.createAccountLink': 'Crear una cuenta',
+  'auth.registerTitle': 'Crear cuenta',
+  'auth.registerText':
+    'Solo necesitas un email y una contraseña de al menos 12 caracteres.',
+  'auth.confirmPassword': 'Repite la contraseña',
+  'auth.passwordHint': 'Mínimo 12 caracteres.',
+  'auth.passwordMismatch': 'Las contraseñas no coinciden.',
+  'auth.registerNoticeBefore':
+    'No se pudo iniciar sesión automáticamente. Si ya tenías una cuenta, entra desde',
+  'auth.registerNoticeAfter': 'con tu contraseña.',
+  'auth.registerSubmitting': 'Creando cuenta…',
+  'auth.registerSubmit': 'Crear cuenta',
+  'auth.haveAccount': '¿Ya tienes cuenta?',
+  'auth.oauthContinue': 'Continuar con {provider}',
+  'auth.oauthDivider': 'o usa tu email',
+
+  'account.title': 'Mi cuenta',
+  'account.logout': 'Cerrar sesión',
+  'account.loggingOut': 'Saliendo…',
+  'account.logoutAll': 'Cerrar todas las sesiones',
+  'account.loggingOutAll': 'Cerrando sesiones…',
+  'account.logoutAllHint':
+    'Cerrar todas las sesiones invalida también las de otros dispositivos.',
+
+  'roles.user': 'Cliente',
+  'roles.admin': 'Administrador',
+  'roles.superadmin': 'Superusuario',
+
+  'adminProducts.title': 'Administración de productos',
+  'adminProducts.text':
+    'Crea, edita y elimina productos del catálogo. Los clientes solo ven la tienda.',
+
+  'adminUsers.title': 'Usuarios',
+  'adminUsers.text':
+    'Cambia el rol de cada cuenta. La tienda siempre conserva al menos un superusuario.',
+  'adminUsers.loading': 'Cargando usuarios…',
+  'adminUsers.loadError':
+    'No se pudieron cargar los usuarios. Inténtalo de nuevo.',
+  'adminUsers.roleAria': 'Rol de {email}',
+  'adminUsers.you': 'Tú',
+  'adminUsers.save': 'Guardar',
+  'adminUsers.saving': 'Guardando…',
+  'adminUsers.saved': 'Guardado',
+  'adminUsers.saveError': 'No se pudo guardar',
+
+  'guard.checkingSession': 'Comprobando tu sesión…',
+  'guard.sessionErrorTitle': 'No se pudo comprobar la sesión',
+  'guard.sessionErrorText':
+    'Puede que la API esté despertando. Inténtalo de nuevo en unos segundos.',
+  'guard.restrictedTitle': 'Acceso restringido',
+  'guard.restrictedText':
+    'Tu cuenta no tiene permisos para entrar en esta sección.',
+
+  'notFound.title': 'Página no encontrada',
+  'notFound.text': 'La ruta que buscas no existe o cambió de sitio.',
+
+  'errors.invalidCredentials': 'Email o contraseña incorrectos.',
+  'errors.tooManyAttempts':
+    'Demasiados intentos fallidos. Prueba de nuevo en {seconds} segundos.',
+  'errors.rateLimited':
+    'Demasiadas peticiones. Espera un momento e inténtalo otra vez.',
+  'errors.invalidOrigin': 'La petición no viene de un origen permitido.',
+  'errors.invalidAuthBody': 'Revisa el email y la contraseña.',
+  'errors.unauthorized': 'Tu sesión ha caducado. Inicia sesión de nuevo.',
+  'errors.generic': 'No se pudo completar la operación. Inténtalo de nuevo.',
+  'errors.oauth.invalidState':
+    'El acceso externo caducó o se abrió en otra pestaña. Inténtalo de nuevo.',
+  'errors.oauth.accessDenied': 'Cancelaste el acceso en el proveedor.',
+  'errors.oauth.missingCode':
+    'El proveedor no devolvió el código de acceso. Inténtalo de nuevo.',
+  'errors.oauth.exchangeFailed':
+    'No se pudo completar el acceso con el proveedor. Inténtalo de nuevo.',
+  'errors.oauth.profileFailed':
+    'No se pudo leer tu perfil del proveedor. Inténtalo de nuevo.',
+  'errors.oauth.emailUnverified':
+    'El proveedor no ha verificado tu email, así que no podemos crear la cuenta.',
+  'errors.oauth.emailMissing':
+    'El proveedor no compartió un email. Usa otro método de acceso.',
+  'errors.oauth.accountExists':
+    'Ya existe una cuenta con ese email. Entra con tu contraseña.',
+  'errors.oauth.accountConflict':
+    'Ese email ya está vinculado a otra cuenta. Entra con tu contraseña.',
+  'errors.oauth.providerError':
+    'El proveedor rechazó el acceso. Inténtalo de nuevo.',
+  'errors.oauth.generic':
+    'No se pudo completar el acceso con el proveedor. Inténtalo de nuevo.',
+
+  'validation.email': 'Email inválido',
+  'validation.passwordRequired': 'Escribe tu contraseña',
+  'validation.passwordTooShort':
+    'La contraseña debe tener al menos 12 caracteres',
+  'validation.passwordTooLong':
+    'La contraseña no puede superar 128 caracteres',
+  'validation.generic': 'Revisa este campo.',
+} as const
+
+export type TranslationKey = keyof typeof es

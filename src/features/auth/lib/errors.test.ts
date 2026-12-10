@@ -39,6 +39,12 @@ describe('authErrorMessage', () => {
       'No se pudo completar la operación. Inténtalo de nuevo.',
     )
   })
+
+  it('responde en inglés cuando se le pide', () => {
+    expect(
+      authErrorMessage(apiError({ error: 'invalid_credentials' }, 401), 'en'),
+    ).toBe('Incorrect email or password.')
+  })
 })
 
 describe('fieldErrorsOf', () => {
@@ -55,6 +61,20 @@ describe('fieldErrorsOf', () => {
 
       expect(errors.email).toBeTypeOf('string')
       expect(errors.password).toContain('12 caracteres')
+    }
+  })
+
+  it('traduce los mensajes de Zod al inglés', () => {
+    const parsed = registerInputSchema.safeParse({
+      email: 'no-es-email',
+      password: 'corta',
+    })
+
+    if (!parsed.success) {
+      const errors = fieldErrorsOf(parsed.error, 'en')
+
+      expect(errors.email).toBe('Invalid email')
+      expect(errors.password).toContain('12 characters')
     }
   })
 })
@@ -85,6 +105,12 @@ describe('oauthErrorMessage', () => {
   it('usa un mensaje genérico para un motivo desconocido', () => {
     expect(oauthErrorMessage('motivo-nuevo')).toBe(
       'No se pudo completar el acceso con el proveedor. Inténtalo de nuevo.',
+    )
+  })
+
+  it('responde en inglés cuando se le pide', () => {
+    expect(oauthErrorMessage('access_denied', 'en')).toBe(
+      'You cancelled access at the provider.',
     )
   })
 })

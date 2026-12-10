@@ -3,6 +3,7 @@ import type { ReactNode, Ref } from 'react'
 import Pagination from '@/shared/components/Pagination'
 import SpeakerToggle from '@/shared/components/SpeakerToggle'
 import Spinner from '@/shared/components/Spinner'
+import { useI18n } from '@/shared/i18n'
 import type { PiperStatus } from '@/shared/lib/piper'
 import { ITEMS_PER_PAGE } from '../constants'
 import type { Product } from '../types'
@@ -51,6 +52,7 @@ export default function ProductsSection({
   onDelete,
   listRef,
 }: ProductsSectionProps) {
+  const { t, language } = useI18n()
   const slotRef = useRef<HTMLDivElement>(null)
   // Alto de la lista antes de mostrar el spinner, para que la página no se encoja.
   // Es estado (no ref) porque se usa durante el render.
@@ -70,7 +72,9 @@ export default function ProductsSection({
   } else if (error) {
     content = <h2 className="mensaje__Error-Titulo">{error}</h2>
   } else if (products.length === 0) {
-    content = <h2 className="mensaje__Error-Titulo">No se encontraron elementos.</h2>
+    content = (
+      <h2 className="mensaje__Error-Titulo">{t('catalog.empty')}</h2>
+    )
   } else {
     content = <ProductList products={products} onEdit={onEdit} onDelete={onDelete} listRef={listRef} />
   }
@@ -78,19 +82,22 @@ export default function ProductsSection({
   return (
     <section aria-labelledby="product-list-title" className="my-products">
       <h2 id="product-list-title" className="product-list__title title">
-        MIS PRODUCTOS:
+        {t('catalog.title')}
       </h2>
 
       <div className="toggle-container">
         <h3 className="stockQuantity">
-          En stock: <span>{totalItems}</span>
+          {t('catalog.stock')} <span>{totalItems}</span>
         </h3>
-        <SpeakerToggle
-          isMuted={isMuted}
-          onToggle={onToggleMute}
-          voiceStatus={voiceStatus}
-          voiceProgress={voiceProgress}
-        />
+        {/* La voz natural actual solo está disponible en español. */}
+        {language === 'es' && (
+          <SpeakerToggle
+            isMuted={isMuted}
+            onToggle={onToggleMute}
+            voiceStatus={voiceStatus}
+            voiceProgress={voiceProgress}
+          />
+        )}
       </div>
 
       <ProductSearch value={search} onChange={onSearchChange} />

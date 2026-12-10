@@ -4,21 +4,19 @@ import type { FormEvent } from 'react'
 import type { AuthUserDto, UserRole } from '@shared/auth'
 import { useSession } from '@/features/auth'
 import PageLoader from '@/shared/components/PageLoader'
+import { useI18n } from '@/shared/i18n'
+import type { TranslationKey } from '@/shared/i18n'
 import { fetchUsers, updateUserRole } from '../api/adminApi'
 
 const USERS_KEY = ['admin', 'users'] as const
 
-const ROLE_OPTIONS: ReadonlyArray<{ value: UserRole; label: string }> = [
-  { value: 'user', label: 'Cliente' },
-  { value: 'admin', label: 'Administrador' },
-  { value: 'superadmin', label: 'Superusuario' },
-]
-
-function formatDate(isoDate: string): string {
-  return new Intl.DateTimeFormat('es', { dateStyle: 'medium' }).format(
-    new Date(isoDate),
-  )
+const ROLE_KEYS: Record<UserRole, TranslationKey> = {
+  user: 'roles.user',
+  admin: 'roles.admin',
+  superadmin: 'roles.superadmin',
 }
+
+const ROLE_ORDER: ReadonlyArray<UserRole> = ['user', 'admin', 'superadmin']
 
 /**
  * Gestión de cuentas para superadmins.
@@ -27,6 +25,7 @@ function formatDate(isoDate: string): string {
 export default function AdminUsersPage() {
   const queryClient = useQueryClient()
   const { data: currentUser } = useSession()
+  const { t } = useI18n()
 
   const usersQuery = useQuery({
     queryKey: USERS_KEY,
@@ -56,19 +55,16 @@ export default function AdminUsersPage() {
     <section className="admin-page" aria-labelledby="admin-users-title">
       <header className="admin-header">
         <h2 id="admin-users-title" className="admin-title">
-          Usuarios
+          {t('adminUsers.title')}
         </h2>
-        <p className="admin-text">
-          Cambia el rol de cada cuenta. La tienda siempre conserva al menos un
-          superusuario.
-        </p>
+        <p className="admin-text">{t('adminUsers.text')}</p>
       </header>
 
-      {usersQuery.isPending && <PageLoader label="Cargando usuarios…" />}
+      {usersQuery.isPending && <PageLoader label={t('adminUsers.loading')} />}
 
       {usersQuery.isError && (
         <p className="admin-error" role="alert">
-          No se pudieron cargar los usuarios. Inténtalo de nuevo.
+          {t('adminUsers.loadError')}
         </p>
       )}
 
@@ -77,9 +73,9 @@ export default function AdminUsersPage() {
           <table className="admin-table">
             <thead>
               <tr>
-                <th scope="col">Email</th>
-                <th scope="col">Rol</th>
-                <th scope="col">Miembro desde</th>
+                <th scope="col">{t('common.email')}</th>
+                <th scope="col">{t('common.role')}</th>
+                <th scope="col">{t('common.memberSince')}</th>
               </tr>
             </thead>
             <tbody>
@@ -108,6 +104,7 @@ interface UserRowProps {
 type RowStatus = 'idle' | 'saving' | 'saved' | 'error'
 
 function UserRow({ user, isSelf, onSave }: UserRowProps) {
+  const { t, locale } = useI18n()
   const [draft, setDraft] = useState<UserRole | null>(null)
   const [status, setStatus] = useState<RowStatus>('idle')
 
@@ -132,14 +129,14 @@ function UserRow({ user, isSelf, onSave }: UserRowProps) {
     <tr>
       <td className="admin-table__email">
         {user.email}
-        {isSelf && <span className="admin-badge">Tú</span>}
+        {isSelf && <span className="admin-badge">{t('adminUsers.you')}</span>}
       </td>
 
       <td>
         <form className="admin-role-form" onSubmit={handleSubmit}>
           <select
             className="admin-role-select"
-            aria-label={`Rol de ${user.email}`}
+            aria-label={t('adminUsers.roleAria', { email: user.email })}
             value={role}
             onChange={(event) => {
               setDraft(event.target.value as UserRole)
@@ -147,9 +144,9 @@ function UserRow({ user, isSelf, onSave }: UserRowProps) {
             }}
             disabled={isSelf || isSaving}
           >
-            {ROLE_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
+            {ROLE_ORDER.map((value) => (
+              <option key={value} value={value}>
+                {t(ROLE_KEYS[value])}
               </option>
             ))}
           </select>
@@ -159,21 +156,27 @@ function UserRow({ user, isSelf, onSave }: UserRowProps) {
             className="admin-save-button"
             disabled={!canSave}
           >
-            {isSaving ? 'Guardando…' : 'Guardar'}
+            {isSaving ? t('adminUsers.saving') : t('adminUsers.save')}
           </button>
 
           {status === 'saved' && (
-            <span className="admin-status admin-status--ok">Guardado</span>
+            <span className="admin-status admin-status--ok">
+              {t('adminUsers.saved')}
+            </span>
           )}
           {status === 'error' && (
             <span className="admin-status admin-status--error">
-              No se pudo guardar
+              {t('adminUsers.saveError')}
             </span>
           )}
         </form>
       </td>
 
-      <td>{formatDate(user.createdAt)}</td>
+      <td>
+        {new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(
+          new Date(user.createdAt),
+        )}
+      </td>
     </tr>
   )
 }

@@ -1,22 +1,27 @@
 import type { ReactNode } from 'react'
 import type { UserRole } from '@shared/auth'
 import { Navigate, useNavigate } from 'react-router-dom'
+import { useI18n } from '@/shared/i18n'
 import { authErrorMessage } from '../lib/errors'
 import { useLogout, useLogoutAll, useSession } from '../hooks/useAuth'
 
-const ROLE_LABELS: Record<UserRole, string> = {
-  user: 'Cliente',
-  admin: 'Administrador',
-  superadmin: 'Superusuario',
+const ROLE_KEYS: Record<
+  UserRole,
+  'roles.user' | 'roles.admin' | 'roles.superadmin'
+> = {
+  user: 'roles.user',
+  admin: 'roles.admin',
+  superadmin: 'roles.superadmin',
 }
 
-function formatDate(isoDate: string): string {
-  return new Intl.DateTimeFormat('es', { dateStyle: 'long' }).format(
+function formatDate(isoDate: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, { dateStyle: 'long' }).format(
     new Date(isoDate),
   )
 }
 
 export default function AccountPage() {
+  const { t, language, locale } = useI18n()
   const { data: user } = useSession()
   const logout = useLogout()
   const logoutAll = useLogoutAll()
@@ -39,26 +44,26 @@ export default function AccountPage() {
   return (
     <section className="auth-page">
       <div className="auth-card account-card">
-        <h2 className="auth-title">Mi cuenta</h2>
+        <h2 className="auth-title">{t('account.title')}</h2>
 
         <dl className="account-list">
           <div>
-            <dt>Email</dt>
+            <dt>{t('common.email')}</dt>
             <dd>{user.email}</dd>
           </div>
           <div>
-            <dt>Rol</dt>
-            <dd>{ROLE_LABELS[user.role]}</dd>
+            <dt>{t('common.role')}</dt>
+            <dd>{t(ROLE_KEYS[user.role])}</dd>
           </div>
           <div>
-            <dt>Miembro desde</dt>
-            <dd>{formatDate(user.createdAt)}</dd>
+            <dt>{t('common.memberSince')}</dt>
+            <dd>{formatDate(user.createdAt, locale)}</dd>
           </div>
         </dl>
 
         {error && (
           <p className="auth-error" role="alert">
-            {authErrorMessage(error)}
+            {authErrorMessage(error, language)}
           </p>
         )}
 
@@ -68,7 +73,9 @@ export default function AccountPage() {
             disabled={isPending}
             onClick={() => void run(() => logout.mutateAsync())}
           >
-            {logout.isPending ? 'Saliendo…' : 'Cerrar sesión'}
+            {logout.isPending
+              ? t('account.loggingOut')
+              : t('account.logout')}
           </Button>
 
           <Button
@@ -77,14 +84,12 @@ export default function AccountPage() {
             onClick={() => void run(() => logoutAll.mutateAsync())}
           >
             {logoutAll.isPending
-              ? 'Cerrando sesiones…'
-              : 'Cerrar todas las sesiones'}
+              ? t('account.loggingOutAll')
+              : t('account.logoutAll')}
           </Button>
         </div>
 
-        <p className="auth-switch">
-          Cerrar todas las sesiones invalida también las de otros dispositivos.
-        </p>
+        <p className="auth-switch">{t('account.logoutAllHint')}</p>
       </div>
     </section>
   )

@@ -1,4 +1,5 @@
 import type { ZodError } from 'zod'
+import { translate, type Language, type TranslationKey } from '@/shared/i18n'
 import { ApiError } from '@/shared/lib/http'
 
 interface ErrorPayload {
@@ -13,70 +14,106 @@ function payloadOf(error: unknown): ErrorPayload {
 }
 
 /** Mensaje listo para mostrar al usuario a partir del error de la API. */
-export function authErrorMessage(error: unknown): string {
+export function authErrorMessage(
+  error: unknown,
+  language: Language = 'es',
+): string {
   const payload = payloadOf(error)
 
   switch (payload.error) {
     case 'invalid_credentials':
-      return 'Email o contraseña incorrectos.'
+      return translate(language, 'errors.invalidCredentials')
     case 'too_many_attempts': {
       const seconds = payload.retryAfterSeconds ?? 60
-      return `Demasiados intentos fallidos. Prueba de nuevo en ${seconds} segundos.`
+      return translate(language, 'errors.tooManyAttempts', { seconds })
     }
     case 'rate_limited':
-      return 'Demasiadas peticiones. Espera un momento e inténtalo otra vez.'
+      return translate(language, 'errors.rateLimited')
     case 'invalid_origin':
-      return 'La petición no viene de un origen permitido.'
+      return translate(language, 'errors.invalidOrigin')
     case 'invalid_body':
-      return 'Revisa el email y la contraseña.'
+      return translate(language, 'errors.invalidAuthBody')
     case 'unauthorized':
-      return 'Tu sesión ha caducado. Inicia sesión de nuevo.'
+      return translate(language, 'errors.unauthorized')
     default:
-      return 'No se pudo completar la operación. Inténtalo de nuevo.'
+      return translate(language, 'errors.generic')
   }
 }
 
-/** Convierte los errores de Zod en un mapa campo -> primer mensaje. */
-export function fieldErrorsOf(error: ZodError): Record<string, string> {
+/**
+ * Convierte los errores de Zod en un mapa campo -> mensaje traducido.
+ * No mostramos `issue.message` porque los esquemas compartidos están en
+ * español; el campo y el código bastan para elegir la traducción correcta.
+ */
+export function fieldErrorsOf(
+  error: ZodError,
+  language: Language = 'es',
+): Record<string, string> {
   const errors: Record<string, string> = {}
 
   for (const issue of error.issues) {
     const field = issue.path.join('.') || 'form'
-    errors[field] ??= issue.message
+
+    if (errors[field]) continue
+
+    if (field === 'email') {
+      errors[field] = translate(language, 'validation.email')
+      continue
+    }
+
+    if (field === 'password') {
+      if (issue.code === 'too_big') {
+        errors[field] = translate(language, 'validation.passwordTooLong')
+        continue
+      }
+
+      if (issue.code === 'too_small') {
+        const minimum =
+          'minimum' in issue && typeof issue.minimum === 'number'
+            ? issue.minimum
+            : 12
+
+        errors[field] = translate(
+          language,
+          minimum > 1
+            ? 'validation.passwordTooShort'
+            : 'validation.passwordRequired',
+        )
+        continue
+      }
+    }
+
+    errors[field] = issue.message
   }
 
   return errors
 }
 
-const OAUTH_ERROR_MESSAGES: Record<string, string> = {
-  invalid_state:
-    'El acceso externo caducó o se abrió en otra pestaña. Inténtalo de nuevo.',
-  access_denied: 'Cancelaste el acceso en el proveedor.',
-  missing_code: 'El proveedor no devolvió el código de acceso. Inténtalo de nuevo.',
-  exchange_failed:
-    'No se pudo completar el acceso con el proveedor. Inténtalo de nuevo.',
-  profile_failed:
-    'No se pudo leer tu perfil del proveedor. Inténtalo de nuevo.',
-  email_unverified:
-    'El proveedor no ha verificado tu email, así que no podemos crear la cuenta.',
-  email_missing:
-    'El proveedor no compartió un email. Usa otro método de acceso.',
-  account_exists:
-    'Ya existe una cuenta con ese email. Entra con tu contraseña.',
-  account_conflict:
-    'Ese email ya está vinculado a otra cuenta. Entra con tu contraseña.',
-  provider_error: 'El proveedor rechazó el acceso. Inténtalo de nuevo.',
+const OAUTH_ERROR_KEYS: Record<string, TranslationKey> = {
+  invalid_state: 'errors.oauth.invalidState',
+  access_denied: 'errors.oauth.accessDenied',
+  missing_code: 'errors.oauth.missingCode',
+  exchange_failed: 'errors.oauth.exchangeFailed',
+  profile_failed: 'errors.oauth.profileFailed',
+  email_unverified: 'errors.oauth.emailUnverified',
+  email_missing: 'errors.oauth.emailMissing',
+  account_exists: 'errors.oauth.accountExists',
+  account_conflict: 'errors.oauth.accountConflict',
+  provider_error: 'errors.oauth.providerError',
 }
 
 /**
  * Mensaje para los errores que el callback de OAuth devuelve en
  * `/login?oauth=error&reason=...`. Devuelve null si no hay error.
  */
-export function oauthErrorMessage(reason: string | null): string | null {
+export function oauthErrorMessage(
+  reason: string | null,
+  language: Language = 'es',
+): string | null {
   if (!reason) return null
 
-  return (
-    OAUTH_ERROR_MESSAGES[reason] ??
-    'No se pudo completar el acceso con el proveedor. Inténtalo de nuevo.'
+  return translate(
+    language,
+    OAUTH_ERROR_KEYS[reason] ?? 'errors.oauth.generic',
   )
 }

@@ -16,7 +16,8 @@ describe('ProductCard', () => {
 
     expect(screen.getByAltText('Robot')).toHaveAttribute('src', PRODUCT.imageUrl)
     expect(screen.getByText('Robot')).toHaveAttribute('title', 'Robot')
-    expect(screen.getByText('$25.00')).toBeInTheDocument()
+    // Intl usa un espacio duro entre el número y la moneda en español.
+    expect(screen.getByText(/25,00\s*US\$/)).toBeInTheDocument()
   })
 
   it('avisa con el producto al editar', async () => {
@@ -24,7 +25,7 @@ describe('ProductCard', () => {
     const onEdit = vi.fn()
     render(<ProductCard product={PRODUCT} onEdit={onEdit} onDelete={vi.fn()} />)
 
-    await user.click(screen.getByRole('button', { name: 'Update' }))
+    await user.click(screen.getByRole('button', { name: 'Editar' }))
 
     expect(onEdit).toHaveBeenCalledWith(PRODUCT)
   })
@@ -34,7 +35,7 @@ describe('ProductCard', () => {
     const onDelete = vi.fn()
     render(<ProductCard product={PRODUCT} onEdit={vi.fn()} onDelete={onDelete} />)
 
-    await user.click(screen.getByRole('button', { name: 'Delete' }))
+    await user.click(screen.getByRole('button', { name: 'Eliminar' }))
 
     expect(onDelete).toHaveBeenCalledWith('1')
   })

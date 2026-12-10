@@ -2,12 +2,14 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { registerInputSchema } from '@shared/auth'
+import { useI18n } from '@/shared/i18n'
 import AuthField from '../components/AuthField'
 import OAuthButtons from '../components/OAuthButtons'
 import { useRegister } from '../hooks/useAuth'
 import { authErrorMessage, fieldErrorsOf } from '../lib/errors'
 
 export default function RegisterPage() {
+  const { t, language } = useI18n()
   const navigate = useNavigate()
   const register = useRegister()
 
@@ -23,10 +25,10 @@ export default function RegisterPage() {
     const parsed = registerInputSchema.safeParse({ email, password })
     const errors: Record<string, string> = parsed.success
       ? {}
-      : fieldErrorsOf(parsed.error)
+      : fieldErrorsOf(parsed.error, language)
 
     if (password !== confirmPassword) {
-      errors.confirmPassword = 'Las contraseñas no coinciden.'
+      errors.confirmPassword = t('auth.passwordMismatch')
     }
 
     if (!parsed.success || Object.keys(errors).length > 0) {
@@ -54,17 +56,15 @@ export default function RegisterPage() {
   return (
     <section className="auth-page">
       <div className="auth-card">
-        <h2 className="auth-title">Crear cuenta</h2>
-        <p className="auth-text">
-          Solo necesitas un email y una contraseña de al menos 12 caracteres.
-        </p>
+        <h2 className="auth-title">{t('auth.registerTitle')}</h2>
+        <p className="auth-text">{t('auth.registerText')}</p>
 
         <OAuthButtons redirect="/cuenta" />
 
         <form className="auth-form" onSubmit={handleSubmit} noValidate>
           <AuthField
             id="register-email"
-            label="Email"
+            label={t('common.email')}
             type="email"
             autoComplete="email"
             value={email}
@@ -75,19 +75,19 @@ export default function RegisterPage() {
 
           <AuthField
             id="register-password"
-            label="Contraseña"
+            label={t('common.password')}
             type="password"
             autoComplete="new-password"
             value={password}
             onChange={setPassword}
             error={fieldErrors.password}
-            hint="Mínimo 12 caracteres."
+            hint={t('auth.passwordHint')}
             disabled={register.isPending}
           />
 
           <AuthField
             id="register-confirm"
-            label="Repite la contraseña"
+            label={t('auth.confirmPassword')}
             type="password"
             autoComplete="new-password"
             value={confirmPassword}
@@ -98,15 +98,15 @@ export default function RegisterPage() {
 
           {register.isError && (
             <p className="auth-error" role="alert">
-              {authErrorMessage(register.error)}
+              {authErrorMessage(register.error, language)}
             </p>
           )}
 
           {needsLogin && (
             <p className="auth-notice" role="status">
-              No se pudo iniciar sesión automáticamente. Si ya tenías una
-              cuenta, entra desde{' '}
-              <Link to="/login">Ingresar</Link> con tu contraseña.
+              {t('auth.registerNoticeBefore')}{' '}
+              <Link to="/login">{t('auth.loginSubmit')}</Link>{' '}
+              {t('auth.registerNoticeAfter')}
             </p>
           )}
 
@@ -115,12 +115,15 @@ export default function RegisterPage() {
             className="auth-submit"
             disabled={register.isPending}
           >
-            {register.isPending ? 'Creando cuenta…' : 'Crear cuenta'}
+            {register.isPending
+              ? t('auth.registerSubmitting')
+              : t('auth.registerSubmit')}
           </button>
         </form>
 
         <p className="auth-switch">
-          ¿Ya tienes cuenta? <Link to="/login">Ingresar</Link>
+          {t('auth.haveAccount')}{' '}
+          <Link to="/login">{t('auth.loginSubmit')}</Link>
         </p>
       </div>
     </section>

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { publicAsset } from '@/shared/config'
+import { useI18n } from '@/shared/i18n'
 import {
   getPiperState,
   preloadPiper,
@@ -62,6 +63,7 @@ function waitForVoices(timeoutMs = VOICES_TIMEOUT_MS): Promise<SpeechSynthesisVo
  *      un modelo neuronal que se ejecuta en la propia página.
  */
 export function useSound() {
+  const { language } = useI18n()
   const [isMuted, setIsMuted] = useState(false)
   const [piper, setPiper] = useState<PiperState>(getPiperState)
 
@@ -148,6 +150,9 @@ export function useSound() {
       cleanup()
       void ensureAudioContext()
 
+      // La voz natural solo existe en español: en inglés no descargamos Piper.
+      if (language !== 'es') return
+
       const voices = await waitForVoices()
       if (cancelled) return
 
@@ -166,7 +171,7 @@ export function useSound() {
       cancelled = true
       cleanup()
     }
-  }, [ensureAudioContext])
+  }, [ensureAudioContext, language])
 
   const playSound = useCallback((soundName: SoundName) => {
     // publicAsset respeta el base de Vite (en GitHub Pages la app vive en una subcarpeta).
@@ -218,7 +223,8 @@ export function useSound() {
 
   const speak = useCallback(
     async (message: string) => {
-      if (isMuted) return
+      // Política del bloque 13: sin voz inglesa, no hablamos en inglés.
+      if (isMuted || language !== 'es') return
 
       stopCurrent()
       const speechId = speechIdRef.current
@@ -258,7 +264,15 @@ export function useSound() {
         speakWithBrowser(message)
       }
     },
-    [isMuted, stopCurrent, ensureAudioContext, speakWithBrowser, playBuffer, rememberAudio],
+    [
+      isMuted,
+      language,
+      stopCurrent,
+      ensureAudioContext,
+      speakWithBrowser,
+      playBuffer,
+      rememberAudio,
+    ],
   )
 
   const toggleMute = useCallback(() => setIsMuted((current) => !current), [])

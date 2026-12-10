@@ -1,6 +1,8 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useLogout, useSession } from '@/features/auth/hooks/useAuth'
+import LanguageToggle from '@/shared/components/LanguageToggle'
 import { publicAsset } from '@/shared/config'
+import { useI18n } from '@/shared/i18n'
 
 function navClass({ isActive }: { isActive: boolean }): string {
   return isActive ? 'header__link header__link--active' : 'header__link'
@@ -8,6 +10,7 @@ function navClass({ isActive }: { isActive: boolean }): string {
 
 export default function Header() {
   const { data: user, isPending } = useSession()
+  const { t } = useI18n()
   const logout = useLogout()
   const navigate = useNavigate()
 
@@ -22,7 +25,11 @@ export default function Header() {
   return (
     <header>
       <div className="header header__content">
-        <Link className="header__brand" to="/" aria-label="AluraGeek, ir al inicio">
+        <Link
+          className="header__brand"
+          to="/"
+          aria-label={t('header.brandAria')}
+        >
           <img
             className="product-header__img"
             src={publicAsset('img/hearts.svg')}
@@ -33,21 +40,23 @@ export default function Header() {
           <h1 className="product-header__title" id="myTitle" aria-label="ALURA_GEEK"></h1>
         </Link>
 
-        <nav className="header__nav" aria-label="Cuenta">
+        <nav className="header__nav" aria-label={t('header.navAria')}>
+          <LanguageToggle />
+
           {isPending ? (
             <span className="header__status" role="status">
-              Cargando…
+              {t('common.loading')}
             </span>
           ) : user ? (
             <>
               {(user.role === 'admin' || user.role === 'superadmin') && (
                 <NavLink to="/admin" className={navClass}>
-                  Administración
+                  {t('header.admin')}
                 </NavLink>
               )}
               {user.role === 'superadmin' && (
                 <NavLink to="/admin/usuarios" className={navClass}>
-                  Usuarios
+                  {t('header.users')}
                 </NavLink>
               )}
               <Link className="header__user" to="/cuenta" title={user.email}>
@@ -59,16 +68,18 @@ export default function Header() {
                 onClick={() => void handleLogout()}
                 disabled={logout.isPending}
               >
-                {logout.isPending ? 'Saliendo…' : 'Salir'}
+                {logout.isPending
+                  ? t('header.loggingOut')
+                  : t('header.logout')}
               </button>
             </>
           ) : (
             <>
               <NavLink to="/login" className={navClass}>
-                Ingresar
+                {t('header.login')}
               </NavLink>
               <NavLink to="/register" className={navClass}>
-                Crear cuenta
+                {t('header.register')}
               </NavLink>
             </>
           )}

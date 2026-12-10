@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { ChangeEvent } from 'react'
 import LordIcon from '@/shared/components/LordIcon'
+import { useI18n } from '@/shared/i18n'
 
 interface ProductSearchProps {
   value: string
@@ -12,6 +13,7 @@ interface ProductSearchProps {
  * el filtrado real ocurre en useProducts (con debounce).
  */
 export default function ProductSearch({ value, onChange }: ProductSearchProps) {
+  const { t } = useI18n()
   // El icono gira mientras se escribe y vuelve a "hover" al salir del campo (como en tu app original).
   const [isTyping, setIsTyping] = useState(false)
 
@@ -30,9 +32,9 @@ export default function ProductSearch({ value, onChange }: ProductSearchProps) {
       <input
         type="search"
         name="product-filter"
-        placeholder="Buscar..."
+        placeholder={t('catalog.searchPlaceholder')}
         className="input-filter"
-        aria-label="Filter Products"
+        aria-label={t('catalog.searchAria')}
         autoComplete="off"
         value={value}
         onChange={handleChange}

@@ -8,6 +8,7 @@ import {
 } from '@/features/products'
 import type { Product, ProductInput } from '@/features/products'
 import { useSound } from '@/shared/hooks/useSound'
+import { useI18n } from '@/shared/i18n'
 
 /**
  * Panel de administración de productos.
@@ -15,6 +16,7 @@ import { useSound } from '@/shared/hooks/useSound'
  * solo se renderiza dentro de `RequireRole`.
  */
 export default function AdminProductsPage() {
+  const { t } = useI18n()
   const { isMuted, toggleMute, playSound, speak, voiceStatus, voiceProgress } =
     useSound()
 
@@ -54,11 +56,8 @@ export default function AdminProductsPage() {
   return (
     <>
       <header className="admin-header">
-        <h2 className="admin-title">Administración de productos</h2>
-        <p className="admin-text">
-          Crea, edita y elimina productos del catálogo. Los clientes solo ven la
-          tienda.
-        </p>
+        <h2 className="admin-title">{t('adminProducts.title')}</h2>
+        <p className="admin-text">{t('adminProducts.text')}</p>
       </header>
 
       <ProductForm onSubmit={handleAdd} playSound={playSound} />

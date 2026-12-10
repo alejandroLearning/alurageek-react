@@ -1,3 +1,5 @@
+import { useI18n } from '@/shared/i18n'
+
 // Los enlaces están en una lista de datos y se dibujan con .map():
 // si quieres agregar otra red social, solo añades una línea al arreglo.
 const LINKS = [
@@ -7,9 +9,11 @@ const LINKS = [
 ]
 
 export default function Footer() {
+  const { t } = useI18n()
+
   return (
     <footer className="footer-content">
-      <p>Desarrollado por Alejandro Corrales M.</p>
+      <p>{t('footer.credit')}</p>
       <nav>
         <ul className="footer-link">
           {LINKS.map(({ label, href, icon }) => (

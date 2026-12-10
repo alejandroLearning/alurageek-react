@@ -1,6 +1,7 @@
 ﻿import { useCallback, useState } from 'react'
 import ImageLightbox from '@/shared/components/ImageLightbox'
 import LordIcon from '@/shared/components/LordIcon'
+import { useI18n } from '@/shared/i18n'
 import { formatPrice } from '../lib/format'
 import type { Product } from '../types'
 
@@ -19,6 +20,7 @@ interface ProductCardProps {
  */
 export default function ProductCard({ product, onEdit, onDelete }: ProductCardProps) {
   const { name, priceCents, imageUrl } = product
+  const { t, locale } = useI18n()
   const [isImageOpen, setIsImageOpen] = useState(false)
 
   const closeImagePreview = useCallback(() => setIsImageOpen(false), [])
@@ -29,7 +31,7 @@ export default function ProductCard({ product, onEdit, onDelete }: ProductCardPr
         type="button"
         className="product-list__image-button"
         onClick={() => setIsImageOpen(true)}
-        aria-label={`Ampliar imagen de ${name}`}
+        aria-label={t('catalog.expandImage', { name })}
       >
         <img src={imageUrl} alt={name} className="product-list__image" loading="lazy" />
       </button>
@@ -40,11 +42,11 @@ export default function ProductCard({ product, onEdit, onDelete }: ProductCardPr
         </h3>
         <hr className="card-divider" />
         <section className="card-footer">
-          <span>{formatPrice(priceCents)}</span>
+          <span>{formatPrice(priceCents, locale)}</span>
           {(onEdit || onDelete) && (
             <section>
               {onEdit && (
-                <button type="button" className="update-button" onClick={() => onEdit(product)} aria-label="Update">
+                <button type="button" className="update-button" onClick={() => onEdit(product)} aria-label={t('catalog.edit')}>
                   <LordIcon
                     src="https://cdn.lordicon.com/exymduqj.json"
                     stroke="bold"
@@ -54,7 +56,7 @@ export default function ProductCard({ product, onEdit, onDelete }: ProductCardPr
                 </button>
               )}
               {onDelete && (
-                <button type="button" className="delete-button" onClick={() => onDelete(product.id)} aria-label="Delete">
+                <button type="button" className="delete-button" onClick={() => onDelete(product.id)} aria-label={t('catalog.delete')}>
                   <LordIcon
                     src="https://cdn.lordicon.com/vlnvqvew.json"
                     stroke="bold"

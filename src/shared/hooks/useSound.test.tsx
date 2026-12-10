@@ -1,5 +1,7 @@
 import { act, renderHook } from '@testing-library/react'
+import type { ReactNode } from 'react'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { I18nProvider } from '@/shared/i18n'
 
 const piper = vi.hoisted(() => ({
   synthesizeSpeech: vi.fn(),
@@ -148,6 +150,18 @@ describe('useSound', () => {
 
     act(() => result.current.toggleMute())
     await act(() => result.current.speak('No debería escucharse'))
+
+    expect(speakMock).not.toHaveBeenCalled()
+    expect(piper.synthesizeSpeech).not.toHaveBeenCalled()
+  })
+
+  it('no intenta hablar en inglés, idioma sin voz natural', async () => {
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <I18nProvider initialLanguage="en">{children}</I18nProvider>
+    )
+    const { result } = renderHook(() => useSound(), { wrapper })
+
+    await act(() => result.current.speak('Product added'))
 
     expect(speakMock).not.toHaveBeenCalled()
     expect(piper.synthesizeSpeech).not.toHaveBeenCalled()

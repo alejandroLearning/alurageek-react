@@ -124,6 +124,20 @@ npm run role:set -- --email tu@email.com --role superadmin
 Contra producción, apunta `MONGODB_URI` a Atlas antes de ejecutarlo (o edita el
 campo `role` de esa cuenta en Atlas).
 
+## Idiomas (es/en)
+
+- La interfaz está en español e inglés; los datos de producto no se traducen.
+- El selector **ES/EN** del header cambia el idioma al instante y guarda la
+  preferencia en `localStorage` (`alurageek_lang`).
+- Idioma inicial: la preferencia guardada, después el navegador si está en
+  inglés, y español como fallback.
+- Las traducciones viven en `src/shared/i18n/translations/`. El diccionario
+  español define las claves y el inglés está tipado para que no falte ninguna.
+- Precios y fechas usan `Intl` con el locale activo. Los códigos de error de la
+  API se traducen en el frontend.
+- La voz natural (Piper) solo está disponible en español; en inglés se oculta el
+  altavoz.
+
 ## OAuth (Google y Yahoo)
 
 Flujo completo (bloques 10 y 11): los botones de `/login` y `/register` solo
@@ -164,7 +178,7 @@ alurageek-react/
 │  ├─ features/auth/  API, hooks de sesión, rutas y páginas de cuenta
 │  ├─ features/admin/ panel de productos y gestión de usuarios
 │  ├─ pages/          HomePage y NotFoundPage
-│  └─ shared/         UI, layout, cliente HTTP y hooks reutilizables
+│  └─ shared/         UI, layout, i18n, cliente HTTP y hooks reutilizables
 ├─ server/    API Express + Mongoose
 │  ├─ src/models/     modelos Product, User, Session, LoginAttempt y OAuthState
 │  ├─ src/routes/     health, products, adminProducts, adminUsers, auth y oauth
@@ -181,7 +195,8 @@ alurageek-react/
 
 ## Tests
 
-- Frontend: Vitest + Testing Library.
+- Frontend: Vitest + Testing Library (142 tests en 24 archivos, con español por
+  defecto y casos específicos de cambio de idioma).
 - API: Vitest + Supertest + `mongodb-memory-server` (no necesita Mongo real).
 - CI: lint, tipos, tests y build de ambos paquetes en GitHub Actions.
 

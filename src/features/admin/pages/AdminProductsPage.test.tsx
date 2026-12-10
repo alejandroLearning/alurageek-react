@@ -50,7 +50,7 @@ describe('AdminProductsPage', () => {
     expect(screen.getByText('AGREGAR PRODUCTO:')).toBeInTheDocument()
 
     expect(await screen.findByText('Robot de prueba')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Update' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Delete' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Editar' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Eliminar' })).toBeInTheDocument()
   })
 })

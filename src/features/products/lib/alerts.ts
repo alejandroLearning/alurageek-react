@@ -5,29 +5,61 @@
 import Swal from 'sweetalert2'
 import type { SweetAlertOptions } from 'sweetalert2'
 
+/** Textos traducidos que puede pasar la capa que conoce el idioma. */
+export interface AlertLabels {
+  title: string
+  accept: string
+}
+
+export interface ConfirmLabels {
+  title: string
+  text: string
+  confirm: string
+  cancel: string
+}
+
 export function showSuccess(text: string, options: SweetAlertOptions = {}) {
-  return Swal.fire({ title: '¡Éxito!', text, icon: 'success', confirmButtonText: 'Aceptar', ...options })
+  return Swal.fire({
+    title: '¡Éxito!',
+    text,
+    icon: 'success',
+    confirmButtonText: 'Aceptar',
+    ...options,
+  })
 }
 
-export function showError(text: string) {
-  return Swal.fire({ title: '¡Error!', text, icon: 'error', confirmButtonText: 'Aceptar' })
+export function showError(text: string, labels?: AlertLabels) {
+  return Swal.fire({
+    title: labels?.title ?? '¡Error!',
+    text,
+    icon: 'error',
+    confirmButtonText: labels?.accept ?? 'Aceptar',
+  })
 }
 
-export function showDeleted() {
-  return Swal.fire('¡Eliminado!', 'El producto ha sido eliminado con éxito.', 'success')
+export function showDeleted(
+  labels?: AlertLabels,
+  text = 'El producto ha sido eliminado con éxito.',
+) {
+  return Swal.fire({
+    title: labels?.title ?? '¡Eliminado!',
+    text,
+    icon: 'success',
+    confirmButtonText: labels?.accept ?? 'Aceptar',
+  })
 }
 
 /** Pregunta si de verdad quiere borrar. Devuelve true (sí) o false (cancelar). */
-export async function confirmDelete(): Promise<boolean> {
+export async function confirmDelete(labels?: ConfirmLabels): Promise<boolean> {
   const result = await Swal.fire({
-    title: '¿Estás seguro?',
-    text: '¡No podrás revertir esta acción!',
+    title: labels?.title ?? '¿Estás seguro?',
+    text: labels?.text ?? '¡No podrás revertir esta acción!',
     icon: 'warning',
     showCancelButton: true,
     confirmButtonColor: '#3085d6',
     cancelButtonColor: '#d33',
-    confirmButtonText: 'Sí, eliminar',
-    cancelButtonText: 'Cancelar',
+    confirmButtonText: labels?.confirm ?? 'Sí, eliminar',
+    cancelButtonText: labels?.cancel ?? 'Cancelar',
   })
   return result.isConfirmed
 }

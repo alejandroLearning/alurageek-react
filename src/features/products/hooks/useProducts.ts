@@ -6,6 +6,7 @@ import {
 import { useCallback, useEffect, useState } from 'react'
 import { SEARCH_DELAY_MS } from '@/shared/config'
 import { useDebounce } from '@/shared/hooks/useDebounce'
+import { useI18n } from '@/shared/i18n'
 import { getTotalCount, listProducts, searchProducts } from '../api/productService'
 import { ITEMS_PER_PAGE } from '../constants'
 
@@ -17,6 +18,7 @@ import { ITEMS_PER_PAGE } from '../constants'
  * mostrando la anterior (keepPreviousData) para que la lista no parpadee.
  */
 export function useProducts() {
+  const { t } = useI18n()
   const [page, setPage] = useState(1)
   const [search, setSearchValue] = useState('')
   const queryClient = useQueryClient()
@@ -83,9 +85,7 @@ export function useProducts() {
     setSearch,
     isSearching,
     loading: isPending || isFetching,
-    error: isError
-      ? 'No se pudo conectar con la API. ¿Está arrancada la API en el puerto 4000?'
-      : null,
+    error: isError ? t('catalog.connectionError') : null,
     reload,
   }
 }
