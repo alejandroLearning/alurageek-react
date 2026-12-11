@@ -59,7 +59,9 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: server/package-lock.json
+          cache-dependency-path: |
+            package-lock.json
+            server/package-lock.json
 
       - name: Cache del MongoDB de pruebas
         uses: actions/cache@v4
@@ -68,6 +70,11 @@ jobs:
           key: mongodb-binaries-${{ runner.os }}-8.3.16
 
       - name: Instalar dependencias
+        run: npm ci
+
+      # La API importa `shared/*.ts`, que resuelve `zod` desde la raíz.
+      - name: Instalar dependencias de la raíz
+        working-directory: .
         run: npm ci
 
       - name: Comprobar tipos y tests

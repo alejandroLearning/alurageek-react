@@ -1,5 +1,6 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import Swal from 'sweetalert2'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { CartDto } from '@shared/cart'
 import { jsonResponse } from '@/test/mocks'
@@ -72,7 +73,12 @@ beforeEach(() => {
   vi.stubGlobal('fetch', fetchMock)
 })
 
-afterEach(() => {
+afterEach(async () => {
+  // SweetAlert2 agenda un temporizador de 10 ms al abrir el modal. Si el test
+  // termina antes, el callback toca `window` cuando jsdom ya no existe y
+  // Vitest lo cuenta como error no controlado (CI es más rápido al cerrar).
+  Swal.close()
+  await new Promise((resolve) => setTimeout(resolve, 20))
   vi.unstubAllGlobals()
 })
 

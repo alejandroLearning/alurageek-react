@@ -79,6 +79,9 @@ Bloque 18c y 18d: verificación de email y pruebas E2E.
   códigos de error. `docs/redocly.yaml` desactiva solo las reglas que no
   aplican (servidores locales, OAuth 302, health sin 4XX).
 - `npm run lint:openapi` valida el contrato con Redocly y CI lo ejecuta.
+- CI instala además las dependencias de la raíz porque `shared/*.ts` resuelve
+  `zod` allí. El test del carrito espera 20 ms tras cerrar SweetAlert para que
+  su temporizador de apertura no toque `window` cuando jsdom ya se destruyó.
 
 ## Notas del bloque 17
 
