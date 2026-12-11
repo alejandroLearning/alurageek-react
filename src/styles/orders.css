@@ -1,0 +1,253 @@
+/* Pedidos: confirmación del pago e historial. */
+
+.orders-page {
+    width: min(100%, 52rem);
+}
+
+.orders-note {
+    display: inline-block;
+    margin-top: 0.75rem;
+    padding: 0.35rem 0.6rem;
+    border: 0.0625rem solid #0a7d7a66;
+    border-radius: 0.45rem;
+    background-color: #0a7d7a26;
+    color: #9ff3ef;
+    font: var(--font-weight-semibold) 0.72rem var(--font-family-ibm-plex);
+}
+
+.order-card {
+    padding: 1.25rem;
+    border: 0.0625rem solid #ffffff26;
+    border-radius: 0.9rem;
+    background-color: #2a1830d9;
+    box-shadow: #00000059 0.6rem 0.6rem 1.2rem;
+    color: #f4eaf3;
+}
+
+.order-card__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.order-card__label {
+    display: block;
+    font: var(--font-weight-normal) 0.68rem var(--font-family-ibm-plex);
+    letter-spacing: 0.08rem;
+    text-transform: uppercase;
+    color: #cbb8c8;
+}
+
+.order-card__id {
+    font: var(--font-weight-semibold) 1rem var(--font-family-ibm-plex);
+    color: #ffffff;
+}
+
+.order-card__meta {
+    margin-top: 0.4rem;
+    font: var(--font-weight-normal) 0.75rem var(--font-family-ibm-plex);
+    color: #cbb8c8;
+}
+
+.order-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.3rem 0.55rem;
+    border-radius: 999rem;
+    font: var(--font-weight-semibold) 0.68rem var(--font-family-ibm-plex);
+    letter-spacing: 0.03rem;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.order-status--paid {
+    background-color: #0a7d7a33;
+    color: #9ff3ef;
+}
+
+.order-status--pending {
+    background-color: #b8860b33;
+    color: #ffd88a;
+}
+
+.order-status--cancelled {
+    background-color: #b3244d33;
+    color: #ff9fb6;
+}
+
+.order-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin: 1.1rem 0 0;
+    padding: 1rem 0 0;
+    border-top: 0.0625rem solid #ffffff1f;
+    list-style: none;
+}
+
+.order-line {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr) auto;
+    gap: 0.75rem;
+    align-items: center;
+}
+
+.order-line__image {
+    width: 3rem;
+    height: 3rem;
+    border-radius: 0.45rem;
+    object-fit: cover;
+}
+
+.order-line__name {
+    overflow: hidden;
+    font: var(--font-weight-normal) 0.82rem var(--font-family-ibm-plex);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.order-line__price {
+    font: var(--font-weight-semibold) 0.82rem var(--font-family-ibm-plex);
+    white-space: nowrap;
+}
+
+.order-totals {
+    margin: 1rem 0 0;
+    padding-top: 0.75rem;
+    border-top: 0.0625rem solid #ffffff1f;
+}
+
+.order-totals > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.3rem 0;
+    font: var(--font-weight-normal) 0.8rem var(--font-family-ibm-plex);
+    color: #e3d4e0;
+}
+
+.order-totals__total {
+    font: var(--font-weight-semibold) 1.05rem var(--font-family-ibm-plex) !important;
+    color: #ffffff !important;
+}
+
+.orders-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.25rem;
+}
+
+.orders-actions .cart-button {
+    min-width: 11rem;
+}
+
+.orders-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.order-summary-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+    gap: 1rem;
+    align-items: center;
+    padding: 1rem;
+    border: 0.0625rem solid #ffffff26;
+    border-radius: 0.75rem;
+    background-color: #2a1830b3;
+    color: #f4eaf3;
+}
+
+.order-summary-card__date {
+    display: block;
+    margin-top: 0.25rem;
+    font: var(--font-weight-normal) 0.72rem var(--font-family-ibm-plex);
+    color: #cbb8c8;
+}
+
+.order-summary-card__totals {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.2rem;
+    font: var(--font-weight-normal) 0.75rem var(--font-family-ibm-plex);
+    color: #cbb8c8;
+}
+
+.order-summary-card__totals strong {
+    font: var(--font-weight-semibold) 0.9rem var(--font-family-ibm-plex);
+    color: #ffffff;
+}
+
+/* ===== Tema claro ===== */
+
+[data-theme='light'] .orders-note {
+    border-color: #0a7d7a66;
+    background-color: #d9f6f4;
+    color: #0a5f5c;
+}
+
+[data-theme='light'] .order-card,
+[data-theme='light'] .order-summary-card {
+    border-color: #b3245a1f;
+    background-color: #ffffff;
+    box-shadow: 0 0.6rem 1.2rem #b3245a1f;
+    color: #2b1a33;
+}
+
+[data-theme='light'] .order-card__id,
+[data-theme='light'] .order-summary-card__totals strong {
+    color: #2b1a33;
+}
+
+[data-theme='light'] .order-card__label,
+[data-theme='light'] .order-card__meta,
+[data-theme='light'] .order-summary-card__date,
+[data-theme='light'] .order-summary-card__totals {
+    color: #6a5266;
+}
+
+[data-theme='light'] .order-lines,
+[data-theme='light'] .order-totals {
+    border-top-color: #b3245a1f;
+}
+
+[data-theme='light'] .order-totals > div {
+    color: #4a3345;
+}
+
+[data-theme='light'] .order-totals__total {
+    color: #2b1a33 !important;
+}
+
+[data-theme='light'] .order-status--paid {
+    background-color: #d9f6f4;
+    color: #0a5f5c;
+}
+
+[data-theme='light'] .order-status--pending {
+    background-color: #fff1cf;
+    color: #8a6100;
+}
+
+[data-theme='light'] .order-status--cancelled {
+    background-color: #ffe4ea;
+    color: #a3123d;
+}
+
+@media (max-width: 640px) {
+    .order-summary-card {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .order-summary-card__totals {
+        align-items: flex-start;
+    }
+}

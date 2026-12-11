@@ -1,7 +1,8 @@
-import { useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { CART_MAX_QUANTITY } from '@shared/cart'
 import { useSession } from '@/features/auth/hooks/useAuth'
+import { createOrder, orderErrorMessage, toOrderError } from '@/features/orders'
 import { formatPrice } from '@/features/products'
 import PageLoader from '@/shared/components/PageLoader'
 import { useI18n } from '@/shared/i18n'
@@ -17,6 +18,7 @@ import { useCartStore } from '../store/cartStore'
 export default function CartPage() {
   const { t, locale } = useI18n()
   const { data: user } = useSession()
+  const navigate = useNavigate()
 
   const cart = useCartStore((state) => state.cart)
   const isLoading = useCartStore((state) => state.isLoading)
@@ -27,6 +29,7 @@ export default function CartPage() {
   const setQuantity = useCartStore((state) => state.setQuantity)
   const removeItem = useCartStore((state) => state.removeItem)
   const clear = useCartStore((state) => state.clear)
+  const [isCheckingOut, setIsCheckingOut] = useState(false)
 
   useEffect(() => {
     if (!ready) void load()
@@ -40,6 +43,31 @@ export default function CartPage() {
       title: t('common.error'),
       accept: t('common.accept'),
     })
+  }
+
+  async function handleCheckout() {
+    setIsCheckingOut(true)
+
+    try {
+      const { checkoutUrl, order } = await createOrder()
+
+      if (checkoutUrl) {
+        // Stripe Checkout alojado: se sale de la app y se vuelve al confirmar.
+        window.location.assign(checkoutUrl)
+        return
+      }
+
+      // Sin pasarela no debería ocurrir, pero deja la app en un estado válido.
+      navigate(`/pedido/${order.id}`)
+    } catch (caught) {
+      const failure = toOrderError(caught)
+      showCartError(orderErrorMessage(t, failure), {
+        title: t('common.error'),
+        accept: t('common.accept'),
+      })
+    } finally {
+      setIsCheckingOut(false)
+    }
   }
 
   async function handleClear() {
@@ -196,8 +224,18 @@ export default function CartPage() {
             <div className="cart-actions">
               <button
                 type="button"
+                className="cart-button cart-button--primary"
+                disabled={isMutating || isCheckingOut}
+                onClick={() => void handleCheckout()}
+              >
+                {isCheckingOut
+                  ? t('checkout.processing')
+                  : t('cart.checkout')}
+              </button>
+              <button
+                type="button"
                 className="cart-button cart-button--danger"
-                disabled={isMutating}
+                disabled={isMutating || isCheckingOut}
                 onClick={() => void handleClear()}
               >
                 {t('cart.clear')}
@@ -206,6 +244,8 @@ export default function CartPage() {
                 {t('cart.continue')}
               </Link>
             </div>
+
+            <p className="cart-checkout-note">{t('checkout.note')}</p>
           </aside>
         </div>
       )}

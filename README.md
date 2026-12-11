@@ -70,6 +70,11 @@ Si usas Atlas y la API responde `db: "disconnected"`, añade tu IP pública en
 | `PATCH` | `/api/cart/items/:productId` | Cambiar cantidad (`0` elimina) |
 | `DELETE` | `/api/cart/items/:productId` | Quitar una línea |
 | `DELETE` | `/api/cart` | Vaciar el carrito |
+| `POST` | `/api/orders` | Crear pedido y sesión de pago (user+) |
+| `GET` | `/api/orders` | Historial de pedidos del usuario (user+) |
+| `GET` | `/api/orders/:id` | Detalle de un pedido propio (user+) |
+| `POST` | `/api/orders/:id/confirm` | Confirmar pago y descontar stock (user+) |
+| `POST` | `/api/orders/:id/cancel` | Cancelar un pedido pendiente (user+) |
 | `POST` | `/api/admin/products` | Crear (admin+) |
 | `PUT` | `/api/admin/products/:id` | Reemplazar (admin+) |
 | `PATCH` | `/api/admin/products/:id` | Actualizar campos sueltos (admin+) |
@@ -101,7 +106,7 @@ siguen un formato JSON único (`invalid_body`, `invalid_id`, `not_found`, ...).
   stock, la línea queda con `inStock: false` para que el frontend avise.
 - `PATCH` con `quantity: 0` equivale a eliminar la línea. Todas las respuestas
   devuelven el carrito completo con `totalItems` y `totalPriceCents`.
-- El checkout (bloque 17) volverá a validar stock y precios antes de cobrar.
+- El checkout vuelve a validar stock y precios antes de cobrar.
 
 En el frontend:
 
@@ -116,6 +121,23 @@ En el frontend:
   de los conflictos y confirma el vaciado del carrito.
 - Si una línea supera el stock actual se muestra un aviso y el botón `+` se
   desactiva; el usuario puede bajar la cantidad o quitar la línea.
+
+## Pedidos y pagos (Stripe en modo test)
+
+- `POST /api/orders` revalida el carrito en el servidor, congela nombre, imagen y
+  precio de cada producto en el pedido y crea una sesión de Stripe Checkout. Si
+  el stock ya no alcanza responde `409 insufficient_stock`.
+- El pago usa Stripe Checkout alojado **solo con clave de prueba**. Al volver a
+  `/pedido/:id?session_id=...`, la API verifica la sesión antes de marcar el
+  pedido como pagado, descontar stock y vaciar el carrito. La operación es
+  idempotente.
+- Un pedido pagado conserva el precio del momento de la compra aunque el
+  producto cambie después. Un pedido pendiente puede cancelarse; uno pagado no.
+- En el frontend, `/pedidos` muestra el historial y `/pedido/:id` el detalle y el
+  resultado del pago. Ambas rutas exigen sesión y enlazan desde “Mi cuenta”.
+- Sin `STRIPE_SECRET_KEY`, el checkout responde `503
+  payments_not_configured`; el catálogo, el carrito y el historial siguen
+  funcionando. No se piden datos bancarios reales.
 
 ## Auth
 
@@ -242,9 +264,10 @@ alurageek-react/
 
 ## Tests
 
-- Frontend: Vitest + Testing Library (171 tests en 28 archivos, con español por
-  defecto y casos específicos de cambio de idioma, tema, paginación y carrito).
-- API: Vitest + Supertest + `mongodb-memory-server` (122 tests en 11 archivos,
+- Frontend: Vitest + Testing Library (185 tests en 31 archivos, con español por
+  defecto y casos específicos de cambio de idioma, tema, paginación, carrito y
+  pedidos).
+- API: Vitest + Supertest + `mongodb-memory-server` (141 tests en 12 archivos,
   no necesita Mongo real).
 - CI: lint, tipos, tests y build de ambos paquetes en GitHub Actions.
 
@@ -281,6 +304,8 @@ de sesión (bloques 7+) funcionarán con `SameSite=Lax` y sin CORS en el navegad
     `https://alurageek.vercel.app`. Puedes añadir varias separadas por comas.
   - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `YAHOO_CLIENT_ID` y
     `YAHOO_CLIENT_SECRET`: opcionales; ver el apartado de OAuth.
+  - `STRIPE_SECRET_KEY`: opcional; solo una clave de prueba (`sk_test_...`).
+    Sin ella, el checkout responde `503` y el resto de la app sigue igual.
 - Al terminar, abre `https://alurageek-api-alejandro.onrender.com/health`:
   debe responder `"db": "connected"`.
 - El servicio free se duerme por inactividad; la primera petición puede tardar
@@ -331,7 +356,18 @@ de sesión (bloques 7+) funcionarán con `SameSite=Lax` y sin CORS en el navegad
 - El callback pasa por el proxy de Vercel para que la cookie siga siendo de
   primer origen.
 
-### 5. Datos iniciales
+### 5. Stripe (pago de prueba)
+
+- En [Stripe Dashboard](https://dashboard.stripe.com/test/apikeys) copia la
+  **Secret key de test** (`sk_test_...`). No uses claves `sk_live_`.
+- En local, añádela a `server/.env`; en Render, como variable
+  `STRIPE_SECRET_KEY`.
+- Tarjeta de prueba: `4242 4242 4242 4242`, cualquier fecha futura y cualquier
+  CVC. No se cobra dinero real.
+- Las URLs de retorno se construyen con el primer valor de `CORS_ORIGIN`, así que
+  deben coincidir con el dominio del frontend (local o Vercel).
+
+### 6. Datos iniciales
 
 El seed ya se ejecutó contra Atlas en el bloque 2. Para recargar los 21
 productos desde `server/db.json`:
@@ -343,7 +379,7 @@ npm run seed:api
 El seed borra la colección antes de insertar. En producción exige `--force` de
 forma explícita.
 
-### 6. Verificar el despliegue
+### 7. Verificar el despliegue
 
 ```powershell
 npm run smoke:prod -- https://tu-app.vercel.app

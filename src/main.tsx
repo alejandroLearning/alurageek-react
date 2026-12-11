@@ -15,6 +15,7 @@ import './styles/auth.css'
 import './styles/admin.css'
 import './styles/preferences.css'
 import './styles/cart.css'
+import './styles/orders.css'
 
 import App from './App'
 import { queryClient } from './shared/lib/queryClient'

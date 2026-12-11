@@ -109,6 +109,16 @@ describe('parseEnv', () => {
     )
   })
 
+  it('solo acepta claves de Stripe en modo test', () => {
+    expect(parseEnv({ STRIPE_SECRET_KEY: 'sk_test_123' }).STRIPE_SECRET_KEY).toBe(
+      'sk_test_123',
+    )
+
+    expect(() => parseEnv({ STRIPE_SECRET_KEY: 'sk_live_123' })).toThrow(
+      /clave de Stripe en modo test/,
+    )
+  })
+
   it('no exige OAuth en producción', () => {
     const env = parseEnv({
       NODE_ENV: 'production',

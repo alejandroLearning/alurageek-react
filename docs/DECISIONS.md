@@ -88,8 +88,8 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
 - Escritura: `POST`/`PUT` con cuerpo completo; `PATCH` parcial; `DELETE` sin cuerpo.
 - Los campos desconocidos se descartan (Zod) y los errores siguen un formato único
   (`invalid_body`, `invalid_id`, `invalid_json`, `not_found`).
-- Colecciones implementadas: `products`, `users`, `sessions`, `loginattempts`.
-  Previstas: `carts`, `orders`, `auditlogs`.
+- Colecciones implementadas: `products`, `users`, `sessions`, `loginattempts`,
+  `carts` y `orders`. Prevista: `auditlogs`.
 - `User`: email único en minúsculas, hash argon2id, rol `user`/`admin`.
   `passwordHash` es opcional (cuentas solo OAuth) y `googleId`/`yahooId` son
   únicos con índice `sparse`.
@@ -263,7 +263,7 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
   unidades (`409 quantity_limit`). `PATCH` con cantidad 0 elimina la línea.
 - 2026-12-09: si un producto se borra, la línea se limpia al leer el carrito. Si
   el stock baja por debajo de la cantidad, la línea se conserva con
-  `inStock: false`; el checkout (bloque 17) volverá a validar antes de cobrar.
+  `inStock: false`; el checkout vuelve a validar antes de cobrar.
 - 2026-12-09: los endpoints del carrito viven bajo `/api/cart` con
   `requireRole('user')` y devuelven el carrito completo tras cada mutación. El
   `userId` sale siempre de la sesión, nunca del cuerpo.
@@ -283,3 +283,28 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
 - 2026-12-09: el `setup.ts` de los tests define un `matchMedia` mínimo porque
   SweetAlert2 lo consulta y jsdom no lo implementa. Es una dependencia de test,
   no un cambio de comportamiento de la app.
+- 2026-12-09: los pedidos guardan un snapshot de nombre, imagen, precio y
+  cantidad. El historial y el detalle no dependen del producto actual: un cambio
+  de precio posterior no altera una compra ya hecha. Estados `pending`, `paid` y
+  `cancelled`; el índice `{ userId, createdAt: -1, _id: -1 }` ordena el historial.
+- 2026-12-09: `POST /api/orders` revalida stock y precios desde Mongo, no desde el
+  carrito del cliente. Crea el pedido pendiente y la sesión de Stripe Checkout
+  antes de responder; si Stripe falla, el pedido se borra para no dejar pendientes
+  huérfanos.
+- 2026-12-09: la confirmación llega al volver de Stripe (`?session_id`) y la API
+  recupera la sesión del servidor de Stripe, comprueba que pertenece al pedido y
+  que `payment_status === 'paid'`, descuenta stock y vacía el carrito. Es
+  idempotente y no se usa webhook: una sola instancia free y una confirmación
+  server-side con sesión firmada bastan; el webhook queda para el bloque 18 si
+  hace falta.
+- 2026-12-09: el stock solo se descuenta al confirmar el pago. La resta se hace
+  con `stock: { $gte: quantity }` y, si otro pedido se adelantó, se fija en 0 para
+  no dejar valores negativos. Cancelar un pedido pendiente no toca el stock.
+- 2026-12-09: `PaymentGateway` abstrae el SDK de Stripe y permite inyectar una
+  pasarela falsa en los tests. `STRIPE_SECRET_KEY` es opcional, pero si existe
+  debe empezar por `sk_test_`; una clave real hace fallar el arranque. Sin clave,
+  el checkout responde `503 payments_not_configured` y el resto sigue operativo.
+- 2026-12-09: el checkout se lanza desde el carrito con `window.location.assign`
+  a la URL alojada de Stripe. La UI avisa de que es un pago de prueba y no pide
+  datos bancarios. `/pedidos` y `/pedido/:id` exigen sesión y enlazan desde la
+  cuenta.

@@ -59,6 +59,9 @@ const envSchema = z
     GOOGLE_CLIENT_SECRET: optionalSecret,
     YAHOO_CLIENT_ID: optionalSecret,
     YAHOO_CLIENT_SECRET: optionalSecret,
+    // Pagos opcionales: sin clave, el checkout responde 503 y el resto sigue.
+    // Debe ser una clave de Stripe en modo test (sk_test_...).
+    STRIPE_SECRET_KEY: optionalSecret,
   })
   .superRefine((value, ctx) => {
     const pairs = [
@@ -73,6 +76,18 @@ const envSchema = z
         code: 'custom',
         path: [`${provider}_CLIENT_SECRET`],
         message: `${provider}_CLIENT_ID y ${provider}_CLIENT_SECRET deben configurarse juntos`,
+      })
+    }
+
+    // Nunca se permite una clave real: este proyecto solo cobra en modo test.
+    if (
+      value.STRIPE_SECRET_KEY &&
+      !value.STRIPE_SECRET_KEY.startsWith('sk_test_')
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['STRIPE_SECRET_KEY'],
+        message: 'Debe ser una clave de Stripe en modo test (sk_test_...)',
       })
     }
   })

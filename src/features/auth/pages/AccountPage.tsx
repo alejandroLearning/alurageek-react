@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import type { UserRole } from '@shared/auth'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Navigate, Link, useNavigate } from 'react-router-dom'
 import { useI18n } from '@/shared/i18n'
 import { authErrorMessage } from '../lib/errors'
 import { useLogout, useLogoutAll, useSession } from '../hooks/useAuth'
@@ -66,6 +66,10 @@ export default function AccountPage() {
             {authErrorMessage(error, language)}
           </p>
         )}
+
+        <p className="auth-switch">
+          <Link to="/pedidos">{t('orders.title')}</Link>
+        </p>
 
         <div className="account-actions">
           <Button

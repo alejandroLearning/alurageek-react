@@ -52,12 +52,47 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 - [x] 14. Tema y preferencias (tema, productos por página)
 - [x] 15. Carrito backend (stock, totales, fusión)
 - [x] 16. Carrito frontend
-- [ ] 17. Órdenes y Stripe test
+- [x] 17. Órdenes y Stripe test
 - [ ] 18. Endurecer y documentar (email, CSP, OpenAPI, E2E)
 
 ## Siguiente paso
 
-Bloque 17: órdenes y Stripe en modo test.
+Bloque 18: endurecer y documentar (verificación de email, CSP, OpenAPI, E2E).
+
+## Notas del bloque 17
+
+- Modelo `Order` en `server/src/models/order.ts`: `userId`, `status`
+  (`pending`/`paid`/`cancelled`), líneas con snapshot, totales, `currency`,
+  `stripeSessionId` y `paidAt`. Índice `{ userId: 1, createdAt: -1, _id: -1 }`.
+- Los endpoints viven en `/api/orders` con `requireRole('user')`:
+  - `POST /` → revalida el carrito y crea la sesión de Stripe Checkout.
+  - `GET /` → últimos 50 pedidos del usuario, del más nuevo al más antiguo.
+  - `GET /:id` → detalle; 404 si el pedido es de otra cuenta.
+  - `POST /:id/confirm` → verifica la sesión de Stripe, descuenta stock y vacía
+    el carrito. Idempotente: repetirlo no descuenta dos veces.
+  - `POST /:id/cancel` → cancela un pedido pendiente; un pedido pagado da 409.
+- El pedido congela nombre, imagen y precio en el momento de la compra; si el
+  producto cambia después, el pedido conserva lo comprado.
+- `services/payments.ts` define `PaymentGateway` para desacoplar Stripe y poder
+  inyectar una pasarela falsa en los tests. En producción usa el SDK oficial y
+  exige una clave `sk_test_`. Sin `STRIPE_SECRET_KEY` el checkout responde 503
+  `payments_not_configured` y el resto de la app sigue funcionando.
+- El frontend añade `src/features/orders/`:
+  - `api/ordersApi.ts` y `lib/orderErrors.ts` (traducción de errores).
+  - `pages/OrdersPage.tsx` (historial) y `pages/OrderPage.tsx` (detalle y
+    confirmación al volver de Stripe con `?session_id` o `?cancelled=1`).
+  - Rutas `/pedidos` y `/pedido/:id` bajo `RequireAuth`; enlace desde la cuenta.
+- El botón “Finalizar compra” del carrito llama a `POST /api/orders` y navega a
+  la URL de Stripe. La nota de la UI avisa de que el pago es de prueba.
+- Errores: `cart_empty`, `insufficient_stock` (con `productId` y `available`),
+  `payments_not_configured`, `payment_failed`, `payment_not_completed`,
+  `payment_mismatch`, `payment_not_started`, `order_cancelled`, `order_paid` y
+  `order_not_found`.
+- Tests nuevos: `server/tests/orders.test.ts` (18 casos con pasarela falsa,
+  incluida la confirmación simultánea) y
+  `src/features/orders/{lib,pages}/*.test.*` (7 casos) más un caso de checkout en
+  `CartPage.test.tsx`. API: 141 tests en 12 archivos. Frontend: 185 tests en 31
+  archivos. Lint, typecheck y builds OK.
 
 ## Notas del bloque 16
 

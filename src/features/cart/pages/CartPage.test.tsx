@@ -193,6 +193,29 @@ describe('CartPage', () => {
     ).toBeInTheDocument()
   })
 
+  it('avisa si el pago no está configurado', async () => {
+    mockApi([cart], {
+      'POST /api/orders': jsonResponse(
+        { error: 'payments_not_configured' },
+        503,
+      ),
+    })
+
+    const userEventApi = userEvent.setup()
+    renderWithProviders(<CartPage />)
+
+    await screen.findByText('Robot')
+    await userEventApi.click(
+      screen.getByRole('button', { name: 'Finalizar compra' }),
+    )
+
+    expect(
+      await screen.findByText(
+        'Los pagos no están configurados en este entorno.',
+      ),
+    ).toBeInTheDocument()
+  })
+
   it('vacía el carrito tras confirmar', async () => {
     mockApi([cart], {
       'DELETE /api/cart': jsonResponse(emptyCart),

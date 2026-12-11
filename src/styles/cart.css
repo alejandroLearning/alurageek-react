@@ -194,6 +194,13 @@
     margin-top: 1.25rem;
 }
 
+.cart-checkout-note {
+    margin-top: 0.9rem;
+    font: var(--font-weight-normal) 0.72rem/1.5 var(--font-family-ibm-plex);
+    color: #cbb8c8;
+    text-align: center;
+}
+
 .cart-button {
     display: inline-flex;
     align-items: center;
@@ -317,6 +324,10 @@
 
 [data-theme='light'] .cart-text {
     color: #4a3345;
+}
+
+[data-theme='light'] .cart-checkout-note {
+    color: #6a5266;
 }
 
 [data-theme='light'] .cart-item,

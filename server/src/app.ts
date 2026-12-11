@@ -14,7 +14,9 @@ import { authRouter } from './routes/auth'
 import { cartRouter } from './routes/cart'
 import { healthRouter } from './routes/health'
 import { createOAuthRouter } from './routes/oauth'
+import { createOrdersRouter } from './routes/orders'
 import { productsRouter } from './routes/products'
+import { createStripeGateway, type PaymentGateway } from './services/payments'
 
 // Los tests no deben chocar con los límites; el middleware se prueba aparte.
 const limitScale = env.NODE_ENV === 'test' ? 1000 : 1
@@ -22,11 +24,17 @@ const limitScale = env.NODE_ENV === 'test' ? 1000 : 1
 export interface CreateAppOptions {
   /** Permite probar OAuth con proveedores falsos sin tocar process.env. */
   oauth?: OAuthConfig
+  /** Permite probar pedidos con una pasarela falsa; `null` simula no configurada. */
+  payments?: PaymentGateway | null
 }
 
 export function createApp(options: CreateAppOptions = {}): express.Express {
   const app = express()
   const oauth = options.oauth ?? buildOAuthConfig(env)
+  const payments =
+    options.payments === undefined
+      ? createStripeGateway(env.STRIPE_SECRET_KEY)
+      : options.payments
 
   app.disable('x-powered-by')
   app.set('trust proxy', 1)
@@ -75,6 +83,8 @@ export function createApp(options: CreateAppOptions = {}): express.Express {
   app.use('/api/auth', authRouter)
   // Carrito privado: cualquier cuenta con sesión (rol `user` o superior).
   app.use('/api/cart', requireRole('user'), cartRouter)
+  // Pedidos y checkout de Stripe (modo test), también solo con sesión.
+  app.use('/api/orders', requireRole('user'), createOrdersRouter(payments))
   // Lectura pública del catálogo; escritura solo para administradores.
   app.use('/api/products', productsRouter)
   app.use('/api/admin/products', requireRole('admin'), adminProductsRouter)
