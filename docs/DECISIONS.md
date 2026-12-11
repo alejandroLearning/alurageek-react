@@ -248,6 +248,9 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
 - 2026-12-09: el tema claro sobrescribe el diseño oscuro original desde
   `src/styles/preferences.css`, importado al final. Es la vía de menor riesgo
   frente a reescribir todos los CSS originales con variables.
+- 2026-12-10: el tema claro usa `public/img/light-theme_background.svg` como
+  fondo de `body` (`background-size: cover`), en paralelo a `/img/dark.svg` del
+  tema oscuro. El color de respaldo es `#ece4ff`.
 - 2026-12-09: `itemsPerPage` (6, 12 o 24) forma parte de la query del catálogo y
   se resetea a la página 1 al cambiarlo. 6 sigue siendo el valor por defecto para
   conservar el aspecto y los tests existentes.

@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1500 1000"
+     preserveAspectRatio="xMidYMid slice">
+
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ECE4FF"/>
+      <stop offset="100%" stop-color="#E2D6FA"/>
+    </linearGradient>
+    <linearGradient id="leftPink" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFB6C9"/>
+      <stop offset="100%" stop-color="#D99AEF"/>
+    </linearGradient>
+    <linearGradient id="leftPurple" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#C58CEB"/>
+      <stop offset="100%" stop-color="#A98AE7"/>
+    </linearGradient>
+    <linearGradient id="leftPeach" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFD0C8"/>
+      <stop offset="100%" stop-color="#E9A4D5"/>
+    </linearGradient>
+    <linearGradient id="rightPurple" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#C68DEB"/>
+      <stop offset="100%" stop-color="#A68AE8"/>
+    </linearGradient>
+    <linearGradient id="rightPink" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F8B1D4"/>
+      <stop offset="100%" stop-color="#D99AEF"/>
+    </linearGradient>
+    <linearGradient id="rightPeach" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFD0C9"/>
+      <stop offset="100%" stop-color="#E7A1D8"/>
+    </linearGradient>
+  </defs>
+
+  <path d="M0 0 H1500 V1000 H0 Z" fill="url(#background)"/>
+
+  <!-- Left waves -->
+  <path d="M0 0 H390 C430 65 405 145 345 205 C285 265 285 330 330 400 C375 470 340 545 260 605 C170 675 115 755 0 815 Z"
+        fill="url(#leftPurple)" opacity="0.48"/>
+  <path d="M0 0 H280 C225 65 200 130 225 195 C255 275 205 335 145 390 C80 450 95 535 145 605 C200 685 145 770 0 900 Z"
+        fill="url(#leftPink)" opacity="0.58"/>
+  <path d="M0 0 H160 C115 65 105 125 135 190 C175 275 130 350 65 405 C-5 465 15 550 65 625 C110 690 65 770 0 825 Z"
+        fill="url(#leftPeach)" opacity="0.66"/>
+  <path d="M0 0 C75 45 135 100 105 175 C75 245 5 265 0 355 Z"
+        fill="#F7B5D8" opacity="0.48"/>
+
+  <!-- Right waves -->
+  <path d="M1500 0 H1370 C1270 60 1250 140 1300 220 C1350 300 1325 370 1260 440 C1185 520 1200 610 1270 675 C1345 745 1290 835 1500 1000 Z"
+        fill="url(#rightPurple)" opacity="0.48"/>
+  <path d="M1500 0 C1435 65 1360 110 1325 180 C1285 260 1320 330 1390 390 C1465 455 1430 525 1355 585 C1280 650 1315 735 1380 805 C1430 860 1460 940 1500 1000 Z"
+        fill="url(#rightPink)" opacity="0.57"/>
+  <path d="M1500 250 C1420 290 1370 345 1375 420 C1380 495 1450 525 1500 580 Z"
+        fill="url(#rightPeach)" opacity="0.68"/>
+  <path d="M1500 610 C1435 645 1400 700 1410 770 C1420 845 1470 895 1500 925 Z"
+        fill="url(#rightPeach)" opacity="0.56"/>
+</svg>
