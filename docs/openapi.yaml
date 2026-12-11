@@ -1,0 +1,1318 @@
+openapi: 3.0.3
+
+info:
+  title: AluraGeek API
+  version: 1.0.0
+  description: |
+    API de la tienda AluraGeek (Express 5 + TypeScript + MongoDB).
+
+    - La sesión viaja en la cookie `httpOnly` `alurageek_session`.
+    - En producción el frontend de Vercel hace de proxy de `/api/*`.
+    - Los errores tienen forma `{ "error": "codigo" }`; algunos añaden
+      `details`, `available`, `max`, `productId` o `retryAfterSeconds`.
+    - Los importes son enteros en centavos (`priceCents`), nunca decimales.
+    - Stripe funciona solo en modo test (`sk_test_...`).
+  contact:
+    name: AluraGeek
+    url: https://github.com/alejandroLearning/alurageek-react
+  license:
+    name: MIT
+    url: https://opensource.org/license/mit
+
+servers:
+  - url: https://alurageek-react.vercel.app
+    description: Producción (proxy /api de Vercel)
+  - url: http://localhost:4000
+    description: API local directa
+  - url: http://localhost:5173
+    description: Vite local (proxy /api)
+
+tags:
+  - name: Health
+    description: Estado de la API y de la conexión con Mongo.
+  - name: Products
+    description: Catálogo público de solo lectura.
+  - name: Auth
+    description: Registro, login y sesión con cookie.
+  - name: OAuth
+    description: Consentimiento con Google y Yahoo mediante redirecciones.
+  - name: Cart
+    description: Carrito por usuario; requiere sesión.
+  - name: Orders
+    description: Pedidos y Stripe Checkout en modo test.
+  - name: Admin
+    description: Requiere rol `admin` o `superadmin`.
+
+# Público por defecto; las operaciones privadas declaran `cookieAuth`.
+security: []
+
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: alurageek_session
+
+  parameters:
+    ProductId:
+      name: productId
+      in: path
+      required: true
+      description: ObjectId del producto.
+      schema:
+        type: string
+        pattern: '^[a-f\d]{24}$'
+        example: 6b1b6c90d06bd2593153e3e5
+    ResourceId:
+      name: id
+      in: path
+      required: true
+      description: ObjectId del recurso.
+      schema:
+        type: string
+        pattern: '^[a-f\d]{24}$'
+        example: 6b1b6c90d06bd2593153e3e5
+    Provider:
+      name: provider
+      in: path
+      required: true
+      schema:
+        type: string
+        enum: [google, yahoo]
+
+  responses:
+    BadRequest:
+      description: Cuerpo, query o id inválido.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: invalid_body
+    Unauthorized:
+      description: Sin sesión válida.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: unauthorized
+    Forbidden:
+      description: Sesión válida sin el rol necesario.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: forbidden
+    NotFound:
+      description: El recurso no existe.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: not_found
+    TooManyRequests:
+      description: Rate limit o bloqueo por intentos fallidos.
+      headers:
+        Retry-After:
+          description: Segundos que faltan para reintentar.
+          schema:
+            type: integer
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: too_many_attempts
+            retryAfterSeconds: 60
+
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+          example: invalid_body
+        details:
+          type: array
+          items:
+            type: object
+            required: [field, message]
+            properties:
+              field:
+                type: string
+                example: password
+              message:
+                type: string
+                example: La contraseña debe tener al menos 12 caracteres
+        retryAfterSeconds:
+          type: integer
+          minimum: 1
+        available:
+          type: integer
+          description: Stock disponible cuando falla `insufficient_stock`.
+        max:
+          type: integer
+          description: Límite alcanzado cuando falla `quantity_limit`.
+        productId:
+          type: string
+          description: Producto implicado en el error.
+
+    Health:
+      type: object
+      required: [status, uptime, db, timestamp]
+      properties:
+        status:
+          type: string
+          example: ok
+        uptime:
+          type: integer
+          description: Segundos desde el arranque.
+        db:
+          type: string
+          enum: [disconnected, connected, connecting, disconnecting]
+        timestamp:
+          type: string
+          format: date-time
+
+    Product:
+      type: object
+      required:
+        [id, name, description, priceCents, imageUrl, stock, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        priceCents:
+          type: integer
+          minimum: 0
+          description: Precio entero en centavos.
+        imageUrl:
+          type: string
+          format: uri
+        stock:
+          type: integer
+          minimum: 0
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    ProductInput:
+      type: object
+      required: [name, priceCents, imageUrl]
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 120
+        description:
+          type: string
+          maxLength: 2000
+          default: ''
+        priceCents:
+          type: integer
+          minimum: 0
+          maximum: 100000000
+        imageUrl:
+          type: string
+          maxLength: 2048
+          pattern: '^https?://\S+$'
+        stock:
+          type: integer
+          minimum: 0
+          maximum: 1000000
+          default: 0
+
+    ProductPatch:
+      type: object
+      minProperties: 1
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 120
+        description:
+          type: string
+          maxLength: 2000
+        priceCents:
+          type: integer
+          minimum: 0
+          maximum: 100000000
+        imageUrl:
+          type: string
+          maxLength: 2048
+          pattern: '^https?://\S+$'
+        stock:
+          type: integer
+          minimum: 0
+          maximum: 1000000
+
+    ProductListResponse:
+      type: object
+      required: [items, pagination]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Product'
+        pagination:
+          type: object
+          required: [page, limit, total, totalPages]
+          properties:
+            page:
+              type: integer
+              minimum: 1
+            limit:
+              type: integer
+              minimum: 1
+              maximum: 48
+            total:
+              type: integer
+              minimum: 0
+            totalPages:
+              type: integer
+              minimum: 0
+
+    RegisterInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          minLength: 12
+          maxLength: 128
+
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          minLength: 1
+          maxLength: 128
+
+    UserRole:
+      type: string
+      enum: [user, admin, superadmin]
+
+    AuthUser:
+      type: object
+      required: [id, email, role, createdAt]
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+          format: email
+        role:
+          $ref: '#/components/schemas/UserRole'
+        createdAt:
+          type: string
+          format: date-time
+
+    AuthResponse:
+      type: object
+      required: [user]
+      properties:
+        user:
+          $ref: '#/components/schemas/AuthUser'
+
+    RegisterResponse:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [accepted]
+
+    OAuthProvidersResponse:
+      type: object
+      required: [providers]
+      properties:
+        providers:
+          type: array
+          items:
+            type: string
+            enum: [google, yahoo]
+
+    CartItem:
+      type: object
+      required:
+        [productId, name, imageUrl, priceCents, quantity, stock, lineTotalCents, inStock]
+      properties:
+        productId:
+          type: string
+        name:
+          type: string
+        imageUrl:
+          type: string
+          format: uri
+        priceCents:
+          type: integer
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 99
+        stock:
+          type: integer
+          minimum: 0
+        lineTotalCents:
+          type: integer
+        inStock:
+          type: boolean
+          description: false si el stock actual no cubre la cantidad pedida.
+
+    Cart:
+      type: object
+      required: [items, totalItems, totalPriceCents, updatedAt]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CartItem'
+        totalItems:
+          type: integer
+          description: Suma de unidades, no de líneas distintas.
+        totalPriceCents:
+          type: integer
+        updatedAt:
+          type: string
+          format: date-time
+          nullable: true
+
+    CartItemInput:
+      type: object
+      required: [productId]
+      properties:
+        productId:
+          type: string
+          pattern: '^[a-f\d]{24}$'
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 99
+          default: 1
+
+    CartQuantityInput:
+      type: object
+      required: [quantity]
+      properties:
+        quantity:
+          type: integer
+          minimum: 0
+          maximum: 99
+          description: 0 elimina la línea.
+
+    OrderStatus:
+      type: string
+      enum: [pending, paid, cancelled]
+
+    OrderItem:
+      type: object
+      required:
+        [productId, name, imageUrl, priceCents, quantity, lineTotalCents]
+      properties:
+        productId:
+          type: string
+        name:
+          type: string
+        imageUrl:
+          type: string
+          format: uri
+        priceCents:
+          type: integer
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 99
+        lineTotalCents:
+          type: integer
+
+    Order:
+      type: object
+      required:
+        [id, status, items, totalItems, totalPriceCents, currency, createdAt, paidAt]
+      properties:
+        id:
+          type: string
+        status:
+          $ref: '#/components/schemas/OrderStatus'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItem'
+        totalItems:
+          type: integer
+        totalPriceCents:
+          type: integer
+        currency:
+          type: string
+          example: usd
+        createdAt:
+          type: string
+          format: date-time
+        paidAt:
+          type: string
+          format: date-time
+          nullable: true
+
+    CreateOrderResponse:
+      type: object
+      required: [order, checkoutUrl]
+      properties:
+        order:
+          $ref: '#/components/schemas/Order'
+        checkoutUrl:
+          type: string
+          format: uri
+          nullable: true
+          description: URL de Stripe Checkout, o null si la pasarela no está activa.
+
+    OrderListResponse:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Order'
+
+    OrderConfirmInput:
+      type: object
+      required: [sessionId]
+      properties:
+        sessionId:
+          type: string
+          minLength: 1
+          maxLength: 200
+          example: cs_test_a1b2c3
+
+    UpdateUserRoleInput:
+      type: object
+      required: [role]
+      properties:
+        role:
+          $ref: '#/components/schemas/UserRole'
+
+    AdminUserListResponse:
+      type: object
+      required: [users]
+      properties:
+        users:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuthUser'
+
+    AdminUserResponse:
+      type: object
+      required: [user]
+      properties:
+        user:
+          $ref: '#/components/schemas/AuthUser'
+
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      tags: [Health]
+      summary: Healthcheck
+      responses:
+        '200':
+          description: Estado de la API y de Mongo.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+
+  /api/health:
+    get:
+      operationId: getApiHealth
+      tags: [Health]
+      summary: Healthcheck (bajo /api)
+      responses:
+        '200':
+          description: Estado de la API y de Mongo.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+
+  /api/products:
+    get:
+      operationId: listProducts
+      tags: [Products]
+      summary: Lista el catálogo
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 48
+            default: 12
+        - name: search
+          in: query
+          description: Búsqueda literal en nombre y descripción.
+          schema:
+            type: string
+            maxLength: 100
+      responses:
+        '200':
+          description: Página de productos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductListResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /api/products/{id}:
+    get:
+      operationId: getProduct
+      tags: [Products]
+      summary: Producto por id
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      responses:
+        '200':
+          description: Producto encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/auth/register:
+    post:
+      operationId: register
+      tags: [Auth]
+      summary: Crea una cuenta e inicia sesión
+      description: |
+        Responde siempre `202 accepted`, exista o no el email. No devuelve el
+        usuario; el frontend confirma la sesión con `GET /api/auth/me`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterInput'
+      responses:
+        '202':
+          description: Registro aceptado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegisterResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /api/auth/login:
+    post:
+      operationId: login
+      tags: [Auth]
+      summary: Inicia sesión
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginInput'
+      responses:
+        '200':
+          description: Sesión creada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          description: Credenciales incorrectas.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: invalid_credentials
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /api/auth/logout:
+    post:
+      operationId: logout
+      tags: [Auth]
+      summary: Cierra la sesión actual
+      responses:
+        '204':
+          description: Sesión revocada.
+
+  /api/auth/logout-all:
+    post:
+      operationId: logoutAll
+      tags: [Auth]
+      summary: Revoca todas las sesiones de la cuenta
+      security:
+        - cookieAuth: []
+      responses:
+        '204':
+          description: Sesiones revocadas.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/auth/me:
+    get:
+      operationId: getSessionUser
+      tags: [Auth]
+      summary: Usuario de la sesión actual
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Usuario autenticado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/auth/oauth/providers:
+    get:
+      operationId: listOAuthProviders
+      tags: [OAuth]
+      summary: Proveedores OAuth configurados
+      responses:
+        '200':
+          description: Solo aparecen los proveedores con credenciales.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OAuthProvidersResponse'
+
+  /api/auth/oauth/{provider}:
+    get:
+      operationId: startOAuth
+      tags: [OAuth]
+      summary: Inicia el consentimiento OAuth
+      parameters:
+        - $ref: '#/components/parameters/Provider'
+        - name: redirect
+          in: query
+          description: Ruta interna a la que volver tras el login.
+          schema:
+            type: string
+            example: /cuenta
+      responses:
+        '302':
+          description: Redirección al proveedor.
+          headers:
+            Location:
+              schema:
+                type: string
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          description: Proveedor sin credenciales.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: oauth_not_configured
+
+  /api/auth/oauth/{provider}/callback:
+    get:
+      operationId: oauthCallback
+      tags: [OAuth]
+      summary: Callback del proveedor
+      parameters:
+        - $ref: '#/components/parameters/Provider'
+        - name: code
+          in: query
+          schema:
+            type: string
+        - name: state
+          in: query
+          schema:
+            type: string
+        - name: error
+          in: query
+          schema:
+            type: string
+      responses:
+        '302':
+          description: Redirección al frontend con sesión o error.
+          headers:
+            Location:
+              schema:
+                type: string
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          description: Proveedor sin credenciales.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: oauth_not_configured
+
+  /api/cart:
+    get:
+      operationId: getCart
+      tags: [Cart]
+      summary: Carrito del usuario
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Carrito completo o vacío.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    delete:
+      operationId: clearCart
+      tags: [Cart]
+      summary: Vacía el carrito
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Carrito vacío.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/cart/items:
+    post:
+      operationId: addCartItem
+      tags: [Cart]
+      summary: Añade un producto y fusiona líneas
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CartItemInput'
+      responses:
+        '200':
+          description: Carrito actualizado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: Producto inexistente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: product_not_found
+        '409':
+          description: Stock insuficiente o límite de 99 unidades.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                stock:
+                  value:
+                    error: insufficient_stock
+                    available: 2
+                limit:
+                  value:
+                    error: quantity_limit
+                    max: 99
+
+  /api/cart/items/{productId}:
+    patch:
+      operationId: updateCartItem
+      tags: [Cart]
+      summary: Fija la cantidad de una línea
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ProductId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CartQuantityInput'
+      responses:
+        '200':
+          description: Carrito actualizado (quantity 0 elimina la línea).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: La línea no está en el carrito o el producto no existe.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                line:
+                  value:
+                    error: not_in_cart
+                product:
+                  value:
+                    error: product_not_found
+        '409':
+          description: Stock insuficiente o límite de 99 unidades.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      operationId: removeCartItem
+      tags: [Cart]
+      summary: Elimina una línea
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ProductId'
+      responses:
+        '200':
+          description: Carrito actualizado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: La línea no está en el carrito.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: not_in_cart
+
+  /api/orders:
+    post:
+      operationId: createOrder
+      tags: [Orders]
+      summary: Crea un pedido y una sesión de Stripe Checkout
+      description: |
+        Revalida stock y precios desde la base. Con la pasarela sin configurar
+        responde `503 payments_not_configured`.
+      security:
+        - cookieAuth: []
+      responses:
+        '201':
+          description: Pedido pendiente creado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateOrderResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          description: Carrito vacío o stock insuficiente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                empty:
+                  value:
+                    error: cart_empty
+                stock:
+                  value:
+                    error: insufficient_stock
+                    productId: 6b1b6c90d06bd2593153e3e5
+                    available: 1
+        '502':
+          description: Stripe no pudo crear la sesión.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: payment_failed
+        '503':
+          description: Pagos sin configurar.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: payments_not_configured
+    get:
+      operationId: listOrders
+      tags: [Orders]
+      summary: Historial del usuario
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Últimos 50 pedidos, del más nuevo al más antiguo.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderListResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/orders/{id}:
+    get:
+      operationId: getOrder
+      tags: [Orders]
+      summary: Detalle de un pedido propio
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      responses:
+        '200':
+          description: Pedido encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: No existe o pertenece a otra cuenta.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: order_not_found
+
+  /api/orders/{id}/confirm:
+    post:
+      operationId: confirmOrder
+      tags: [Orders]
+      summary: Confirma el pago y descuenta stock
+      description: |
+        Verifica la sesión en Stripe y es idempotente: repetir la confirmación
+        no vuelve a descontar stock. También vacía el carrito.
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderConfirmInput'
+      responses:
+        '200':
+          description: Pedido pagado (o ya pagado).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: Pedido inexistente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: order_not_found
+        '409':
+          description: Pago no completado, pedido cancelado o sesión de otro pedido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                notCompleted:
+                  value:
+                    error: payment_not_completed
+                cancelled:
+                  value:
+                    error: order_cancelled
+                mismatch:
+                  value:
+                    error: payment_mismatch
+                notStarted:
+                  value:
+                    error: payment_not_started
+        '502':
+          description: Stripe no pudo verificar la sesión.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: payment_failed
+        '503':
+          description: Pagos sin configurar.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: payments_not_configured
+
+  /api/orders/{id}/cancel:
+    post:
+      operationId: cancelOrder
+      tags: [Orders]
+      summary: Cancela un pedido pendiente
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      responses:
+        '200':
+          description: Pedido cancelado (idempotente).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: Pedido inexistente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: order_not_found
+        '409':
+          description: El pedido ya está pagado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: order_paid
+
+  /api/admin/products:
+    post:
+      operationId: createProduct
+      tags: [Admin]
+      summary: Crea un producto
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductInput'
+      responses:
+        '201':
+          description: Producto creado.
+          headers:
+            Location:
+              description: Ruta del producto creado.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /api/admin/products/{id}:
+    put:
+      operationId: replaceProduct
+      tags: [Admin]
+      summary: Reemplaza un producto
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductInput'
+      responses:
+        '200':
+          description: Producto actualizado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      operationId: updateProduct
+      tags: [Admin]
+      summary: Actualiza campos sueltos
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductPatch'
+      responses:
+        '200':
+          description: Producto actualizado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: deleteProduct
+      tags: [Admin]
+      summary: Borra un producto
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      responses:
+        '204':
+          description: Producto borrado.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/admin/users:
+    get:
+      operationId: listUsers
+      tags: [Admin]
+      summary: Lista las cuentas
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Cuentas registradas, de la más nueva a la más antigua.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUserListResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /api/admin/users/{id}/role:
+    patch:
+      operationId: updateUserRole
+      tags: [Admin]
+      summary: Cambia el rol de una cuenta
+      description: Solo `superadmin`. La API impide dejar la tienda sin superadmins.
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateUserRoleInput'
+      responses:
+        '200':
+          description: Rol actualizado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUserResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Se intentaría dejar la tienda sin superadmins.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: last_superadmin

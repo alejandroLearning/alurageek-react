@@ -13,6 +13,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check": "npm run lint && npm run typecheck && npm run test",
+    "lint:openapi": "npx --yes @redocly/cli@2.90.0 lint docs/openapi.yaml --config docs/redocly.yaml",
     "dev:db": "npm --prefix server run dev:db",
     "dev:api": "npm --prefix server run dev",
     "seed:api": "npm --prefix server run seed",

@@ -35,6 +35,9 @@ jobs:
       - name: Comprobar tipos
         run: npm run typecheck
 
+      - name: OpenAPI
+        run: npm run lint:openapi
+
       - name: Tests
         run: npm run test
 

@@ -110,7 +110,8 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
   El bloqueo progresivo es por cuenta (email) porque el proxy de Vercel no da
   una IP de cliente estable; así no se elude rotando IPs.
 - Validación Zod en todos los endpoints; sanitización contra inyección NoSQL.
-- Helmet, CSP, CORS con allowlist, límite de body.
+- Helmet en la API y CSP en Vercel (ver «Cabeceras y CSP» abajo), CORS con
+  allowlist y límite de body.
 - OAuth con `state` de un solo uso ligado a cookie, SHA-256 en Mongo y TTL de
   10 min; PKCE S256 en Google y Yahoo, y `nonce` adicional en Yahoo.
 - Los emails de Google y Yahoo se aceptan solo con `email_verified === true`;
@@ -120,6 +121,20 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
 - `returnTo` de OAuth limitado a rutas internas; sin redirecciones abiertas.
 - Secretos solo en variables de entorno; logs sin PII.
 - `npm audit` y Dependabot en CI.
+
+### Cabeceras y CSP
+
+- La API solo devuelve JSON y redirecciones: Helmet con `default-src 'none'`,
+  `base-uri 'none'`, `frame-ancestors 'none'`, `form-action 'none'` y
+  `Referrer-Policy: no-referrer`. No hay `script-src` porque no sirve HTML.
+- El frontend aplica su CSP desde `vercel.json`. La allowlist cubre Google Fonts,
+  Font Awesome, Lordicon y los CDN de Piper/ONNX. `script-src` no incluye
+  `'unsafe-eval'`; sí `'wasm-unsafe-eval'` y `blob:` para la voz local.
+  `style-src` mantiene `'unsafe-inline'` por los estilos de React.
+- Al añadir un recurso externo hay que ampliar `vercel.json`; si no, el navegador
+  lo bloquea. Se aplica de verdad (no `Report-Only`): no hay servicio de reportes
+  y el objetivo es bloquear.
+- `server/tests/headers.test.ts` fija las cabeceras de la API, incluidos los 404.
 
 ## Gratis y límites asumidos
 
@@ -243,8 +258,9 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
   dependencia de estado global para dos valores.
 - 2026-12-09: el tema se aplica con `data-theme` en `<html>` y `color-scheme`.
   `system` escucha `prefers-color-scheme`; claro y oscuro son explícitos. Un
-  script inline en `index.html` aplica el tema antes del primer pintado para
-  evitar el destello; las claves deben mantenerse sincronizadas.
+  script mínimo aplica el tema antes del primer pintado para evitar el destello;
+  desde el bloque 18 vive en `public/theme-init.js` (sin inline) para que la CSP
+  pueda usar `script-src 'self'`. Las claves deben seguir sincronizadas.
 - 2026-12-09: el tema claro sobrescribe el diseño oscuro original desde
   `src/styles/preferences.css`, importado al final. Es la vía de menor riesgo
   frente a reescribir todos los CSS originales con variables.
@@ -311,3 +327,8 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
   a la URL alojada de Stripe. La UI avisa de que es un pago de prueba y no pide
   datos bancarios. `/pedidos` y `/pedido/:id` exigen sesión y enlazan desde la
   cuenta.
+- 2026-12-10: `docs/openapi.yaml` (OpenAPI 3.0.3) es el contrato de referencia de
+  la API: 28 operaciones, esquemas de request/response, cookie de sesión y tablas
+  de errores. Se valida con Redocly (`docs/redocly.yaml`) mediante
+  `npm run lint:openapi`, que también corre en CI. No se genera código a partir
+  del YAML: los tipos reales siguen en `shared/` para no añadir un paso de build.

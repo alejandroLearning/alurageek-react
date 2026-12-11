@@ -58,7 +58,22 @@ export function createApp(options: CreateAppOptions = {}): express.Express {
     limit: 60 * limitScale,
   })
 
-  app.use(helmet())
+  // La API solo devuelve JSON y redirecciones OAuth: no necesita scripts,
+  // estilos ni recursos embebidos. La CSP del frontend vive en vercel.json.
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        useDefaults: false,
+        directives: {
+          defaultSrc: ["'none'"],
+          baseUri: ["'none'"],
+          frameAncestors: ["'none'"],
+          formAction: ["'none'"],
+        },
+      },
+      referrerPolicy: { policy: 'no-referrer' },
+    }),
+  )
   app.use(
     cors({
       origin: env.CORS_ORIGIN,

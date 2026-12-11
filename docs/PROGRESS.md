@@ -4,7 +4,7 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 
 ## Estado actual
 
-- Bloques 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 y 16 completados.
+- Bloques 0 a 17 completados; el 18 está en curso (CSP y OpenAPI hechos).
 - Frontend desplegado en https://alurageek-react.vercel.app y API en
   https://alurageek-api-alejandro.onrender.com.
 - Auth backend listo: registro, login, logout, `logout-all`, `me`, argon2id,
@@ -53,11 +53,32 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 - [x] 15. Carrito backend (stock, totales, fusión)
 - [x] 16. Carrito frontend
 - [x] 17. Órdenes y Stripe test
-- [ ] 18. Endurecer y documentar (email, CSP, OpenAPI, E2E)
+- [ ] 18. Endurecer y documentar
+  - [x] 18a. CSP y cabeceras de seguridad
+  - [x] 18b. OpenAPI y validación en CI
+  - [ ] 18c. Verificación de email
+  - [ ] 18d. E2E con Playwright
 
 ## Siguiente paso
 
-Bloque 18: endurecer y documentar (verificación de email, CSP, OpenAPI, E2E).
+Bloque 18c y 18d: verificación de email y pruebas E2E.
+
+## Notas del bloque 18 (parcial)
+
+- El frontend aplica CSP desde `vercel.json`: `default-src 'self'`, sin
+  `'unsafe-eval'`; permite Google Fonts, Font Awesome, Lordicon y los CDN que
+  usa Piper/ONNX (`huggingface.co`, `cdn.jsdelivr.net`, `cdnjs.cloudflare.com`).
+  `worker-src` y `script-src` admiten `blob:` para la voz local.
+- El script que aplica el tema antes del primer pintado salió del `index.html`
+  a `public/theme-init.js`; así no hace falta `'unsafe-inline'` en scripts.
+  Los estilos sí permiten `'unsafe-inline'` porque React los usa a diario.
+- La API usa Helmet con CSP `default-src 'none'`, `frame-ancestors 'none'`,
+  `form-action 'none'` y `Referrer-Policy: no-referrer`. Los tests de
+  `server/tests/headers.test.ts` fijan estas cabeceras, incluidos los 404.
+- `docs/openapi.yaml` documenta las 28 operaciones con esquemas, cookies y
+  códigos de error. `docs/redocly.yaml` desactiva solo las reglas que no
+  aplican (servidores locales, OAuth 302, health sin 4XX).
+- `npm run lint:openapi` valida el contrato con Redocly y CI lo ejecuta.
 
 ## Notas del bloque 17
 

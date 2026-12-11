@@ -56,6 +56,7 @@ Si usas Atlas y la API responde `db: "disconnected"`, añade tu IP pública en
 | `npm test` | Tests del frontend |
 | `npm run check` | Lint + tipos + tests del frontend |
 | `npm run check:api` | Tipos + tests de la API |
+| `npm run lint:openapi` | Valida `docs/openapi.yaml` con Redocly |
 | `npm run smoke:prod` | Comprueba health, proxy, productos, OAuth y rutas SPA en producción |
 
 ## API
@@ -92,6 +93,26 @@ Si usas Atlas y la API responde `db: "disconnected"`, añade tu IP pública en
 
 Los precios se guardan como enteros en centavos (`priceCents`). Los errores
 siguen un formato JSON único (`invalid_body`, `invalid_id`, `not_found`, ...).
+
+El contrato completo está en [`docs/openapi.yaml`](docs/openapi.yaml) (OpenAPI
+3.0.3): esquemas, códigos de error y cookies. Para validarlo:
+
+```bash
+npm run lint:openapi
+```
+
+## Seguridad y cabeceras
+
+- La API usa Helmet con una CSP cerrada (`default-src 'none'`), `nosniff`,
+  `Referrer-Policy: no-referrer` y sin `X-Powered-By`.
+- El frontend aplica su CSP desde `vercel.json`, con una allowlist explícita
+  para Google Fonts, Font Awesome, Lordicon y los CDN de Piper/ONNX. Si añades
+  un recurso externo, actualiza esa lista.
+- No hay scripts inline: el arranque del tema vive en `public/theme-init.js`,
+  así `script-src` no necesita `'unsafe-inline'`.
+- Las cookies de sesión son `httpOnly` y `SameSite=Lax`; las peticiones que
+  cambian estado se validan por `Origin`. Los límites de peticiones y el bloqueo
+  por intentos fallidos viven en la API.
 
 ## Carrito
 
@@ -257,9 +278,10 @@ alurageek-react/
 │  └─ tests/          Vitest + Supertest + MongoDB en memoria
 ├─ shared/    tipos y esquemas Zod compartidos (products, auth y admin)
 ├─ scripts/   smoke test del despliegue
-├─ docs/      PROGRESS.md y DECISIONS.md
+├─ docs/      PROGRESS.md, DECISIONS.md, openapi.yaml y reglas de Redocly
+├─ public/    imágenes, fondo del tema claro y theme-init.js
 ├─ render.yaml  blueprint de la API en Render
-└─ vercel.json  build y proxy /api en Vercel
+└─ vercel.json  build, proxy /api y cabeceras CSP en Vercel
 ```
 
 ## Tests
@@ -267,9 +289,10 @@ alurageek-react/
 - Frontend: Vitest + Testing Library (185 tests en 31 archivos, con español por
   defecto y casos específicos de cambio de idioma, tema, paginación, carrito y
   pedidos).
-- API: Vitest + Supertest + `mongodb-memory-server` (141 tests en 12 archivos,
+- API: Vitest + Supertest + `mongodb-memory-server` (145 tests en 13 archivos,
   no necesita Mongo real).
-- CI: lint, tipos, tests y build de ambos paquetes en GitHub Actions.
+- OpenAPI: Redocly valida `docs/openapi.yaml` en local y en CI.
+- CI: lint, tipos, OpenAPI, tests y build de ambos paquetes en GitHub Actions.
 
 ## Despliegue (gratis)
 

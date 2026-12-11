@@ -1,0 +1,9 @@
+extends:
+  - recommended
+
+rules:
+  # Los servidores locales son parte de la documentación del proyecto.
+  no-server-example.com: off
+  # OAuth redirige con 302 y /health nunca falla: exigir 2XX/4XX sería artificial.
+  operation-2xx-response: off
+  operation-4xx-response: off
