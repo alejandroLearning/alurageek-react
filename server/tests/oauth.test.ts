@@ -304,6 +304,7 @@ describe('GET /api/auth/oauth/:provider/callback', () => {
     const user = await User.findOne({ email: 'ana@example.com' })
     expect(user?.googleId).toBe('google-1')
     expect(user?.passwordHash).toBeUndefined()
+    expect(user?.emailVerifiedAt).toBeInstanceOf(Date)
     expect(await OAuthState.countDocuments({})).toBe(0)
 
     const sessionCookie = cookieValue(response, SESSION_COOKIE_NAME)
@@ -314,7 +315,10 @@ describe('GET /api/auth/oauth/:provider/callback', () => {
       .set('Cookie', `${SESSION_COOKIE_NAME}=${sessionCookie}`)
 
     expect(me.status).toBe(200)
-    expect(me.body.user).toMatchObject({ email: 'ana@example.com' })
+    expect(me.body.user).toMatchObject({
+      email: 'ana@example.com',
+      emailVerified: true,
+    })
   })
 
   it('crea la cuenta con Yahoo usando el email normalizado', async () => {
@@ -502,6 +506,28 @@ describe('GET /api/auth/oauth/:provider/callback', () => {
       .set('Cookie', `${SESSION_COOKIE_NAME}=${oldSession}`)
 
     expect(me.status).toBe(200)
+  })
+
+  it('vincula Google a una cuenta local con el email ya verificado', async () => {
+    await request(app)
+      .post('/api/auth/register')
+      .send({ email: 'ana@example.com', password: 'correct horse battery staple' })
+
+    await User.updateOne(
+      { email: 'ana@example.com' },
+      { $set: { emailVerifiedAt: new Date() } },
+    )
+
+    mockGoogle({ sub: 'google-1', email: 'ana@example.com', email_verified: true })
+    const { state, cookie } = await begin('google')
+
+    const response = await callback('google', state, cookie)
+
+    expect(response.headers.location).toBe(`${WEB_ORIGIN}/cuenta`)
+
+    const user = await User.findOne({ email: 'ana@example.com' })
+    expect(user?.googleId).toBe('google-1')
+    expect(user?.emailVerifiedAt).toBeInstanceOf(Date)
   })
 
   it('vincula un segundo proveedor a una cuenta creada con OAuth y rota la sesión', async () => {

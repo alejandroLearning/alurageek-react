@@ -7,6 +7,7 @@ import {
   RegisterPage,
   RequireAuth,
   RequireRole,
+  VerifyEmailPage,
 } from '@/features/auth'
 import { CartPage } from '@/features/cart'
 import { OrderPage, OrdersPage } from '@/features/orders'
@@ -27,6 +28,7 @@ export default function App() {
       <Route element={<MainLayout />}>
         <Route index element={<HomePage />} />
         <Route path="preferencias" element={<PreferencesPage />} />
+        <Route path="verificar-email" element={<VerifyEmailPage />} />
 
         <Route element={<GuestOnly />}>
           <Route path="login" element={<LoginPage />} />

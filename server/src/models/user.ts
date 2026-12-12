@@ -40,6 +40,28 @@ const userSchema = new Schema(
       default: 'user',
       required: true,
     },
+    // Verificación de email. Las cuentas OAuth nacen verificadas porque el
+    // proveedor ya confirmó la dirección. Los tokens se guardan hasheados.
+    emailVerifiedAt: {
+      type: Date,
+      required: false,
+      default: null,
+    },
+    emailVerificationTokenHash: {
+      type: String,
+      required: false,
+      select: false,
+    },
+    emailVerificationExpiresAt: {
+      type: Date,
+      required: false,
+      select: false,
+    },
+    emailVerificationSentAt: {
+      type: Date,
+      required: false,
+      select: false,
+    },
   },
   {
     timestamps: true,
@@ -59,6 +81,7 @@ export interface UserLike {
   _id: { toString(): string }
   email: string
   role: UserRole
+  emailVerifiedAt?: Date | null
   createdAt: Date
 }
 
@@ -67,6 +90,7 @@ export function toAuthUserDto(user: UserLike): AuthUserDto {
     id: user._id.toString(),
     email: user.email,
     role: user.role,
+    emailVerified: Boolean(user.emailVerifiedAt),
     createdAt: user.createdAt.toISOString(),
   }
 }

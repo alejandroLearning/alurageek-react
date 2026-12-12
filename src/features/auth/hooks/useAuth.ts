@@ -7,6 +7,8 @@ import {
   logout,
   logoutAll,
   register,
+  resendVerification,
+  verifyEmail,
 } from '../api/authApi'
 
 export const authKeys = {
@@ -70,6 +72,24 @@ export function useLogout() {
 
 export function useLogoutAll() {
   return useLogoutMutation(logoutAll)
+}
+
+/** Verifica el email y deja la sesión al día con el usuario devuelto. */
+export function useVerifyEmail() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (token: string) => verifyEmail(token),
+    onSuccess: (user: AuthUserDto) => {
+      queryClient.setQueryData(authKeys.me, user)
+    },
+  })
+}
+
+export function useResendVerification() {
+  return useMutation({
+    mutationFn: resendVerification,
+  })
 }
 
 /**

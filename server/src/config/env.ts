@@ -62,6 +62,10 @@ const envSchema = z
     // Pagos opcionales: sin clave, el checkout responde 503 y el resto sigue.
     // Debe ser una clave de Stripe en modo test (sk_test_...).
     STRIPE_SECRET_KEY: optionalSecret,
+    // Verificación de email opcional (Resend, plan gratuito).
+    // Sin clave, el registro funciona pero no se envían enlaces.
+    RESEND_API_KEY: optionalSecret,
+    EMAIL_FROM: optionalSecret,
   })
   .superRefine((value, ctx) => {
     const pairs = [

@@ -35,6 +35,18 @@ export function authErrorMessage(
       return translate(language, 'errors.invalidAuthBody')
     case 'unauthorized':
       return translate(language, 'errors.unauthorized')
+    case 'invalid_token':
+      return translate(language, 'errors.invalidToken')
+    case 'already_verified':
+      return translate(language, 'errors.alreadyVerified')
+    case 'email_not_configured':
+      return translate(language, 'errors.emailNotConfigured')
+    case 'email_delivery_failed':
+      return translate(language, 'errors.emailDeliveryFailed')
+    case 'email_cooldown': {
+      const seconds = payload.retryAfterSeconds ?? 60
+      return translate(language, 'errors.emailCooldown', { seconds })
+    }
     default:
       return translate(language, 'errors.generic')
   }

@@ -84,9 +84,9 @@ describe('oauthErrorMessage', () => {
     expect(oauthErrorMessage(null)).toBeNull()
   })
 
-  it('explica que la cuenta local debe entrar con contraseña', () => {
+  it('explica que la cuenta local debe verificar el email o entrar con contraseña', () => {
     expect(oauthErrorMessage('account_exists')).toBe(
-      'Ya existe una cuenta con ese email. Entra con tu contraseña.',
+      'Ya existe una cuenta con ese email. Verifica tu email o entra con tu contraseña.',
     )
   })
 

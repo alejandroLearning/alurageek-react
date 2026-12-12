@@ -170,7 +170,7 @@ describe('LoginPage', () => {
 
     expect(
       await screen.findByText(
-        'Ya existe una cuenta con ese email. Entra con tu contraseña.',
+        'Ya existe una cuenta con ese email. Verifica tu email o entra con tu contraseña.',
       ),
     ).toBeInTheDocument()
   })

@@ -27,3 +27,8 @@ services:
         sync: false
       - key: YAHOO_CLIENT_SECRET
         sync: false
+      # Opcionales: verificación de email con el plan gratuito de Resend.
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false

@@ -87,6 +87,8 @@ Si usas Atlas y la API responde `db: "disconnected"`, añade tu IP pública en
 | `POST` | `/api/auth/logout` | Cerrar la sesión actual |
 | `POST` | `/api/auth/logout-all` | Revocar todas las sesiones |
 | `GET` | `/api/auth/me` | Usuario de la sesión actual |
+| `POST` | `/api/auth/verify-email` | Confirmar el email con el token |
+| `POST` | `/api/auth/resend-verification` | Reenviar el enlace (user+) |
 | `GET` | `/api/auth/oauth/providers` | Proveedores OAuth habilitados |
 | `GET` | `/api/auth/oauth/:provider` | Inicia el consentimiento OAuth |
 | `GET` | `/api/auth/oauth/:provider/callback` | Callback del proveedor |
@@ -177,6 +179,21 @@ En el frontend:
 - El frontend ya usa estos endpoints: ver `features/auth`. El registro se
   confirma con `me` y las rutas privadas redirigen a `/login`.
 
+### Verificación de email
+
+- El registro crea la cuenta con `emailVerified: false` y envía un enlace a
+  `/verificar-email?token=...` cuando hay proveedor de correo configurado.
+- En MongoDB solo se guarda el SHA-256 del token; caduca a las 24 h y es de un
+  solo uso. Un token nuevo invalida el anterior.
+- `POST /api/auth/verify-email` confirma el email; un enlace inválido o
+  caducado responde `400 invalid_token`.
+- `POST /api/auth/resend-verification` exige sesión, espera 60 s entre envíos y
+  responde `409 already_verified` si ya estaba confirmado.
+- Las cuentas OAuth nacen verificadas porque el proveedor ya confirmó el email.
+- El envío usa [Resend](https://resend.com) (plan gratuito) por HTTP. Si
+  `RESEND_API_KEY` no está configurada, el registro sigue funcionando y en
+  desarrollo el enlace se escribe en la consola de la API.
+
 ## Roles y panel de administración
 
 Los roles son acumulativos: `user` (cliente) < `admin` < `superadmin`.
@@ -244,10 +261,10 @@ aparecen para los proveedores configurados.
    creada con OAuth puede vincular el otro proveedor si el email coincide.
 6. Rota la sesión (anti-fijación) y redirige solo a rutas internas.
 
-Una cuenta local con contraseña **no** se vincula automáticamente: se responde
-`account_exists`. Como el registro local no verifica el email, vincularla
-permitiría el secuestro previo de la cuenta. El vínculo explícito llegará con
-la verificación de email.
+Una cuenta local con contraseña solo se vincula cuando su email ya está
+verificado; entonces el proveedor demuestra ser el dueño. Mientras siga sin
+verificar se responde `account_exists` para evitar el secuestro previo de la
+cuenta.
 
 Los errores vuelven a `/login?oauth=error&reason=...` con códigos cortos:
 `invalid_state`, `access_denied`, `missing_code`, `exchange_failed`,
@@ -286,10 +303,10 @@ alurageek-react/
 
 ## Tests
 
-- Frontend: Vitest + Testing Library (185 tests en 31 archivos, con español por
-  defecto y casos específicos de cambio de idioma, tema, paginación, carrito y
-  pedidos).
-- API: Vitest + Supertest + `mongodb-memory-server` (145 tests en 13 archivos,
+- Frontend: Vitest + Testing Library (190 tests en 32 archivos, con español por
+  defecto y casos específicos de cambio de idioma, tema, paginación, carrito,
+  pedidos y verificación de email).
+- API: Vitest + Supertest + `mongodb-memory-server` (158 tests en 14 archivos,
   no necesita Mongo real).
 - OpenAPI: Redocly valida `docs/openapi.yaml` en local y en CI.
 - CI: lint, tipos, OpenAPI, tests y build de ambos paquetes en GitHub Actions.
@@ -329,6 +346,9 @@ de sesión (bloques 7+) funcionarán con `SameSite=Lax` y sin CORS en el navegad
     `YAHOO_CLIENT_SECRET`: opcionales; ver el apartado de OAuth.
   - `STRIPE_SECRET_KEY`: opcional; solo una clave de prueba (`sk_test_...`).
     Sin ella, el checkout responde `503` y el resto de la app sigue igual.
+  - `RESEND_API_KEY` y, si usas un dominio propio, `EMAIL_FROM`: opcionales;
+    sin ellos no se envían correos de verificación. Ver el apartado de
+    verificación de email.
 - Al terminar, abre `https://alurageek-api-alejandro.onrender.com/health`:
   debe responder `"db": "connected"`.
 - El servicio free se duerme por inactividad; la primera petición puede tardar
@@ -390,7 +410,19 @@ de sesión (bloques 7+) funcionarán con `SameSite=Lax` y sin CORS en el navegad
 - Las URLs de retorno se construyen con el primer valor de `CORS_ORIGIN`, así que
   deben coincidir con el dominio del frontend (local o Vercel).
 
-### 6. Datos iniciales
+### 6. Verificación de email (Resend)
+
+- Crea una cuenta gratuita en [Resend](https://resend.com) y genera una API key.
+- En local, añádela a `server/.env`; en Render, como `RESEND_API_KEY`.
+- Sin dominio propio puedes enviar desde `onboarding@resend.dev`, pero Resend
+  solo entrega al email de la cuenta. Para enviar a cualquier destinatario
+  verifica un dominio y ajusta `EMAIL_FROM`.
+- Si prefieres no configurarlo, la app funciona igual: las cuentas quedan sin
+  verificar y el botón de reenvío explica que el envío no está disponible.
+- En desarrollo, sin clave, el enlace de verificación aparece en la consola de
+  la API.
+
+### 7. Datos iniciales
 
 El seed ya se ejecutó contra Atlas en el bloque 2. Para recargar los 21
 productos desde `server/db.json`:
@@ -402,7 +434,7 @@ npm run seed:api
 El seed borra la colección antes de insertar. En producción exige `--force` de
 forma explícita.
 
-### 7. Verificar el despliegue
+### 8. Verificar el despliegue
 
 ```powershell
 npm run smoke:prod -- https://tu-app.vercel.app

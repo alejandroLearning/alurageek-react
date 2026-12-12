@@ -312,9 +312,19 @@ components:
       type: string
       enum: [user, admin, superadmin]
 
+    VerifyEmailInput:
+      type: object
+      required: [token]
+      properties:
+        token:
+          type: string
+          description: Token del enlace recibido por correo.
+          minLength: 20
+          maxLength: 200
+
     AuthUser:
       type: object
-      required: [id, email, role, createdAt]
+      required: [id, email, role, emailVerified, createdAt]
       properties:
         id:
           type: string
@@ -323,6 +333,9 @@ components:
           format: email
         role:
           $ref: '#/components/schemas/UserRole'
+        emailVerified:
+          type: boolean
+          description: true si el email se confirmó con el enlace o con OAuth.
         createdAt:
           type: string
           format: date-time
@@ -341,6 +354,14 @@ components:
         status:
           type: string
           enum: [accepted]
+
+    VerificationSentResponse:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [sent]
 
     OAuthProvidersResponse:
       type: object
@@ -703,6 +724,103 @@ paths:
                 $ref: '#/components/schemas/AuthResponse'
         '401':
           $ref: '#/components/responses/Unauthorized'
+
+  /api/auth/verify-email:
+    post:
+      operationId: verifyEmail
+      tags: [Auth]
+      summary: Confirma el email con el token del enlace
+      description: |
+        El token llega en el enlace del correo y se envía en el cuerpo. Es de un
+        solo uso y caduca a las 24 horas; un token inválido o caducado responde
+        el mismo `400 invalid_token`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerifyEmailInput'
+      responses:
+        '200':
+          description: Email verificado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          description: Cuerpo inválido o token desconocido/caducado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                invalidBody:
+                  value:
+                    error: invalid_body
+                invalidToken:
+                  value:
+                    error: invalid_token
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /api/auth/resend-verification:
+    post:
+      operationId: resendVerification
+      tags: [Auth]
+      summary: Reenvía el enlace de verificación
+      description: |
+        Requiere sesión. Emite un token nuevo (el anterior deja de valer) y
+        respeta una espera de 60 segundos entre envíos. Sin proveedor de correo
+        configurado responde `503 email_not_configured`.
+      security:
+        - cookieAuth: []
+      responses:
+        '202':
+          description: Enlace enviado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VerificationSentResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          description: El email ya estaba verificado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: already_verified
+        '429':
+          description: Todavía no han pasado los 60 segundos de espera.
+          headers:
+            Retry-After:
+              description: Segundos que faltan para poder reenviar.
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: email_cooldown
+                retryAfterSeconds: 42
+        '502':
+          description: El proveedor de correo falló al enviar.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: email_delivery_failed
+        '503':
+          description: No hay proveedor de correo configurado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: email_not_configured
 
   /api/auth/oauth/providers:
     get:

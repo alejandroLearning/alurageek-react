@@ -4,7 +4,7 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 
 ## Estado actual
 
-- Bloques 0 a 17 completados; el 18 está en curso (CSP y OpenAPI hechos).
+- Bloques 0 a 17 completados; el 18 está en curso (18a–18c hechos).
 - Frontend desplegado en https://alurageek-react.vercel.app y API en
   https://alurageek-api-alejandro.onrender.com.
 - Auth backend listo: registro, login, logout, `logout-all`, `me`, argon2id,
@@ -56,14 +56,14 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 - [ ] 18. Endurecer y documentar
   - [x] 18a. CSP y cabeceras de seguridad
   - [x] 18b. OpenAPI y validación en CI
-  - [ ] 18c. Verificación de email
+  - [x] 18c. Verificación de email
   - [ ] 18d. E2E con Playwright
 
 ## Siguiente paso
 
-Bloque 18c y 18d: verificación de email y pruebas E2E.
+Bloque 18d: pruebas E2E con Playwright.
 
-## Notas del bloque 18 (parcial)
+## Notas del bloque 18 (18a–18c)
 
 - El frontend aplica CSP desde `vercel.json`: `default-src 'self'`, sin
   `'unsafe-eval'`; permite Google Fonts, Font Awesome, Lordicon y los CDN que
@@ -75,13 +75,32 @@ Bloque 18c y 18d: verificación de email y pruebas E2E.
 - La API usa Helmet con CSP `default-src 'none'`, `frame-ancestors 'none'`,
   `form-action 'none'` y `Referrer-Policy: no-referrer`. Los tests de
   `server/tests/headers.test.ts` fijan estas cabeceras, incluidos los 404.
-- `docs/openapi.yaml` documenta las 28 operaciones con esquemas, cookies y
+- `docs/openapi.yaml` documenta las 30 operaciones con esquemas, cookies y
   códigos de error. `docs/redocly.yaml` desactiva solo las reglas que no
   aplican (servidores locales, OAuth 302, health sin 4XX).
 - `npm run lint:openapi` valida el contrato con Redocly y CI lo ejecuta.
 - CI instala además las dependencias de la raíz porque `shared/*.ts` resuelve
   `zod` allí. El test del carrito espera 20 ms tras cerrar SweetAlert para que
   su temporizador de apertura no toque `window` cuando jsdom ya se destruyó.
+
+### Verificación de email (18c)
+
+- `User` guarda `emailVerifiedAt`, el hash del token, su caducidad (24 h) y la
+  fecha del último envío; los tres campos del token usan `select: false`.
+- El registro crea la cuenta sin verificar y envía el enlace si hay proveedor;
+  un fallo de correo no rompe el alta. La respuesta sigue siendo la misma para
+  email nuevo y existente.
+- `POST /api/auth/verify-email` consume el token una sola vez y devuelve el
+  usuario actualizado; token inválido y caducado comparten `400 invalid_token`.
+- `POST /api/auth/resend-verification` exige sesión, espera 60 s, invalida el
+  token anterior y responde `503 email_not_configured` sin proveedor.
+- El envío usa Resend por HTTP (`services/mailer.ts`), inyectable en tests. Sin
+  `RESEND_API_KEY`, en desarrollo el enlace se escribe en la consola y en
+  producción no se registra.
+- OAuth marca la cuenta como verificada porque el proveedor ya confirmó el
+  email. Una cuenta local solo se vincula si su email está verificado.
+- Frontend: `/verificar-email` envía el token por POST, lo borra de la URL y
+  muestra el resultado; "Mi cuenta" muestra el estado y permite reenviar.
 
 ## Notas del bloque 17
 

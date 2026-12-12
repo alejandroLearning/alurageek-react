@@ -51,6 +51,23 @@ export async function logoutAll(): Promise<void> {
   await requestJson<void>(API_URL, '/auth/logout-all', { method: 'POST' })
 }
 
+/** Confirma el email con el token del enlace; devuelve el usuario actualizado. */
+export async function verifyEmail(token: string): Promise<AuthUserDto> {
+  const data = await requestJson<AuthResponse>(API_URL, '/auth/verify-email', {
+    method: 'POST',
+    body: { token },
+  })
+
+  return data.user
+}
+
+/** Pide un enlace nuevo para la cuenta con sesión. */
+export async function resendVerification(): Promise<void> {
+  await requestJson<void>(API_URL, '/auth/resend-verification', {
+    method: 'POST',
+  })
+}
+
 /** Proveedores OAuth habilitados en la API (puede ser una lista vacía). */
 export async function fetchOAuthProviders(): Promise<OAuthProvider[]> {
   const data = await requestJson<unknown>(API_URL, '/auth/oauth/providers')

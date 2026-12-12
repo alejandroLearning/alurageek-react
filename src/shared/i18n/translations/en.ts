@@ -130,6 +130,24 @@ export const en: Record<TranslationKey, string> = {
   'account.loggingOutAll': 'Signing out everywhere…',
   'account.logoutAllHint':
     'Signing out everywhere also invalidates sessions on other devices.',
+  'account.emailStatus': 'Email verification',
+  'account.emailVerified': 'Verified',
+  'account.emailUnverified': 'Unverified',
+  'account.verifyHint':
+    'Confirm your email to prove the account is yours. The link expires in 24 hours.',
+  'account.resendVerification': 'Resend verification',
+  'account.resendingVerification': 'Sending…',
+  'account.resendSent': 'We sent a new link. Check your inbox.',
+
+  'verify.title': 'Email verification',
+  'verify.checking': 'Verifying your email…',
+  'verify.success': 'Your email is now verified.',
+  'verify.successText':
+    'The account is confirmed. You can now use the store normally.',
+  'verify.missingToken':
+    'This link has no verification token. Request a new one from your account.',
+  'verify.goAccount': 'Go to my account',
+  'verify.goHome': 'Back to home',
 
   'roles.user': 'Customer',
   'roles.admin': 'Administrator',
@@ -260,6 +278,15 @@ export const en: Record<TranslationKey, string> = {
   'errors.invalidOrigin': 'The request does not come from an allowed origin.',
   'errors.invalidAuthBody': 'Check your email and password.',
   'errors.unauthorized': 'Your session has expired. Sign in again.',
+  'errors.invalidToken':
+    'The link is invalid or has expired. Request a new one from your account.',
+  'errors.alreadyVerified': 'That email is already verified.',
+  'errors.emailNotConfigured':
+    'Email delivery is not configured in this environment.',
+  'errors.emailDeliveryFailed':
+    'The verification email could not be sent. Try again.',
+  'errors.emailCooldown':
+    'Wait {seconds} seconds before requesting another verification link.',
   'errors.generic': 'The operation could not be completed. Try again.',
   'errors.oauth.invalidState':
     'The external sign-in expired or was opened in another tab. Try again.',
@@ -275,7 +302,7 @@ export const en: Record<TranslationKey, string> = {
   'errors.oauth.emailMissing':
     'The provider did not share an email. Use another sign-in method.',
   'errors.oauth.accountExists':
-    'An account with that email already exists. Sign in with your password.',
+    'An account with that email already exists. Verify your email or sign in with your password.',
   'errors.oauth.accountConflict':
     'That email is already linked to another account. Sign in with your password.',
   'errors.oauth.providerError':

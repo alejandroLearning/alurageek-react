@@ -37,11 +37,12 @@ function isDuplicateKeyError(error: unknown): boolean {
  * - Si el id del proveedor ya existe, inicia sesión con esa cuenta.
  * - Si existe una cuenta creada con OAuth (sin contraseña) con el mismo email,
  *   se añade el segundo proveedor: ambos han verificado el email.
- * - Si existe una cuenta local con contraseña, NO se vincula sola. Como el
- *   registro local no verifica el email, vincularla permitiría el "secuestro
- *   previo": alguien registra el email de otra persona y espera a que entre con
- *   Google. Se devuelve `account_exists` y el usuario debe entrar con su
- *   contraseña; el vínculo explícito llegará con la verificación de email.
+ * - Si existe una cuenta local con contraseña y el email ya está verificado, se
+ *   vincula el proveedor: el proveedor también demuestra ser el dueño.
+ * - Si la cuenta local aún no verificó el email, NO se vincula: el registro no
+ *   demuestra ser el dueño y vincularla permitiría el "secuestro previo".
+ *   Se devuelve `account_exists`; el usuario debe verificar su email o entrar
+ *   con su contraseña y añadir el proveedor desde una cuenta verificada.
  */
 export async function findOrCreateOAuthUser({
   provider,
@@ -50,8 +51,18 @@ export async function findOrCreateOAuthUser({
 }: OAuthAccountInput): Promise<OAuthAccountResult> {
   const field = providerField(provider)
 
+  /** El email llega verificado por el proveedor: la cuenta queda confirmada. */
+  function markVerified(user: UserDocument): boolean {
+    if (user.emailVerifiedAt) return false
+    user.emailVerifiedAt = new Date()
+    return true
+  }
+
   const linked = await User.findOne({ [field]: providerId })
-  if (linked) return { user: linked }
+  if (linked) {
+    if (markVerified(linked)) await linked.save()
+    return { user: linked }
+  }
 
   const byEmail = await User.findOne({ email }).select('+passwordHash')
 
@@ -62,26 +73,37 @@ export async function findOrCreateOAuthUser({
       return { user: null, error: 'account_conflict' }
     }
 
-    if (existingId) return { user: byEmail }
+    if (existingId) {
+      if (markVerified(byEmail)) await byEmail.save()
+      return { user: byEmail }
+    }
 
-    if (byEmail.passwordHash) {
+    if (byEmail.passwordHash && !byEmail.emailVerifiedAt) {
       return { user: null, error: 'account_exists' }
     }
 
     byEmail[field] = providerId
+    markVerified(byEmail)
     await byEmail.save()
     return { user: byEmail }
   }
 
   try {
-    const created = await User.create({ email, [field]: providerId })
+    const created = await User.create({
+      email,
+      [field]: providerId,
+      emailVerifiedAt: new Date(),
+    })
     return { user: created }
   } catch (error) {
     if (!isDuplicateKeyError(error)) throw error
 
     // Otra petición simultánea ganó la carrera: recuperamos su usuario.
     const racedByProvider = await User.findOne({ [field]: providerId })
-    if (racedByProvider) return { user: racedByProvider }
+    if (racedByProvider) {
+      if (markVerified(racedByProvider)) await racedByProvider.save()
+      return { user: racedByProvider }
+    }
 
     const racedByEmail = await User.findOne({ email }).select('+passwordHash')
     if (!racedByEmail) throw error
@@ -92,13 +114,17 @@ export async function findOrCreateOAuthUser({
       return { user: null, error: 'account_conflict' }
     }
 
-    if (racedId) return { user: racedByEmail }
+    if (racedId) {
+      if (markVerified(racedByEmail)) await racedByEmail.save()
+      return { user: racedByEmail }
+    }
 
-    if (racedByEmail.passwordHash) {
+    if (racedByEmail.passwordHash && !racedByEmail.emailVerifiedAt) {
       return { user: null, error: 'account_exists' }
     }
 
     racedByEmail[field] = providerId
+    markVerified(racedByEmail)
     await racedByEmail.save()
     return { user: racedByEmail }
   }

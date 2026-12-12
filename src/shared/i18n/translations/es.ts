@@ -133,6 +133,24 @@ export const es = {
   'account.loggingOutAll': 'Cerrando sesiones…',
   'account.logoutAllHint':
     'Cerrar todas las sesiones invalida también las de otros dispositivos.',
+  'account.emailStatus': 'Verificación del email',
+  'account.emailVerified': 'Verificado',
+  'account.emailUnverified': 'Sin verificar',
+  'account.verifyHint':
+    'Confirma tu email para demostrar que la cuenta es tuya. El enlace caduca en 24 horas.',
+  'account.resendVerification': 'Reenviar verificación',
+  'account.resendingVerification': 'Enviando…',
+  'account.resendSent': 'Te enviamos un enlace nuevo. Revisa tu correo.',
+
+  'verify.title': 'Verificación de email',
+  'verify.checking': 'Verificando tu email…',
+  'verify.success': 'Tu email ya está verificado.',
+  'verify.successText':
+    'La cuenta quedó confirmada. Ya puedes usar la tienda con normalidad.',
+  'verify.missingToken':
+    'Este enlace no incluye un token de verificación. Pide uno nuevo desde tu cuenta.',
+  'verify.goAccount': 'Ir a mi cuenta',
+  'verify.goHome': 'Volver al inicio',
 
   'roles.user': 'Cliente',
   'roles.admin': 'Administrador',
@@ -263,6 +281,15 @@ export const es = {
   'errors.invalidOrigin': 'La petición no viene de un origen permitido.',
   'errors.invalidAuthBody': 'Revisa el email y la contraseña.',
   'errors.unauthorized': 'Tu sesión ha caducado. Inicia sesión de nuevo.',
+  'errors.invalidToken':
+    'El enlace no es válido o ha caducado. Pide uno nuevo desde tu cuenta.',
+  'errors.alreadyVerified': 'Ese email ya está verificado.',
+  'errors.emailNotConfigured':
+    'El envío de correos no está configurado en este entorno.',
+  'errors.emailDeliveryFailed':
+    'No se pudo enviar el correo de verificación. Inténtalo de nuevo.',
+  'errors.emailCooldown':
+    'Espera {seconds} segundos antes de pedir otro enlace de verificación.',
   'errors.generic': 'No se pudo completar la operación. Inténtalo de nuevo.',
   'errors.oauth.invalidState':
     'El acceso externo caducó o se abrió en otra pestaña. Inténtalo de nuevo.',
@@ -278,7 +305,7 @@ export const es = {
   'errors.oauth.emailMissing':
     'El proveedor no compartió un email. Usa otro método de acceso.',
   'errors.oauth.accountExists':
-    'Ya existe una cuenta con ese email. Entra con tu contraseña.',
+    'Ya existe una cuenta con ese email. Verifica tu email o entra con tu contraseña.',
   'errors.oauth.accountConflict':
     'Ese email ya está vinculado a otra cuenta. Entra con tu contraseña.',
   'errors.oauth.providerError':

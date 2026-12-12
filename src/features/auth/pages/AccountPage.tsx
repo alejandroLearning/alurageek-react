@@ -3,7 +3,12 @@ import type { UserRole } from '@shared/auth'
 import { Navigate, Link, useNavigate } from 'react-router-dom'
 import { useI18n } from '@/shared/i18n'
 import { authErrorMessage } from '../lib/errors'
-import { useLogout, useLogoutAll, useSession } from '../hooks/useAuth'
+import {
+  useLogout,
+  useLogoutAll,
+  useResendVerification,
+  useSession,
+} from '../hooks/useAuth'
 
 const ROLE_KEYS: Record<
   UserRole,
@@ -25,6 +30,7 @@ export default function AccountPage() {
   const { data: user } = useSession()
   const logout = useLogout()
   const logoutAll = useLogoutAll()
+  const resend = useResendVerification()
   const navigate = useNavigate()
 
   const isPending = logout.isPending || logoutAll.isPending
@@ -59,7 +65,43 @@ export default function AccountPage() {
             <dt>{t('common.memberSince')}</dt>
             <dd>{formatDate(user.createdAt, locale)}</dd>
           </div>
+          <div>
+            <dt>{t('account.emailStatus')}</dt>
+            <dd>
+              {user.emailVerified
+                ? t('account.emailVerified')
+                : t('account.emailUnverified')}
+            </dd>
+          </div>
         </dl>
+
+        {!user.emailVerified && (
+          <div className="account-verify">
+            <p className="auth-notice">{t('account.verifyHint')}</p>
+
+            {resend.isSuccess && (
+              <p className="auth-notice" role="status">
+                {t('account.resendSent')}
+              </p>
+            )}
+
+            {resend.isError && (
+              <p className="auth-error" role="alert">
+                {authErrorMessage(resend.error, language)}
+              </p>
+            )}
+
+            <Button
+              className="auth-submit"
+              disabled={resend.isPending}
+              onClick={() => resend.mutate()}
+            >
+              {resend.isPending
+                ? t('account.resendingVerification')
+                : t('account.resendVerification')}
+            </Button>
+          </div>
+        )}
 
         {error && (
           <p className="auth-error" role="alert">

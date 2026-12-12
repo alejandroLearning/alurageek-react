@@ -10,12 +10,13 @@ import { createRateLimiter } from './middleware/rateLimit'
 import { requireRole } from './middleware/requireRole'
 import { adminProductsRouter } from './routes/adminProducts'
 import { adminUsersRouter } from './routes/adminUsers'
-import { authRouter } from './routes/auth'
+import { createAuthRouter } from './routes/auth'
 import { cartRouter } from './routes/cart'
 import { healthRouter } from './routes/health'
 import { createOAuthRouter } from './routes/oauth'
 import { createOrdersRouter } from './routes/orders'
 import { productsRouter } from './routes/products'
+import { createMailer, type Mailer } from './services/mailer'
 import { createStripeGateway, type PaymentGateway } from './services/payments'
 
 // Los tests no deben chocar con los límites; el middleware se prueba aparte.
@@ -26,6 +27,8 @@ export interface CreateAppOptions {
   oauth?: OAuthConfig
   /** Permite probar pedidos con una pasarela falsa; `null` simula no configurada. */
   payments?: PaymentGateway | null
+  /** Permite probar la verificación de email con un buzón falso. */
+  mailer?: Mailer
 }
 
 export function createApp(options: CreateAppOptions = {}): express.Express {
@@ -35,6 +38,7 @@ export function createApp(options: CreateAppOptions = {}): express.Express {
     options.payments === undefined
       ? createStripeGateway(env.STRIPE_SECRET_KEY)
       : options.payments
+  const mailer = options.mailer ?? createMailer(env)
 
   app.disable('x-powered-by')
   app.set('trust proxy', 1)
@@ -55,6 +59,10 @@ export function createApp(options: CreateAppOptions = {}): express.Express {
   })
   const oauthLimiter = createRateLimiter({
     windowMs: 15 * 60 * 1000,
+    limit: 60 * limitScale,
+  })
+  const emailLimiter = createRateLimiter({
+    windowMs: 60 * 60 * 1000,
     limit: 60 * limitScale,
   })
 
@@ -90,12 +98,14 @@ export function createApp(options: CreateAppOptions = {}): express.Express {
   app.use('/api/auth/register', registerLimiter)
   app.use('/api/auth/login', loginLimiter)
   app.use('/api/auth/oauth', oauthLimiter)
+  app.use('/api/auth/verify-email', emailLimiter)
+  app.use('/api/auth/resend-verification', emailLimiter)
 
   // Render comprueba la raíz; el frontend usa /api a través del proxy de Vercel.
   app.use('/health', healthRouter)
   app.use('/api/health', healthRouter)
   app.use('/api/auth/oauth', createOAuthRouter(oauth, env.CORS_ORIGIN))
-  app.use('/api/auth', authRouter)
+  app.use('/api/auth', createAuthRouter(mailer))
   // Carrito privado: cualquier cuenta con sesión (rol `user` o superior).
   app.use('/api/cart', requireRole('user'), cartRouter)
   // Pedidos y checkout de Stripe (modo test), también solo con sesión.

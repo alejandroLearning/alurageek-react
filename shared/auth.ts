@@ -34,11 +34,24 @@ export const loginInputSchema = z.object({
 export type RegisterInput = z.infer<typeof registerInputSchema>
 export type LoginInput = z.infer<typeof loginInputSchema>
 
+/** Cuerpo de POST /api/auth/verify-email. */
+export const verifyEmailInputSchema = z.object({
+  token: z
+    .string()
+    .trim()
+    .min(20, 'El enlace de verificación no es válido')
+    .max(200, 'El enlace de verificación no es válido'),
+})
+
+export type VerifyEmailInput = z.infer<typeof verifyEmailInputSchema>
+
 /** Usuario tal como se expone al cliente; nunca incluye el hash. */
 export interface AuthUserDto {
   id: string
   email: string
   role: UserRole
+  /** true si el email se confirmó (enlace propio o proveedor OAuth). */
+  emailVerified: boolean
   createdAt: string
 }
 

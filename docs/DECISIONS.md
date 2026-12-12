@@ -33,7 +33,7 @@ Regla de trabajo:
 | CI | GitHub Actions |
 | Hosting frontend | Vercel free |
 | Hosting API | Render free |
-| Email | Brevo o Resend (free) cuando haga falta |
+| Email | Resend free (API HTTP; sin clave, enlace en consola en desarrollo) |
 
 ## Arquitectura
 
@@ -92,7 +92,8 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
   `carts` y `orders`. Prevista: `auditlogs`.
 - `User`: email único en minúsculas, hash argon2id, rol `user`/`admin`.
   `passwordHash` es opcional (cuentas solo OAuth) y `googleId`/`yahooId` son
-  únicos con índice `sparse`.
+  únicos con índice `sparse`. `emailVerifiedAt` y los campos del token de
+  verificación completan el modelo; el hash del token usa `select: false`.
 - `Session`: token opaco en cookie; en Mongo solo el SHA-256 del token, con TTL.
 - `LoginAttempt`: clave SHA-256 del email, fallos, `lockedUntil` y TTL de 24 h.
 - `OAuthState`: SHA-256 del `state`, proveedor, `codeVerifier` opcional,
@@ -115,9 +116,12 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
 - OAuth con `state` de un solo uso ligado a cookie, SHA-256 en Mongo y TTL de
   10 min; PKCE S256 en Google y Yahoo, y `nonce` adicional en Yahoo.
 - Los emails de Google y Yahoo se aceptan solo con `email_verified === true`;
-  sin email se responde `email_missing`. Una cuenta local con contraseña no se
-  vincula automáticamente (`account_exists`) hasta que exista verificación de
-  email, para evitar el secuestro previo de cuentas.
+  sin email se responde `email_missing`. Una cuenta local con contraseña solo se
+  vincula si su email ya está verificado; si no, se responde `account_exists`
+  para evitar el secuestro previo de cuentas.
+- La verificación de email usa un token aleatorio de 32 bytes: en Mongo solo
+  queda su SHA-256, caduca en 24 h y se consume una sola vez. Reenviar invalida
+  el anterior y respeta 60 s de espera.
 - `returnTo` de OAuth limitado a rutas internas; sin redirecciones abiertas.
 - Secretos solo en variables de entorno; logs sin PII.
 - `npm audit` y Dependabot en CI.
@@ -328,7 +332,19 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
   datos bancarios. `/pedidos` y `/pedido/:id` exigen sesión y enlazan desde la
   cuenta.
 - 2026-12-10: `docs/openapi.yaml` (OpenAPI 3.0.3) es el contrato de referencia de
-  la API: 28 operaciones, esquemas de request/response, cookie de sesión y tablas
+  la API: 30 operaciones, esquemas de request/response, cookie de sesión y tablas
   de errores. Se valida con Redocly (`docs/redocly.yaml`) mediante
   `npm run lint:openapi`, que también corre en CI. No se genera código a partir
   del YAML: los tipos reales siguen en `shared/` para no añadir un paso de build.
+- 2026-12-11: la verificación de email es opcional en la configuración pero no en
+  el modelo: `emailVerified` viaja en el DTO y las cuentas OAuth nacen
+  verificadas. Sin `RESEND_API_KEY` el registro sigue funcionando (no se puede
+  exigir verificación al desplegar gratis) y el reenvío responde
+  `503 email_not_configured`.
+- 2026-12-11: el enlace apunta al SPA (`/verificar-email?token=...`) y este envía
+  el token por `POST`; así la API no devuelve HTML y el token se borra de la
+  barra de direcciones. El token es de un solo uso: un enlace reutilizado da
+  `400 invalid_token`, igual que uno caducado.
+- 2026-12-11: la entrega usa la API HTTP de Resend (plan gratuito) mediante
+  `fetch`, sin SDK. `Mailer` se inyecta en `createApp`, igual que `PaymentGateway`,
+  para que los tests usen un buzón en memoria y nunca salgan a la red.
