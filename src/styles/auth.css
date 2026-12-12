@@ -102,15 +102,21 @@
     color: #ffffff;
 }
 
-/* Páginas de auth y cuenta */
+/* Páginas de auth y cuenta: la tarjeta ocupa el ancho y, en escritorio, queda
+   centrada también en vertical dentro del espacio entre header y footer. */
 .auth-page {
     display: flex;
+    flex: 1;
+    width: 100%;
     justify-content: center;
     align-items: flex-start;
-    padding: 3rem 1.25rem 4rem;
+    padding: 2rem 1.25rem;
 }
 
 .auth-card {
+    /* Con espacio libre, los márgenes automáticos centran la tarjeta en
+       vertical; si no cabe, quedan a 0 y la página puede desplazarse. */
+    margin-block: auto;
     width: min(100%, 28rem);
     padding: 2rem;
     border: 0.0625rem solid #ffffff26;
@@ -379,7 +385,9 @@
     outline-offset: 0.15rem;
 }
 
-@media (max-width: 720px) {
+/* Hasta 1199 px la navegación no cabe junto a la marca sin apretarse:
+   apilamos marca y enlaces como en móvil. */
+@media (max-width: 1199px) {
     .header__content {
         grid-template-columns: 1fr;
         height: auto;

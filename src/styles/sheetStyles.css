@@ -291,11 +291,12 @@ input:focus {
     }
 }
 
-/* Escritorio: .my-products ocupa el 54% del ancho, así que reducimos un poco
-   el mínimo para que sigan entrando dos o tres columnas. */
+/* Escritorio: el catálogo ocupa todo el ancho. `auto-fit` colapsa la columna
+   que queda vacía cuando la página no llena la fila, así las tarjetas se
+   reparten por igual en vez de dejar un hueco a la derecha. */
 @media (min-width: 834px) {
-    .product-list {
-        grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+    .main:not(.main--admin-products) .product-list {
+        grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
     }
 }
 
@@ -437,20 +438,19 @@ input:focus {
 
 
 @media (min-width: 834px) {
-
-
-
-    .main {
+    /* Solo la administración de productos conserva formulario + listado en dos
+       columnas. La portada y el resto de rutas usan el ancho completo. */
+    .main--admin-products {
         flex-direction: row-reverse;
         justify-content: space-between;
         gap: 0.5rem;
     }
 
-    .product-form {
+    .main--admin-products .product-form {
         width: 46%;
     }
 
-    .my-products {
+    .main--admin-products .my-products {
         width: 54%;
         overflow-y: auto;
     }
@@ -472,7 +472,6 @@ input:focus {
         height: auto;
         background-color: #ded6d642;
     }
-
 }
 
 /* Personaliza la barra de desplazamiento */
