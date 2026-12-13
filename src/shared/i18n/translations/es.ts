@@ -45,7 +45,7 @@ export const es = {
 
   'catalog.title': 'MIS PRODUCTOS:',
   'catalog.sectionLabel': 'Catálogo de productos',
-  'catalog.stock': 'En stock:',
+  'catalog.stockTotal': 'En stock:',
   'catalog.empty': 'No se encontraron elementos.',
   'catalog.connectionError':
     'No se pudo conectar con la API. ¿Está arrancada la API en el puerto 4000?',

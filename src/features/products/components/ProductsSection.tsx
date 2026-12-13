@@ -13,6 +13,8 @@ import ProductSearch from './ProductSearch'
 interface ProductsSectionProps {
   products: Product[]
   totalItems: number
+  /** Total de unidades en stock del catálogo filtrado (solo se muestra en /admin). */
+  stockTotal: number
   page: number
   onPageChange: (page: number) => void
   search: string
@@ -43,6 +45,7 @@ interface ProductsSectionProps {
 export default function ProductsSection({
   products,
   totalItems,
+  stockTotal,
   page,
   onPageChange,
   search,
@@ -106,7 +109,7 @@ export default function ProductsSection({
         <div className="toggle-container">
           {showStock && (
             <h3 className="stockQuantity">
-              {t('catalog.stock')} <span>{totalItems}</span>
+              {t('catalog.stockTotal')} <span>{stockTotal}</span>
             </h3>
           )}
           {/* La voz natural actual solo está disponible en español. */}

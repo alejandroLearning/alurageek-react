@@ -3,7 +3,7 @@ import PageLoader from '@/shared/components/PageLoader'
 import { useI18n } from '@/shared/i18n'
 import { useSession } from '../hooks/useAuth'
 
-/** Rutas de login/registro: si ya hay sesión, se va directo a la cuenta. */
+/** Rutas de login/registro: si ya hay sesión, se va a su pantalla principal. */
 export default function GuestOnly() {
   const { data: user, isPending } = useSession()
   const { t } = useI18n()
@@ -13,7 +13,12 @@ export default function GuestOnly() {
   }
 
   if (user) {
-    return <Navigate to="/cuenta" replace />
+    const destination =
+      user.role === 'admin' || user.role === 'superadmin'
+        ? '/admin'
+        : '/cuenta'
+
+    return <Navigate to={destination} replace />
   }
 
   return <Outlet />

@@ -6,6 +6,7 @@ import type { Product, ProductInput } from '../types'
 export interface ProductPage {
   products: Product[]
   totalItems: number
+  stockTotal: number
 }
 
 /** Traduce el DTO de la API al modelo que usan los componentes. */
@@ -38,6 +39,7 @@ export function createExpressBackend(baseUrl: string) {
       return {
         products: data.items.map(toProduct),
         totalItems: data.pagination.total,
+        stockTotal: data.pagination.stockTotal,
       }
     },
 
@@ -50,13 +52,17 @@ export function createExpressBackend(baseUrl: string) {
       return data.pagination.total
     },
 
-    searchProducts: async (term: string): Promise<Product[]> => {
+    searchProducts: async (term: string): Promise<ProductPage> => {
       const data = await requestJson<ProductListResponse>(
         baseUrl,
         `/products?search=${encodeURIComponent(term)}&limit=48&page=1`,
       )
 
-      return data.items.map(toProduct)
+      return {
+        products: data.items.map(toProduct),
+        totalItems: data.pagination.total,
+        stockTotal: data.pagination.stockTotal,
+      }
     },
 
     createProduct: async (input: ProductInput): Promise<Product> => {

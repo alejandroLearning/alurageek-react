@@ -23,6 +23,7 @@ export default function AdminProductsPage() {
   const {
     products,
     totalItems,
+    stockTotal,
     page,
     setPage,
     search,
@@ -94,6 +95,7 @@ export default function AdminProductsPage() {
       <ProductsSection
         products={products}
         totalItems={totalItems}
+        stockTotal={stockTotal}
         page={page}
         onPageChange={setPage}
         search={search}

@@ -60,6 +60,8 @@ export interface ProductListResponse {
     page: number
     limit: number
     total: number
+    /** Suma de unidades en stock de todos los productos que cumplen el filtro. */
+    stockTotal: number
     totalPages: number
   }
 }

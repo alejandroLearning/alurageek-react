@@ -81,7 +81,8 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
 ## Modelo de datos
 
 - `priceCents`: entero en centavos. Se formatea con `Intl.NumberFormat`. Nunca usar floats para dinero.
-- `stock`: existencias reales por producto (hoy "En stock" es solo el total de productos).
+- `stock`: existencias reales por producto. «En stock» en `/admin` es la suma de
+  unidades (`pagination.stockTotal`), no el número de productos.
 - `Product`: `name`, `description`, `priceCents`, `imageUrl`, `stock`, `createdAt`, `updatedAt`.
 - El DTO expone `id` (string) y fechas ISO; nunca `_id` ni `__v`.
 - Lectura: `GET /api/products` con `page` (1+), `limit` (1–48) y `search`.
@@ -352,11 +353,17 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
 - 2026-12-11: la entrega usa la API HTTP de Resend (plan gratuito) mediante
   `fetch`, sin SDK. `Mailer` se inyecta en `createApp`, igual que `PaymentGateway`,
   para que los tests usen un buzón en memoria y nunca salgan a la red.
-- 2026-12-12: el catálogo público oculta el título «MIS PRODUCTOS» y el stock;
-  el contador y las unidades por tarjeta solo se muestran a `admin` y
-  `superadmin`. El formulario de alta pide la cantidad inicial y la envía en
+- 2026-12-12: el catálogo público oculta el título «MIS PRODUCTOS» y todo dato
+  de stock, incluso para `admin`. «En stock» solo vive en `/admin` y muestra la
+  suma de unidades del filtro (`pagination.stockTotal`), no el número de
+  productos; se recalcula al crear un producto y al pulsar `+`/`-` en una
+  tarjeta. El formulario de alta pide la cantidad inicial y la envía en
   `stock`; la edición normal sigue sin tocar stock.
 - 2026-12-12: tras el login, `admin` y `superadmin` aterrizan en `/admin` salvo
   que ya vinieran de una subruta de administración. El login con contraseña y el
   callback OAuth aplican el mismo criterio; un cliente que intenta `/admin`
-  termina en la portada.
+  termina en la portada. `GuestOnly` usa el mismo destino si alguien con sesión
+  abre `/login` o `/register`.
+- 2026-12-12: el fondo de `body` usa `background-attachment: fixed` en ambos
+  temas. Con `cover` y sin fijar, cambiar de idioma modificaba la altura del
+  documento y reescalaba la imagen; ahora queda anclada al viewport.

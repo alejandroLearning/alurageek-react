@@ -19,7 +19,7 @@ const page: ProductListResponse = {
       updatedAt: '2026-12-08T10:00:00.000Z',
     },
   ],
-  pagination: { page: 1, limit: 6, total: 1, totalPages: 1 },
+  pagination: { page: 1, limit: 6, total: 1, stockTotal: 4, totalPages: 1 },
 }
 
 const fetchMock = vi.fn()
@@ -65,6 +65,7 @@ describe('AdminProductsPage', () => {
 
     expect(await screen.findByText('Robot de prueba')).toBeInTheDocument()
     expect(screen.getByText('En stock: 4')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'En stock: 4' })).toBeInTheDocument()
     expect(
       screen.getByRole('button', { name: 'Editar' }),
     ).toBeInTheDocument()
@@ -101,5 +102,6 @@ describe('AdminProductsPage', () => {
     )
 
     expect(await screen.findByText('En stock: 5')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'En stock: 5' })).toBeInTheDocument()
   })
 })

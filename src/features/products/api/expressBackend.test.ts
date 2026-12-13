@@ -36,10 +36,17 @@ function pageResponse(
   total = items.length,
   page = 1,
   limit = 6,
+  stockTotal = items.reduce((sum, item) => sum + item.stock, 0),
 ): ProductListResponse {
   return {
     items,
-    pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
+    pagination: {
+      page,
+      limit,
+      total,
+      stockTotal,
+      totalPages: Math.ceil(total / limit),
+    },
   }
 }
 
@@ -95,7 +102,11 @@ describe('expressBackend.listProducts', () => {
       `${baseUrl}/products?page=2&limit=6`,
       expect.objectContaining({ method: 'GET' }),
     )
-    expect(result).toEqual({ products: [mapped], totalItems: 21 })
+    expect(result).toEqual({
+      products: [mapped],
+      totalItems: 21,
+      stockTotal: 4,
+    })
   })
 })
 
@@ -125,7 +136,11 @@ describe('expressBackend.searchProducts', () => {
       `${baseUrl}/products?search=robot%20azul&limit=48&page=1`,
       expect.objectContaining({ method: 'GET' }),
     )
-    expect(found).toEqual([mapped])
+    expect(found).toEqual({
+      products: [mapped],
+      totalItems: 1,
+      stockTotal: 4,
+    })
   })
 })
 

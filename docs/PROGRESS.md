@@ -19,8 +19,9 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
   rutas privadas y navegación de cuenta.
 - La portada es un catálogo con botón de añadir al carrito; el CRUD vive en
   `/admin`.
-- La portada oculta el título «MIS PRODUCTOS»; el stock (contador y unidades
-  por tarjeta) solo se muestra a admin y superadmin.
+- La portada oculta el título «MIS PRODUCTOS» y todo dato de stock. «En stock»
+  solo existe en `/admin`: muestra la suma de unidades del catálogo y se
+  actualiza al crear un producto y al usar los botones `+`/`-` de cada tarjeta.
 - El header agrupa la cuenta en un menú desplegable (Mi cuenta, Ajustes,
   Administración/Usuarios según rol y Salir). Tras el login, admin y superadmin
   aterrizan en `/admin` y el cliente en la portada.
@@ -388,7 +389,8 @@ Bloque 18d: pruebas E2E con Playwright.
   `src/styles/auth.css`.
 - Rutas:
   - `/`: página principal (formulario y listado de productos).
-  - `/login` y `/register`: solo invitados; con sesión redirigen a `/cuenta`.
+  - `/login` y `/register`: solo invitados; con sesión redirigen a `/cuenta`
+    (o a `/admin` si el rol es `admin`/`superadmin`).
   - `/cuenta`: protegida; sin sesión redirige a `/login` guardando el origen.
   - `*`: página 404.
 - Estado de sesión con TanStack Query (`['auth', 'me']`) y `GET /api/auth/me`:

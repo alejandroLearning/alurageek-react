@@ -23,6 +23,7 @@ export default function HomePage() {
   const {
     products,
     totalItems,
+    stockTotal,
     page,
     setPage,
     search,
@@ -33,7 +34,6 @@ export default function HomePage() {
   } = useProducts()
 
   const listRef = useRef<HTMLUListElement>(null)
-  const canSeeStock = user?.role === 'admin' || user?.role === 'superadmin'
 
   async function handleAdd(product: Product) {
     if (!user) {
@@ -60,6 +60,7 @@ export default function HomePage() {
     <ProductsSection
       products={products}
       totalItems={totalItems}
+      stockTotal={stockTotal}
       page={page}
       onPageChange={setPage}
       search={search}
@@ -74,7 +75,7 @@ export default function HomePage() {
       onAdd={handleAdd}
       listRef={listRef}
       showTitle={false}
-      showStock={canSeeStock}
+      showStock={false}
     />
   )
 }

@@ -44,6 +44,7 @@ describe('GET /api/products', () => {
       page: 1,
       limit: 12,
       total: 25,
+      stockTotal: 125,
       totalPages: 3,
     })
     expect(response.body.items).toHaveLength(12)
@@ -70,6 +71,7 @@ describe('GET /api/products', () => {
       page: 3,
       limit: 10,
       total: 25,
+      stockTotal: 125,
       totalPages: 3,
     })
     expect(response.body.items).toHaveLength(5)
@@ -107,7 +109,13 @@ describe('GET /api/products', () => {
     expect(response.status).toBe(200)
     expect(response.body).toEqual({
       items: [],
-      pagination: { page: 1, limit: 12, total: 0, totalPages: 0 },
+      pagination: {
+        page: 1,
+        limit: 12,
+        total: 0,
+        stockTotal: 0,
+        totalPages: 0,
+      },
     })
   })
 

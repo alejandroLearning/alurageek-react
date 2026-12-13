@@ -6,14 +6,13 @@ import {
   PreferencesProvider,
   type ItemsPerPage,
 } from '@/shared/preferences'
-import { getTotalCount, listProducts, searchProducts } from '../api/productService'
+import { listProducts, searchProducts } from '../api/productService'
 import type { Product } from '../types'
 import { useProducts } from './useProducts'
 
 vi.mock('../api/productService', () => ({
   listProducts: vi.fn(),
   searchProducts: vi.fn(),
-  getTotalCount: vi.fn(),
 }))
 
 /** Cada test usa una caché limpia, sin reintentos y con sus preferencias. */
@@ -34,9 +33,16 @@ function createWrapper(itemsPerPage: ItemsPerPage = 6) {
 }
 
 beforeEach(() => {
-  vi.mocked(listProducts).mockResolvedValue({ products: [], totalItems: 0 })
-  vi.mocked(searchProducts).mockResolvedValue([])
-  vi.mocked(getTotalCount).mockResolvedValue(0)
+  vi.mocked(listProducts).mockResolvedValue({
+    products: [],
+    totalItems: 0,
+    stockTotal: 0,
+  })
+  vi.mocked(searchProducts).mockResolvedValue({
+    products: [],
+    totalItems: 0,
+    stockTotal: 0,
+  })
 })
 
 describe('useProducts', () => {
@@ -44,7 +50,11 @@ describe('useProducts', () => {
     const products: Product[] = [
       { id: '1', name: 'Robot', priceCents: 2500, imageUrl: 'https://x.com/a.png', stock: 4 },
     ]
-    vi.mocked(listProducts).mockResolvedValue({ products, totalItems: 1 })
+    vi.mocked(listProducts).mockResolvedValue({
+      products,
+      totalItems: 1,
+      stockTotal: 4,
+    })
 
     const { result } = renderHook(() => useProducts(), { wrapper: createWrapper() })
 
@@ -55,15 +65,38 @@ describe('useProducts', () => {
     expect(listProducts).toHaveBeenCalledWith(1, 6)
     expect(result.current.products).toEqual(products)
     expect(result.current.totalItems).toBe(1)
+    expect(result.current.stockTotal).toBe(4)
     expect(result.current.error).toBeNull()
+  })
+
+  it('actualiza el stock y el total de unidades sin recargar', async () => {
+    const products: Product[] = [
+      { id: '1', name: 'Robot', priceCents: 2500, imageUrl: 'https://x.com/a.png', stock: 4 },
+    ]
+    vi.mocked(listProducts).mockResolvedValue({
+      products,
+      totalItems: 1,
+      stockTotal: 4,
+    })
+
+    const { result } = renderHook(() => useProducts(), { wrapper: createWrapper() })
+    await waitFor(() => expect(result.current.loading).toBe(false))
+
+    act(() => result.current.applyStock('1', 7))
+
+    await waitFor(() => expect(result.current.products[0].stock).toBe(7))
+    expect(result.current.stockTotal).toBe(7)
   })
 
   it('busca después del debounce y no pagina los resultados', async () => {
     const found: Product[] = [
       { id: '2', name: 'Robot', priceCents: 2500, imageUrl: 'https://x.com/a.png', stock: 4 },
     ]
-    vi.mocked(searchProducts).mockResolvedValue(found)
-    vi.mocked(getTotalCount).mockResolvedValue(9)
+    vi.mocked(searchProducts).mockResolvedValue({
+      products: found,
+      totalItems: 9,
+      stockTotal: 36,
+    })
 
     const { result } = renderHook(() => useProducts(), { wrapper: createWrapper() })
     await waitFor(() => expect(result.current.loading).toBe(false))
@@ -78,6 +111,7 @@ describe('useProducts', () => {
 
     expect(result.current.products).toEqual(found)
     expect(result.current.totalItems).toBe(9)
+    expect(result.current.stockTotal).toBe(36)
   })
 
   it('vuelve a la página 1 al cambiar la búsqueda', async () => {

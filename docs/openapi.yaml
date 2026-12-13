@@ -266,7 +266,7 @@ components:
             $ref: '#/components/schemas/Product'
         pagination:
           type: object
-          required: [page, limit, total, totalPages]
+          required: [page, limit, total, stockTotal, totalPages]
           properties:
             page:
               type: integer
@@ -278,6 +278,10 @@ components:
             total:
               type: integer
               minimum: 0
+            stockTotal:
+              type: integer
+              minimum: 0
+              description: Suma de unidades en stock de todos los productos del filtro.
             totalPages:
               type: integer
               minimum: 0

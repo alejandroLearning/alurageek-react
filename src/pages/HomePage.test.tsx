@@ -18,7 +18,7 @@ const page: ProductListResponse = {
       updatedAt: '2026-12-08T10:00:00.000Z',
     },
   ],
-  pagination: { page: 1, limit: 6, total: 1, totalPages: 1 },
+  pagination: { page: 1, limit: 6, total: 1, stockTotal: 4, totalPages: 1 },
 }
 
 const fetchMock = vi.fn()
@@ -59,7 +59,7 @@ describe('HomePage', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('muestra el stock solo cuando la sesión es de administrador', async () => {
+  it('tampoco muestra el stock a un administrador en la portada', async () => {
     fetchMock.mockImplementation(async (input: unknown) => {
       const url = String(input)
 
@@ -80,7 +80,8 @@ describe('HomePage', () => {
 
     renderWithProviders(<HomePage />)
 
-    expect(await screen.findByText('En stock: 4')).toBeInTheDocument()
+    expect(await screen.findByText('Robot de prueba')).toBeInTheDocument()
+    expect(screen.queryByText(/stock/i)).not.toBeInTheDocument()
     expect(screen.queryByText('MIS PRODUCTOS:')).not.toBeInTheDocument()
   })
 })

@@ -140,7 +140,8 @@ describe('RequireRole', () => {
   })
 })
 
-describe('GuestOnly', () => {  it('lleva a /cuenta si el usuario ya tiene sesión', async () => {
+describe('GuestOnly', () => {
+  it('lleva a /cuenta si el usuario ya tiene sesión', async () => {
     fetchMock.mockResolvedValue(jsonResponse({ user }))
 
     renderWithProviders(
@@ -154,6 +155,27 @@ describe('GuestOnly', () => {  it('lleva a /cuenta si el usuario ya tiene sesió
     )
 
     expect(await screen.findByText('zona privada')).toBeInTheDocument()
+  })
+
+  it.each([
+    ['admin', admin],
+    ['superadmin', superadmin],
+  ])('lleva a /admin si la sesión es de %s', async (_role, sessionUser) => {
+    fetchMock.mockResolvedValue(jsonResponse({ user: sessionUser }))
+
+    renderWithProviders(
+      <Routes>
+        <Route element={<GuestOnly />}>
+          <Route path="/login" element={<p>pantalla de login</p>} />
+        </Route>
+        <Route path="/cuenta" element={<p>zona privada</p>} />
+        <Route path="/admin" element={<p>panel admin</p>} />
+      </Routes>,
+      { initialEntries: ['/login'] },
+    )
+
+    expect(await screen.findByText('panel admin')).toBeInTheDocument()
+    expect(screen.queryByText('zona privada')).not.toBeInTheDocument()
   })
 
   it('deja ver el login cuando no hay sesión', async () => {

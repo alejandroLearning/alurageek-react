@@ -24,8 +24,10 @@ body {
                 url('/img/dark.svg');
     background-color: #f0e9e942;
     background-size: cover;
-    /* background-position: center; */
+    background-position: center;
     background-repeat: no-repeat;
+    /* La imagen queda anclada al viewport: no se mueve al cambiar idioma o scroll. */
+    background-attachment: fixed;
 }
 
 

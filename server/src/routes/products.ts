@@ -36,8 +36,12 @@ productsRouter.get('/', async (req, res) => {
     filter.$or = [{ name: pattern }, { description: pattern }]
   }
 
-  const [total, products] = await Promise.all([
+  const [total, stockAggregate, products] = await Promise.all([
     Product.countDocuments(filter),
+    Product.aggregate<{ stockTotal: number }>([
+      { $match: filter },
+      { $group: { _id: null, stockTotal: { $sum: '$stock' } } },
+    ]),
     Product.find(filter)
       .sort({ createdAt: -1, _id: -1 })
       .skip((page - 1) * limit)
@@ -50,6 +54,7 @@ productsRouter.get('/', async (req, res) => {
       page,
       limit,
       total,
+      stockTotal: stockAggregate[0]?.stockTotal ?? 0,
       totalPages: Math.ceil(total / limit),
     },
   })

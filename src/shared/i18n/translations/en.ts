@@ -44,7 +44,7 @@ export const en: Record<TranslationKey, string> = {
 
   'catalog.title': 'MY PRODUCTS:',
   'catalog.sectionLabel': 'Product catalog',
-  'catalog.stock': 'In stock:',
+  'catalog.stockTotal': 'In stock:',
   'catalog.empty': 'No items found.',
   'catalog.connectionError':
     'Could not connect to the API. Is the API running on port 4000?',

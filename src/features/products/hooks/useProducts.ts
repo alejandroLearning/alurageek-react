@@ -8,12 +8,13 @@ import { SEARCH_DELAY_MS } from '@/shared/config'
 import { useDebounce } from '@/shared/hooks/useDebounce'
 import { useI18n } from '@/shared/i18n'
 import { usePreferences } from '@/shared/preferences'
-import { getTotalCount, listProducts, searchProducts } from '../api/productService'
+import { listProducts, searchProducts } from '../api/productService'
 import type { Product } from '../types'
 
 interface ProductsPageData {
   products: Product[]
   totalItems: number
+  stockTotal: number
 }
 
 /**
@@ -46,11 +47,7 @@ export function useProducts() {
     queryFn: async () => {
       if (isSearching) {
         // Modo búsqueda: todas las coincidencias (hasta 48), sin paginar.
-        const [products, totalItems] = await Promise.all([
-          searchProducts(debouncedSearch),
-          getTotalCount(),
-        ])
-        return { products, totalItems }
+        return searchProducts(debouncedSearch)
       }
 
       return listProducts(page, itemsPerPage)
@@ -99,15 +96,22 @@ export function useProducts() {
         (current) => {
           if (!current) return current
 
-          let changed = false
-          const products = current.products.map((product) => {
-            if (product.id !== id || product.stock === stock) return product
+          const previous = current.products.find(
+            (product) => product.id === id,
+          )
 
-            changed = true
-            return { ...product, stock }
-          })
+          if (!previous || previous.stock === stock) return current
 
-          return changed ? { ...current, products } : current
+          const products = current.products.map((product) =>
+            product.id === id ? { ...product, stock } : product,
+          )
+
+          return {
+            ...current,
+            products,
+            // El contador "En stock" del panel refleja el total de unidades.
+            stockTotal: Math.max(0, current.stockTotal + stock - previous.stock),
+          }
         },
       )
     },
@@ -117,6 +121,7 @@ export function useProducts() {
   return {
     products: data?.products ?? [],
     totalItems: data?.totalItems ?? 0,
+    stockTotal: data?.stockTotal ?? 0,
     page,
     setPage,
     search,
