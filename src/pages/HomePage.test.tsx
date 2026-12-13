@@ -48,6 +48,8 @@ describe('HomePage', () => {
     renderWithProviders(<HomePage />)
 
     expect(await screen.findByText('Robot de prueba')).toBeInTheDocument()
+    expect(screen.queryByText('MIS PRODUCTOS:')).not.toBeInTheDocument()
+    expect(screen.queryByText(/En stock:/)).not.toBeInTheDocument()
     expect(screen.queryByText('AGREGAR PRODUCTO:')).not.toBeInTheDocument()
     expect(
       screen.queryByRole('button', { name: 'Update' }),
@@ -55,5 +57,30 @@ describe('HomePage', () => {
     expect(
       screen.queryByRole('button', { name: 'Delete' }),
     ).not.toBeInTheDocument()
+  })
+
+  it('muestra el stock solo cuando la sesión es de administrador', async () => {
+    fetchMock.mockImplementation(async (input: unknown) => {
+      const url = String(input)
+
+      if (url.includes('/auth/me')) {
+        return jsonResponse({
+          user: {
+            id: '9',
+            email: 'admin@example.com',
+            role: 'admin',
+            createdAt: '2026-12-08T10:00:00.000Z',
+          },
+        })
+      }
+      if (url.includes('/products?')) return jsonResponse(page)
+
+      throw new Error(`fetch inesperado: ${url}`)
+    })
+
+    renderWithProviders(<HomePage />)
+
+    expect(await screen.findByText('En stock: 4')).toBeInTheDocument()
+    expect(screen.queryByText('MIS PRODUCTOS:')).not.toBeInTheDocument()
   })
 })

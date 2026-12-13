@@ -8,8 +8,8 @@ export interface Product {
 
 /**
  * Datos que se envían a la API al crear o actualizar (sin id).
- * El stock es opcional: el alta usa el valor por defecto y la edición normal
- * no lo toca; los botones de la tarjeta lo ajustan con `setProductStock`.
+ * El alta envía el stock que indique el administrador; la edición normal no lo
+ * toca y los botones de la tarjeta lo ajustan con `setProductStock`.
  */
 export interface ProductInput {
   name: string
@@ -23,6 +23,7 @@ export interface ProductFormValues {
   name: string
   price: string
   url: string
+  stock: string
 }
 
 /** A partir de cuántas unidades restantes se avisa en rojo. */

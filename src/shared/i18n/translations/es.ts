@@ -44,6 +44,7 @@ export const es = {
   'footer.credit': 'Desarrollado por Alejandro Corrales M.',
 
   'catalog.title': 'MIS PRODUCTOS:',
+  'catalog.sectionLabel': 'Catálogo de productos',
   'catalog.stock': 'En stock:',
   'catalog.empty': 'No se encontraron elementos.',
   'catalog.connectionError':
@@ -80,6 +81,10 @@ export const es = {
   'productForm.priceLabel': 'Precio del producto',
   'productForm.priceError':
     'Digitar número entero positivo, y menor a 99999.',
+  'productForm.stockPlaceholder': 'Cantidad...',
+  'productForm.stockLabel': 'Cantidad en stock',
+  'productForm.stockError':
+    'Digitar número entero entre 0 y 1000000.',
   'productForm.imagePlaceholder': 'Imagen-URL...',
   'productForm.imageLabel': 'URL de la imagen',
   'productForm.imageError': 'Por favor, introduce una URL válida.',

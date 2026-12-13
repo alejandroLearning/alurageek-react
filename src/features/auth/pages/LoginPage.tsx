@@ -18,11 +18,15 @@ interface LocationState {
   from?: { pathname?: string }
 }
 
+function isAdminPath(path: string): boolean {
+  return path === '/admin' || path.startsWith('/admin/')
+}
+
 /**
- * Tras entrar, vuelve a la ruta de origen si el rol puede verla. Si no venía
- * de ninguna, el administrador aterriza en su panel y el cliente en el
- * catálogo. Un cliente que intentó abrir `/admin` termina en el catálogo, no
- * en un 403 tras el login.
+ * Tras entrar, el administrador aterriza siempre en su panel (salvo que ya
+ * viniera de una ruta de administración). El cliente vuelve a la ruta de origen
+ * o al catálogo; si intentó abrir `/admin`, termina en el catálogo y no en un
+ * 403 tras el login.
  */
 function destinationAfterLogin(
   user: AuthUserDto,
@@ -32,13 +36,11 @@ function destinationAfterLogin(
     from && from.startsWith('/') && !from.startsWith('//') ? from : undefined
   const isAdmin = user.role === 'admin' || user.role === 'superadmin'
 
-  if (!target) return isAdmin ? '/admin' : '/'
+  if (isAdmin) return target && isAdminPath(target) ? target : '/admin'
 
-  if (target.startsWith('/admin') && !isAdmin) {
-    return '/'
-  }
+  if (target && isAdminPath(target)) return '/'
 
-  return target
+  return target ?? '/'
 }
 
 export default function LoginPage() {

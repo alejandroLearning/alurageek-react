@@ -10,6 +10,7 @@ interface ProductCardProps {
   onEdit?: (product: Product) => void
   onDelete?: (id: string) => void
   onStockChange?: (product: Product, delta: number) => void | Promise<void>
+  showStock?: boolean
 }
 
 /**
@@ -26,6 +27,7 @@ export default function ProductCard({
   onEdit,
   onDelete,
   onStockChange,
+  showStock = true,
 }: ProductCardProps) {
   const { name, priceCents, imageUrl, stock } = product
   const { t, locale } = useI18n()
@@ -108,43 +110,45 @@ export default function ProductCard({
           )}
         </section>
 
-        <section className="product-stock">
-          <span
-            className={
-              lowStock
-                ? 'product-stock__value product-stock__value--low'
-                : 'product-stock__value'
-            }
-            title={lowStock ? t('catalog.lowStock') : undefined}
-          >
-            {t('catalog.stockCard', { count: stock })}
-          </span>
-
-          {onStockChange && (
-            <span className="stock-controls">
-              <button
-                type="button"
-                className="stock-button"
-                onClick={() => void handleStockChange(-1)}
-                disabled={isStockPending || stock === 0}
-                aria-label={t('catalog.decreaseStock', { name })}
-                title={t('catalog.decreaseStock', { name })}
-              >
-                <i className="fa-solid fa-minus" aria-hidden="true"></i>
-              </button>
-              <button
-                type="button"
-                className="stock-button"
-                onClick={() => void handleStockChange(1)}
-                disabled={isStockPending}
-                aria-label={t('catalog.increaseStock', { name })}
-                title={t('catalog.increaseStock', { name })}
-              >
-                <i className="fa-solid fa-plus" aria-hidden="true"></i>
-              </button>
+        {(showStock || onStockChange) && (
+          <section className="product-stock">
+            <span
+              className={
+                lowStock
+                  ? 'product-stock__value product-stock__value--low'
+                  : 'product-stock__value'
+              }
+              title={lowStock ? t('catalog.lowStock') : undefined}
+            >
+              {t('catalog.stockCard', { count: stock })}
             </span>
-          )}
-        </section>
+
+            {onStockChange && (
+              <span className="stock-controls">
+                <button
+                  type="button"
+                  className="stock-button"
+                  onClick={() => void handleStockChange(-1)}
+                  disabled={isStockPending || stock === 0}
+                  aria-label={t('catalog.decreaseStock', { name })}
+                  title={t('catalog.decreaseStock', { name })}
+                >
+                  <i className="fa-solid fa-minus" aria-hidden="true"></i>
+                </button>
+                <button
+                  type="button"
+                  className="stock-button"
+                  onClick={() => void handleStockChange(1)}
+                  disabled={isStockPending}
+                  aria-label={t('catalog.increaseStock', { name })}
+                  title={t('catalog.increaseStock', { name })}
+                >
+                  <i className="fa-solid fa-plus" aria-hidden="true"></i>
+                </button>
+              </span>
+            )}
+          </section>
+        )}
       </section>
 
       {isImageOpen && (

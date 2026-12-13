@@ -43,6 +43,7 @@ export const en: Record<TranslationKey, string> = {
   'footer.credit': 'Developed by Alejandro Corrales M.',
 
   'catalog.title': 'MY PRODUCTS:',
+  'catalog.sectionLabel': 'Product catalog',
   'catalog.stock': 'In stock:',
   'catalog.empty': 'No items found.',
   'catalog.connectionError':
@@ -79,6 +80,10 @@ export const en: Record<TranslationKey, string> = {
   'productForm.priceLabel': 'Product price',
   'productForm.priceError':
     'Enter a positive whole number less than 99999.',
+  'productForm.stockPlaceholder': 'Quantity...',
+  'productForm.stockLabel': 'Stock quantity',
+  'productForm.stockError':
+    'Enter a whole number between 0 and 1000000.',
   'productForm.imagePlaceholder': 'Image URL...',
   'productForm.imageLabel': 'Product image URL',
   'productForm.imageError': 'Please enter a valid URL.',

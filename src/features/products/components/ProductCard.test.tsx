@@ -103,6 +103,12 @@ describe('ProductCard', () => {
     )
   })
 
+  it('oculta el stock cuando el rol no puede verlo', () => {
+    render(<ProductCard product={PRODUCT} showStock={false} />)
+
+    expect(screen.queryByText('En stock: 4')).not.toBeInTheDocument()
+  })
+
   it('avisa del cambio de stock con los botones + y -', async () => {
     const user = userEvent.setup()
     const onStockChange = vi.fn()

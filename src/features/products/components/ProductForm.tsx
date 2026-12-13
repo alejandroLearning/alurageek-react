@@ -6,7 +6,7 @@ import { useI18n } from '@/shared/i18n'
 import type { ProductFormValues, ProductInput } from '../types'
 import { validateProductForm } from '../lib/validators'
 
-const EMPTY_FORM: ProductFormValues = { name: '', price: '', url: '' }
+const EMPTY_FORM: ProductFormValues = { name: '', price: '', url: '', stock: '' }
 
 interface ProductFormProps {
   onSubmit: (product: ProductInput) => Promise<boolean>
@@ -30,8 +30,13 @@ export default function ProductForm({ onSubmit, playSound }: ProductFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   const validity = validateProductForm(values)
-  const isFormValid = validity.name && validity.price && validity.url
-  const hasData = values.name.length > 0 || values.price.length > 0 || values.url.length > 0
+  const isFormValid =
+    validity.name && validity.price && validity.url && validity.stock
+  const hasData =
+    values.name.length > 0 ||
+    values.price.length > 0 ||
+    values.url.length > 0 ||
+    values.stock.length > 0
   const canClean = hasData && !isSubmitting
 
   // Devuelve una función que actualiza SOLO el campo indicado, conservando los demás.
@@ -49,6 +54,7 @@ export default function ProductForm({ onSubmit, playSound }: ProductFormProps) {
       name: values.name.trim(),
       priceCents: Math.round(Number(values.price) * 100),
       imageUrl: values.url.trim(),
+      stock: Number(values.stock),
     })
     setIsSubmitting(false)
 
@@ -89,6 +95,18 @@ export default function ProductForm({ onSubmit, playSound }: ProductFormProps) {
         onChange={handleChange('price')}
         isValid={validity.price}
         errorMessage={t('productForm.priceError')}
+      />
+
+      <FormField
+        iconSrc="https://cdn.lordicon.com/bsdkzyjd.json"
+        name="product-stock"
+        placeholder={t('productForm.stockPlaceholder')}
+        label={t('productForm.stockLabel')}
+        inputMode="numeric"
+        value={values.stock}
+        onChange={handleChange('stock')}
+        isValid={validity.stock}
+        errorMessage={t('productForm.stockError')}
       />
 
       <FormField

@@ -391,6 +391,11 @@ input:focus {
         width: 100%;
     }
 
+    /* La marca completa (ALURA_GEEK) debe caber en móvil. */
+    .product-header__title {
+        font-size: 1.1rem;
+    }
+
     .button_pair {
         flex-wrap: wrap;
         justify-content: center;

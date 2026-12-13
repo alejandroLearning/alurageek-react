@@ -10,6 +10,9 @@ interface UpdateProductModalProps {
   onSubmit: (id: string, product: ProductInput) => Promise<boolean>
 }
 
+/** La edición normal no toca el stock; solo reutiliza los tres campos de texto. */
+type EditValues = Omit<ProductFormValues, 'stock'>
+
 /**
  * Modal "ACTUALIZAR PRODUCTO".
  * App.tsx solo lo dibuja mientras hay un producto seleccionado (`{editing && <UpdateProductModal ... />}`),
@@ -18,7 +21,7 @@ interface UpdateProductModalProps {
  */
 export default function UpdateProductModal({ product, onClose, onSubmit }: UpdateProductModalProps) {
   const { t } = useI18n()
-  const [values, setValues] = useState<ProductFormValues>({
+  const [values, setValues] = useState<EditValues>({
     name: product.name,
     price: String(product.priceCents / 100),
     url: product.imageUrl,
@@ -31,7 +34,7 @@ export default function UpdateProductModal({ product, onClose, onSubmit }: Updat
     values.url !== product.imageUrl
 
   const handleChange =
-    (field: keyof ProductFormValues) =>
+    (field: keyof EditValues) =>
     (event: ChangeEvent<HTMLInputElement>): void =>
       setValues((current) => ({ ...current, [field]: event.target.value }))
 

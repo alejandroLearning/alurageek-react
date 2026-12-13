@@ -29,17 +29,26 @@ export function validateUrl(url: string): boolean {
   }
 }
 
+// Unidades iniciales: entero entre 0 y 1000000 (mismo límite que la API).
+export function validateStock(stock: string | number): boolean {
+  if (String(stock).trim() === '') return false
+  const number = Number(stock)
+  return Number.isInteger(number) && number >= 0 && number <= 1_000_000
+}
+
 export interface ProductFormValidity {
   name: boolean
   price: boolean
   url: boolean
+  stock: boolean
 }
 
 /** Valida todo el formulario y devuelve el resultado de cada campo. */
-export function validateProductForm({ name, price, url }: ProductFormValues): ProductFormValidity {
+export function validateProductForm({ name, price, url, stock }: ProductFormValues): ProductFormValidity {
   return {
     name: validateName(name),
     price: validatePrice(price),
     url: validateUrl(url),
+    stock: validateStock(stock),
   }
 }

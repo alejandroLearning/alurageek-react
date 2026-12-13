@@ -99,6 +99,11 @@ function safeReturnTo(value: unknown): string {
   }
 }
 
+/** `/admin` y sus subrutas, sin confundirlas con `/administracion`. */
+function isAdminPath(path: string): boolean {
+  return path === '/admin' || path.startsWith('/admin/')
+}
+
 function redirectError(res: Response, webOrigin: string, reason: string): void {
   const params = new URLSearchParams({ oauth: 'error', reason })
   res.redirect(302, `${webOrigin}${OAUTH_ERROR_PATH}?${params.toString()}`)
@@ -289,7 +294,18 @@ export function createOAuthRouter(
     const { token } = await createSession(user._id)
     res.cookie(SESSION_COOKIE_NAME, token, sessionCookieOptions())
 
-    res.redirect(302, `${webOrigin}${returnTo}`)
+    // Mismo criterio que el login con contraseña: el administrador va a su
+    // panel salvo que ya viniera de una ruta de administración.
+    const isAdmin = user.role === 'admin' || user.role === 'superadmin'
+    const destination = isAdminPath(returnTo)
+      ? isAdmin
+        ? returnTo
+        : '/'
+      : isAdmin
+        ? '/admin'
+        : returnTo
+
+    res.redirect(302, `${webOrigin}${destination}`)
   })
 
   return router

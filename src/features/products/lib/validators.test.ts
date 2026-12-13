@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { validateName, validatePrice, validateProductForm, validateUrl } from './validators'
+import {
+  validateName,
+  validatePrice,
+  validateProductForm,
+  validateStock,
+  validateUrl,
+} from './validators'
 
 describe('validateName', () => {
   it('acepta nombres de 3 a 13 caracteres permitidos', () => {
@@ -34,6 +40,22 @@ describe('validatePrice', () => {
   })
 })
 
+describe('validateStock', () => {
+  it('acepta enteros entre 0 y 1000000', () => {
+    expect(validateStock('0')).toBe(true)
+    expect(validateStock('10')).toBe(true)
+    expect(validateStock('1000000')).toBe(true)
+  })
+
+  it('rechaza vacíos, decimales, negativos y fuera de rango', () => {
+    expect(validateStock('')).toBe(false)
+    expect(validateStock('1.5')).toBe(false)
+    expect(validateStock('-1')).toBe(false)
+    expect(validateStock('1000001')).toBe(false)
+    expect(validateStock('abc')).toBe(false)
+  })
+})
+
 describe('validateUrl', () => {
   it('acepta URLs construibles por el navegador', () => {
     expect(validateUrl('https://example.com/image.png')).toBe(true)
@@ -49,13 +71,26 @@ describe('validateUrl', () => {
 describe('validateProductForm', () => {
   it('devuelve el resultado de cada campo', () => {
     expect(
-      validateProductForm({ name: 'Robot', price: '25', url: 'https://example.com/a.png' }),
-    ).toEqual({ name: true, price: true, url: true })
+      validateProductForm({
+        name: 'Robot',
+        price: '25',
+        url: 'https://example.com/a.png',
+        stock: '10',
+      }),
+    ).toEqual({ name: true, price: true, url: true, stock: true })
 
-    expect(validateProductForm({ name: 'ab', price: 'x', url: 'nope' })).toEqual({
+    expect(
+      validateProductForm({
+        name: 'ab',
+        price: 'x',
+        url: 'nope',
+        stock: '',
+      }),
+    ).toEqual({
       name: false,
       price: false,
       url: false,
+      stock: false,
     })
   })
 })

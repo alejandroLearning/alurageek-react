@@ -170,8 +170,9 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
 - `expressBackend` es el único backend: traduce el DTO de la API al modelo de la
   UI (`name`, `priceCents`, `imageUrl`, `stock`) sin capas temporales.
 - Escritura del frontend conectada: `POST` para crear, `PATCH` para editar y
-  `DELETE` para borrar. El alta usa `stock: 10` por defecto; el formulario no
-  toca stock, pero los botones `+`/`-` de cada tarjeta lo ajustan con `PATCH`.
+  `DELETE` para borrar. El alta pide la cantidad inicial de unidades y la envía
+  como `stock`; la edición normal no toca stock, pero los botones `+`/`-` de
+  cada tarjeta lo ajustan con `PATCH`.
 - Nombres (comparados sin mayúsculas) e imágenes no se repiten: la API responde
   `409 product_name_exists` / `product_image_exists` antes de escribir y la UI
   traduce el motivo.
@@ -351,3 +352,11 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
 - 2026-12-11: la entrega usa la API HTTP de Resend (plan gratuito) mediante
   `fetch`, sin SDK. `Mailer` se inyecta en `createApp`, igual que `PaymentGateway`,
   para que los tests usen un buzón en memoria y nunca salgan a la red.
+- 2026-12-12: el catálogo público oculta el título «MIS PRODUCTOS» y el stock;
+  el contador y las unidades por tarjeta solo se muestran a `admin` y
+  `superadmin`. El formulario de alta pide la cantidad inicial y la envía en
+  `stock`; la edición normal sigue sin tocar stock.
+- 2026-12-12: tras el login, `admin` y `superadmin` aterrizan en `/admin` salvo
+  que ya vinieran de una subruta de administración. El login con contraseña y el
+  callback OAuth aplican el mismo criterio; un cliente que intenta `/admin`
+  termina en la portada.

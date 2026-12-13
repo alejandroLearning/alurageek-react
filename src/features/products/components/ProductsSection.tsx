@@ -29,6 +29,10 @@ interface ProductsSectionProps {
   onDelete?: (id: string) => void
   onStockChange?: (product: Product, delta: number) => void | Promise<void>
   listRef: Ref<HTMLUListElement>
+  /** El catálogo público oculta el título; el panel de administración lo conserva. */
+  showTitle?: boolean
+  /** El stock solo se muestra a admin y superadmin. */
+  showStock?: boolean
 }
 
 /**
@@ -55,6 +59,8 @@ export default function ProductsSection({
   onDelete,
   onStockChange,
   listRef,
+  showTitle = true,
+  showStock = true,
 }: ProductsSectionProps) {
   const { t, language } = useI18n()
   const { itemsPerPage } = usePreferences()
@@ -81,29 +87,39 @@ export default function ProductsSection({
       <h2 className="mensaje__Error-Titulo">{t('catalog.empty')}</h2>
     )
   } else {
-    content = <ProductList products={products} onAdd={onAdd} onEdit={onEdit} onDelete={onDelete} onStockChange={onStockChange} listRef={listRef} />
+    content = <ProductList products={products} onAdd={onAdd} onEdit={onEdit} onDelete={onDelete} onStockChange={onStockChange} showStock={showStock} listRef={listRef} />
   }
 
   return (
-    <section aria-labelledby="product-list-title" className="my-products">
-      <h2 id="product-list-title" className="product-list__title title">
-        {t('catalog.title')}
-      </h2>
+    <section
+      aria-labelledby={showTitle ? 'product-list-title' : undefined}
+      aria-label={showTitle ? undefined : t('catalog.sectionLabel')}
+      className="my-products"
+    >
+      {showTitle && (
+        <h2 id="product-list-title" className="product-list__title title">
+          {t('catalog.title')}
+        </h2>
+      )}
 
-      <div className="toggle-container">
-        <h3 className="stockQuantity">
-          {t('catalog.stock')} <span>{totalItems}</span>
-        </h3>
-        {/* La voz natural actual solo está disponible en español. */}
-        {language === 'es' && (
-          <SpeakerToggle
-            isMuted={isMuted}
-            onToggle={onToggleMute}
-            voiceStatus={voiceStatus}
-            voiceProgress={voiceProgress}
-          />
-        )}
-      </div>
+      {(showStock || language === 'es') && (
+        <div className="toggle-container">
+          {showStock && (
+            <h3 className="stockQuantity">
+              {t('catalog.stock')} <span>{totalItems}</span>
+            </h3>
+          )}
+          {/* La voz natural actual solo está disponible en español. */}
+          {language === 'es' && (
+            <SpeakerToggle
+              isMuted={isMuted}
+              onToggle={onToggleMute}
+              voiceStatus={voiceStatus}
+              voiceProgress={voiceProgress}
+            />
+          )}
+        </div>
+      )}
 
       <ProductSearch value={search} onChange={onSearchChange} />
 

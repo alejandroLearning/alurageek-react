@@ -8,6 +8,7 @@ type User = ReturnType<typeof userEvent.setup>
 async function fillValidForm(user: User) {
   await user.type(screen.getByLabelText('Nombre del producto'), 'Robot')
   await user.type(screen.getByLabelText('Precio del producto'), '25')
+  await user.type(screen.getByLabelText('Cantidad en stock'), '7')
   await user.type(screen.getByLabelText('URL de la imagen'), 'https://example.com/a.png')
 }
 
@@ -22,6 +23,25 @@ describe('ProductForm', () => {
     await fillValidForm(user)
 
     expect(submit).toBeEnabled()
+  })
+
+  it('exige indicar cuántas unidades se agregan', async () => {
+    const user = userEvent.setup()
+    render(<ProductForm onSubmit={vi.fn()} playSound={vi.fn()} />)
+
+    await user.type(screen.getByLabelText('Nombre del producto'), 'Robot')
+    await user.type(screen.getByLabelText('Precio del producto'), '25')
+    await user.type(screen.getByLabelText('URL de la imagen'), 'https://example.com/a.png')
+
+    expect(
+      screen.getByRole('button', { name: 'Enviar producto' }),
+    ).toBeDisabled()
+
+    await user.type(screen.getByLabelText('Cantidad en stock'), '4')
+
+    expect(
+      screen.getByRole('button', { name: 'Enviar producto' }),
+    ).toBeEnabled()
   })
 
   it('mantiene deshabilitado Limpiar y no suena si no hay datos', async () => {
@@ -71,11 +91,13 @@ describe('ProductForm', () => {
         name: 'Robot',
         priceCents: 2500,
         imageUrl: 'https://example.com/a.png',
+        stock: 7,
       }),
     )
 
     await waitFor(() => expect(screen.getByLabelText('Nombre del producto')).toHaveValue(''))
     expect(screen.getByLabelText('Precio del producto')).toHaveValue('')
+    expect(screen.getByLabelText('Cantidad en stock')).toHaveValue('')
     expect(screen.getByLabelText('URL de la imagen')).toHaveValue('')
   })
 

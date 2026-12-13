@@ -210,6 +210,34 @@ describe('LoginPage', () => {
     expect(await screen.findByText('panel admin')).toBeInTheDocument()
   })
 
+  it('manda al admin a /admin aunque viniera de una ruta pública', async () => {
+    stub('/auth/login', { body: { user: adminUser } })
+
+    const userEventApi = userEvent.setup()
+    renderWithProviders(
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/admin" element={<p>panel admin</p>} />
+        <Route path="/carrito" element={<p>carrito</p>} />
+        <Route path="/" element={<p>inicio</p>} />
+      </Routes>,
+      {
+        initialEntries: [
+          { pathname: '/login', state: { from: { pathname: '/carrito' } } },
+        ],
+      },
+    )
+
+    await userEventApi.type(screen.getByLabelText('Email'), 'admin@example.com')
+    await userEventApi.type(
+      screen.getByLabelText('Contraseña'),
+      'correct horse battery staple',
+    )
+    await userEventApi.click(screen.getByRole('button', { name: 'Ingresar' }))
+
+    expect(await screen.findByText('panel admin')).toBeInTheDocument()
+  })
+
   it('manda al admin a /admin si no venía de otra ruta', async () => {
     stub('/auth/login', { body: { user: adminUser } })
 

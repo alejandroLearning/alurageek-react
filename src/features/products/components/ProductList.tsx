@@ -9,6 +9,7 @@ interface ProductListProps {
   onDelete?: (id: string) => void
   onStockChange?: (product: Product, delta: number) => void | Promise<void>
   listRef: Ref<HTMLUListElement>
+  showStock?: boolean
 }
 
 /**
@@ -16,7 +17,7 @@ interface ProductListProps {
  * `key` le permite a React identificar cada elemento y actualizar solo lo que cambió.
  * `listRef` deja que App.tsx haga scroll hasta esta lista después de agregar un producto.
  */
-export default function ProductList({ products, onAdd, onEdit, onDelete, onStockChange, listRef }: ProductListProps) {
+export default function ProductList({ products, onAdd, onEdit, onDelete, onStockChange, listRef, showStock }: ProductListProps) {
   return (
     <ul className="product-list" id="product-list" ref={listRef}>
       {products.map((product) => (
@@ -27,6 +28,7 @@ export default function ProductList({ products, onAdd, onEdit, onDelete, onStock
           onEdit={onEdit}
           onDelete={onDelete}
           onStockChange={onStockChange}
+          showStock={showStock}
         />
       ))}
     </ul>

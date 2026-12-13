@@ -321,6 +321,26 @@ describe('GET /api/auth/oauth/:provider/callback', () => {
     })
   })
 
+  it('manda al administrador a /admin tras el callback OAuth', async () => {
+    await User.create({
+      email: 'admin@example.com',
+      googleId: 'google-admin',
+      role: 'admin',
+      emailVerifiedAt: new Date(),
+    })
+    mockGoogle({
+      sub: 'google-admin',
+      email: 'admin@example.com',
+      email_verified: true,
+    })
+    const { state, cookie } = await begin('google', '/')
+
+    const response = await callback('google', state, cookie)
+
+    expect(response.status).toBe(302)
+    expect(response.headers.location).toBe(`${WEB_ORIGIN}/admin`)
+  })
+
   it('crea la cuenta con Yahoo usando el email normalizado', async () => {
     mockYahoo({ sub: 'yahoo-1', email: 'Ana@Example.com', email_verified: true })
     const { state, cookie } = await begin('yahoo')

@@ -33,6 +33,7 @@ export default function HomePage() {
   } = useProducts()
 
   const listRef = useRef<HTMLUListElement>(null)
+  const canSeeStock = user?.role === 'admin' || user?.role === 'superadmin'
 
   async function handleAdd(product: Product) {
     if (!user) {
@@ -72,6 +73,8 @@ export default function HomePage() {
       voiceProgress={voiceProgress}
       onAdd={handleAdd}
       listRef={listRef}
+      showTitle={false}
+      showStock={canSeeStock}
     />
   )
 }

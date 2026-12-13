@@ -58,6 +58,7 @@ describe('AdminProductsPage', () => {
     )
 
     expect(screen.getByText('AGREGAR PRODUCTO:')).toBeInTheDocument()
+    expect(screen.getByLabelText('Cantidad en stock')).toBeInTheDocument()
     expect(
       screen.getByRole('button', { name: 'Cerrar formulario' }),
     ).toBeInTheDocument()
