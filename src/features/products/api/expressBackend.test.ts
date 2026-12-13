@@ -22,6 +22,7 @@ const mapped = {
   name: 'Robot',
   priceCents: 2599,
   imageUrl: 'https://example.com/robot.png',
+  stock: 4,
 }
 
 const input: ProductInput = {

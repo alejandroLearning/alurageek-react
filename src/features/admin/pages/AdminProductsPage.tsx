@@ -12,8 +12,8 @@ import { useI18n } from '@/shared/i18n'
 
 /**
  * Panel de administración de productos.
- * Repite la experiencia de la portada original (alta, edición y borrado), pero
- * solo se renderiza dentro de `RequireRole`.
+ * El alta vive en un panel plegable para que el catálogo mande en la pantalla;
+ * la edición y el borrado se hacen desde cada tarjeta.
  */
 export default function AdminProductsPage() {
   const { t } = useI18n()
@@ -31,25 +31,32 @@ export default function AdminProductsPage() {
     loading,
     error,
     reload,
+    applyStock,
   } = useProducts()
 
-  const { addProduct, editProduct, removeProduct } = useProductActions({
-    reload,
-    playSound,
-    speak,
-  })
+  const { addProduct, editProduct, removeProduct, adjustStock } =
+    useProductActions({
+      reload,
+      applyStock,
+      playSound,
+      speak,
+    })
 
   const [editingProduct, setEditingProduct] = useState<Product | null>(null)
+  const [isFormOpen, setIsFormOpen] = useState(false)
   const listRef = useRef<HTMLUListElement>(null)
 
   async function handleAdd(productData: ProductInput): Promise<boolean> {
     const wasCreated = await addProduct(productData)
+
     if (wasCreated) {
+      setIsFormOpen(false)
       setTimeout(
         () => listRef.current?.scrollIntoView({ behavior: 'smooth' }),
-        2000,
+        400,
       )
     }
+
     return wasCreated
   }
 
@@ -60,9 +67,29 @@ export default function AdminProductsPage() {
         <p className="admin-text">{t('adminProducts.text')}</p>
       </header>
 
-      <ProductForm onSubmit={handleAdd} playSound={playSound} />
+      <div className="admin-toolbar">
+        <button
+          type="button"
+          className="admin-add-button"
+          onClick={() => setIsFormOpen((open) => !open)}
+          aria-expanded={isFormOpen}
+          aria-controls="admin-product-form"
+        >
+          <i
+            className={isFormOpen ? 'fa-solid fa-xmark' : 'fa-solid fa-plus'}
+            aria-hidden="true"
+          ></i>{' '}
+          {isFormOpen
+            ? t('adminProducts.closeForm')
+            : t('adminProducts.add')}
+        </button>
+      </div>
 
-      <div className="main-divider"></div>
+      {isFormOpen && (
+        <div className="admin-form-panel" id="admin-product-form">
+          <ProductForm onSubmit={handleAdd} playSound={playSound} />
+        </div>
+      )}
 
       <ProductsSection
         products={products}
@@ -80,6 +107,7 @@ export default function AdminProductsPage() {
         voiceProgress={voiceProgress}
         onEdit={setEditingProduct}
         onDelete={removeProduct}
+        onStockChange={adjustStock}
         listRef={listRef}
       />
 

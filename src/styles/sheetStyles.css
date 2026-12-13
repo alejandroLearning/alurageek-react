@@ -179,8 +179,9 @@ input:focus {
 
 
 .product-list {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
     align-items: stretch;
     width: 100%;
     gap: 1rem;
@@ -189,10 +190,10 @@ input:focus {
 .product-list__item {
     display: flex;
     flex-direction: column;
-    width: 100%;
-    max-width: 20rem;
+    flex: 1 1 18rem;
+    max-width: 24rem;
+    min-width: 0;
     height: auto;
-    justify-self: center;
     overflow: hidden;
     box-shadow: -0.3125rem 0.375rem 0.20625rem 0 #00000040;
     border-radius: 0.625rem;
@@ -279,32 +280,110 @@ input:focus {
     margin-left: auto;
 }
 
-/* Tablet y superior: la lista pasa a mostrar al menos dos columnas y las cards
-   aprovechan todo el ancho de su celda. */
-@media (min-width: 30rem) {
-    .product-list {
-        grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
-    }
-
-    .product-list__item {
-        max-width: none;
-    }
+.product-list__price {
+    font-weight: 600;
+    color: #ffffff;
 }
 
-/* Escritorio: el catálogo ocupa todo el ancho. `auto-fit` colapsa la columna
-   que queda vacía cuando la página no llena la fila, así las tarjetas se
-   reparten por igual en vez de dejar un hueco a la derecha. */
-@media (min-width: 834px) {
-    .main:not(.main--admin-products) .product-list {
-        grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
-    }
+.card-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
 }
 
-/* Móvil: menos padding lateral y campos a todo el ancho para que nada desborde. */
+/* Editar y borrar: siempre visibles, también cuando el icono animado no carga. */
+.update-button,
+.delete-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border: 0.0625rem solid #ffffff2e;
+    border-radius: 0.45rem;
+    background-color: #ffffff17;
+    color: #ffd7e2;
+    cursor: pointer;
+    font-size: 0.9rem;
+    line-height: 1;
+    transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.update-button:hover {
+    background-color: #9ff3ef2e;
+    color: #ffffff;
+    transform: translateY(-0.075rem);
+}
+
+.delete-button:hover {
+    background-color: #ff4d6d33;
+    color: #ffd7e2;
+    transform: translateY(-0.075rem);
+}
+
+.update-button:focus-visible,
+.delete-button:focus-visible,
+.stock-button:focus-visible {
+    outline: 0.125rem solid #9ff3ef;
+    outline-offset: 0.15rem;
+}
+
+.product-stock {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-height: 1.9rem;
+    color: #e6d9e4;
+    font-size: 0.8rem;
+}
+
+.product-stock__value--low {
+    color: #ff8aa1;
+    font-weight: 700;
+}
+
+.stock-controls {
+    display: inline-flex;
+    flex-shrink: 0;
+    gap: 0.3rem;
+}
+
+.stock-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    border: 0.0625rem solid #ffffff2e;
+    border-radius: 0.45rem;
+    background-color: #ffffff17;
+    color: #ffffff;
+    cursor: pointer;
+    font-size: 0.78rem;
+    line-height: 1;
+    transition: background-color 0.15s ease;
+}
+
+.stock-button:hover:not(:disabled) {
+    background-color: #9ff3ef2e;
+}
+
+.stock-button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+/* En pantallas estrechas la tarjeta ocupa el ancho disponible. */
 @media (max-width: 29.99rem) {
     .product-form,
     .my-products {
         padding: 1.5rem 1rem;
+    }
+
+    .product-list__item {
+        flex-basis: 100%;
+        max-width: 24rem;
     }
 
     .input-container,
@@ -438,23 +517,6 @@ input:focus {
 
 
 @media (min-width: 834px) {
-    /* Solo la administración de productos conserva formulario + listado en dos
-       columnas. La portada y el resto de rutas usan el ancho completo. */
-    .main--admin-products {
-        flex-direction: row-reverse;
-        justify-content: space-between;
-        gap: 0.5rem;
-    }
-
-    .main--admin-products .product-form {
-        width: 46%;
-    }
-
-    .main--admin-products .my-products {
-        width: 54%;
-        overflow-y: auto;
-    }
-
     .button_pair {
         justify-content: center;
     }

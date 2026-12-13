@@ -168,10 +168,13 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
 - Frontend con TanStack Query: `useProducts` cachea por `['products', { page, search }]`
   y conserva la página anterior mientras carga la siguiente.
 - `expressBackend` es el único backend: traduce el DTO de la API al modelo de la
-  UI (`name`, `priceCents`, `imageUrl`) sin capas temporales.
+  UI (`name`, `priceCents`, `imageUrl`, `stock`) sin capas temporales.
 - Escritura del frontend conectada: `POST` para crear, `PATCH` para editar y
-  `DELETE` para borrar. Los productos nuevos llevan `stock: 10` por defecto
-  hasta que el formulario edite stock en un bloque posterior.
+  `DELETE` para borrar. El alta usa `stock: 10` por defecto; el formulario no
+  toca stock, pero los botones `+`/`-` de cada tarjeta lo ajustan con `PATCH`.
+- Nombres (comparados sin mayúsculas) e imágenes no se repiten: la API responde
+  `409 product_name_exists` / `product_image_exists` antes de escribir y la UI
+  traduce el motivo.
 - Alias `@shared` para tipos compartidos; los imports son `import type` para no
   incluir Zod en el bundle del navegador.
 - Configuración de despliegue preparada: `render.yaml`, `vercel.json`, proxy

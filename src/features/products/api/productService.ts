@@ -11,4 +11,5 @@ export const getTotalCount = expressBackend.getTotalCount
 export const searchProducts = expressBackend.searchProducts
 export const createProduct = expressBackend.createProduct
 export const updateProduct = expressBackend.updateProduct
+export const setProductStock = expressBackend.setProductStock
 export const deleteProduct = expressBackend.deleteProduct

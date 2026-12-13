@@ -42,7 +42,7 @@ describe('Header', () => {
     ).toBeInTheDocument()
   })
 
-  it('muestra el email y cierra la sesión', async () => {
+  it('muestra el email y cierra la sesión desde el menú', async () => {
     fetchMock
       .mockResolvedValueOnce(jsonResponse({ user }))
       .mockResolvedValueOnce(emptyResponse())
@@ -52,6 +52,11 @@ describe('Header', () => {
 
     expect(await screen.findByText(user.email)).toBeInTheDocument()
 
+    await userEventApi.click(
+      screen.getByRole('button', {
+        name: `Menú de la cuenta de ${user.email}`,
+      }),
+    )
     await userEventApi.click(screen.getByRole('button', { name: 'Salir' }))
 
     expect(
@@ -67,12 +72,80 @@ describe('Header', () => {
     )
   })
 
+  it('abre el menú con Mi cuenta y Ajustes para un cliente', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ user }))
+
+    const userEventApi = userEvent.setup()
+    renderWithProviders(<Header />)
+
+    await userEventApi.click(
+      await screen.findByRole('button', {
+        name: `Menú de la cuenta de ${user.email}`,
+      }),
+    )
+
+    expect(screen.getByRole('link', { name: 'Mi cuenta' })).toHaveAttribute(
+      'href',
+      '/cuenta',
+    )
+    expect(screen.getByRole('link', { name: 'Ajustes' })).toHaveAttribute(
+      'href',
+      '/preferencias',
+    )
+  })
+
+  it('cierra el menú con Escape y devuelve el foco al botón', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ user }))
+
+    const userEventApi = userEvent.setup()
+    renderWithProviders(<Header />)
+
+    const trigger = await screen.findByRole('button', {
+      name: `Menú de la cuenta de ${user.email}`,
+    })
+    await userEventApi.click(trigger)
+    expect(screen.getByRole('link', { name: 'Mi cuenta' })).toBeInTheDocument()
+
+    await userEventApi.keyboard('{Escape}')
+
+    expect(
+      screen.queryByRole('link', { name: 'Mi cuenta' }),
+    ).not.toBeInTheDocument()
+    expect(trigger).toHaveFocus()
+  })
+
+  it('cierra el menú al hacer clic fuera', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ user }))
+
+    const userEventApi = userEvent.setup()
+    renderWithProviders(<Header />)
+
+    await userEventApi.click(
+      await screen.findByRole('button', {
+        name: `Menú de la cuenta de ${user.email}`,
+      }),
+    )
+    expect(screen.getByRole('link', { name: 'Mi cuenta' })).toBeInTheDocument()
+
+    await userEventApi.click(document.body)
+
+    expect(
+      screen.queryByRole('link', { name: 'Mi cuenta' }),
+    ).not.toBeInTheDocument()
+  })
+
   it('no muestra enlaces de administración a un cliente', async () => {
     fetchMock.mockResolvedValue(jsonResponse({ user }))
 
+    const userEventApi = userEvent.setup()
     renderWithProviders(<Header />)
 
-    expect(await screen.findByText(user.email)).toBeInTheDocument()
+    await userEventApi.click(
+      await screen.findByRole('button', {
+        name: `Menú de la cuenta de ${user.email}`,
+      }),
+    )
+
     expect(
       screen.queryByRole('link', { name: 'Administración' }),
     ).not.toBeInTheDocument()
@@ -105,10 +178,17 @@ describe('Header', () => {
   it('muestra Administración a un admin, sin Usuarios', async () => {
     fetchMock.mockResolvedValue(jsonResponse({ user: admin }))
 
+    const userEventApi = userEvent.setup()
     renderWithProviders(<Header />)
 
+    await userEventApi.click(
+      await screen.findByRole('button', {
+        name: `Menú de la cuenta de ${admin.email}`,
+      }),
+    )
+
     expect(
-      await screen.findByRole('link', { name: 'Administración' }),
+      screen.getByRole('link', { name: 'Administración' }),
     ).toHaveAttribute('href', '/admin')
     expect(
       screen.queryByRole('link', { name: 'Usuarios' }),
@@ -118,10 +198,17 @@ describe('Header', () => {
   it('muestra también Usuarios a un superadmin', async () => {
     fetchMock.mockResolvedValue(jsonResponse({ user: superadmin }))
 
+    const userEventApi = userEvent.setup()
     renderWithProviders(<Header />)
 
+    await userEventApi.click(
+      await screen.findByRole('button', {
+        name: `Menú de la cuenta de ${superadmin.email}`,
+      }),
+    )
+
     expect(
-      await screen.findByRole('link', { name: 'Usuarios' }),
+      screen.getByRole('link', { name: 'Usuarios' }),
     ).toHaveAttribute('href', '/admin/usuarios')
   })
 })

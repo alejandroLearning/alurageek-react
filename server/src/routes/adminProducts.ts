@@ -13,11 +13,53 @@ import { sendInvalidBody } from './helpers'
  */
 export const adminProductsRouter = Router()
 
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+/**
+ * El nombre se compara sin distinguir mayúsculas y sin espacios sobrantes;
+ * la URL debe ser exactamente la misma. Se ignora el propio producto al editar.
+ */
+async function findDuplicate(
+  fields: { name?: string; imageUrl?: string },
+  excludeId?: string,
+): Promise<'product_name_exists' | 'product_image_exists' | null> {
+  const filter = excludeId ? { _id: { $ne: excludeId } } : {}
+
+  if (fields.name) {
+    const sameName = await Product.exists({
+      ...filter,
+      name: { $regex: `^${escapeRegExp(fields.name)}$`, $options: 'i' },
+    })
+
+    if (sameName) return 'product_name_exists'
+  }
+
+  if (fields.imageUrl) {
+    const sameImage = await Product.exists({
+      ...filter,
+      imageUrl: fields.imageUrl,
+    })
+
+    if (sameImage) return 'product_image_exists'
+  }
+
+  return null
+}
+
 adminProductsRouter.post('/', async (req, res) => {
   const parsed = productInputSchema.safeParse(req.body)
 
   if (!parsed.success) {
     sendInvalidBody(res, parsed.error)
+    return
+  }
+
+  const duplicate = await findDuplicate(parsed.data)
+
+  if (duplicate) {
+    res.status(409).json({ error: duplicate })
     return
   }
 
@@ -39,6 +81,13 @@ adminProductsRouter.put('/:id', async (req, res) => {
 
   if (!parsed.success) {
     sendInvalidBody(res, parsed.error)
+    return
+  }
+
+  const duplicate = await findDuplicate(parsed.data, req.params.id)
+
+  if (duplicate) {
+    res.status(409).json({ error: duplicate })
     return
   }
 
@@ -65,6 +114,13 @@ adminProductsRouter.patch('/:id', async (req, res) => {
 
   if (!parsed.success) {
     sendInvalidBody(res, parsed.error)
+    return
+  }
+
+  const duplicate = await findDuplicate(parsed.data, req.params.id)
+
+  if (duplicate) {
+    res.status(409).json({ error: duplicate })
     return
   }
 

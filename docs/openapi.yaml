@@ -1296,6 +1296,19 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '409':
+          description: Ya existe otro producto con ese nombre o esa imagen.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                nombre:
+                  value:
+                    error: product_name_exists
+                imagen:
+                  value:
+                    error: product_image_exists
 
   /api/admin/products/{id}:
     put:
@@ -1327,6 +1340,19 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          description: Ya existe otro producto con ese nombre o esa imagen.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                nombre:
+                  value:
+                    error: product_name_exists
+                imagen:
+                  value:
+                    error: product_image_exists
     patch:
       operationId: updateProduct
       tags: [Admin]
@@ -1356,6 +1382,19 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          description: Ya existe otro producto con ese nombre o esa imagen.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                nombre:
+                  value:
+                    error: product_name_exists
+                imagen:
+                  value:
+                    error: product_image_exists
     delete:
       operationId: deleteProduct
       tags: [Admin]

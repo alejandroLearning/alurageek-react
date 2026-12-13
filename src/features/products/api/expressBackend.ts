@@ -15,6 +15,7 @@ export function toProduct(dto: ProductDto): Product {
     name: dto.name,
     priceCents: dto.priceCents,
     imageUrl: dto.imageUrl,
+    stock: dto.stock,
   }
 }
 
@@ -64,7 +65,7 @@ export function createExpressBackend(baseUrl: string) {
         body: {
           ...input,
           description: '',
-          stock: DEFAULT_STOCK,
+          stock: input.stock ?? DEFAULT_STOCK,
         },
       })
 
@@ -82,6 +83,19 @@ export function createExpressBackend(baseUrl: string) {
         {
           method: 'PATCH',
           body: input,
+        },
+      )
+
+      return toProduct(dto)
+    },
+
+    setProductStock: async (id: string, stock: number): Promise<Product> => {
+      const dto = await requestJson<ProductDto>(
+        baseUrl,
+        `/admin/products/${id}`,
+        {
+          method: 'PATCH',
+          body: { stock },
         },
       )
 

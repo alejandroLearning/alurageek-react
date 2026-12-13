@@ -159,3 +159,49 @@
         max-width: 12rem;
     }
 }
+
+/* ===== Administración de productos ===== */
+
+.admin-toolbar {
+    display: flex;
+    justify-content: center;
+    padding: 1.5rem 1.25rem 0;
+}
+
+.admin-add-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.9rem;
+    padding: 0 1.35rem;
+    border: 0;
+    border-radius: 0.65rem;
+    background-image: linear-gradient(135deg, #0e9390, #5d5fc4);
+    color: #ffffff;
+    cursor: pointer;
+    font: var(--font-weight-semibold) 0.9rem var(--font-family-ibm-plex);
+    box-shadow: #00000066 0.35rem 0.45rem 0.9rem;
+    transition: filter 0.15s ease, transform 0.15s ease;
+}
+
+.admin-add-button:hover {
+    filter: brightness(1.12);
+    transform: translateY(-0.075rem);
+}
+
+.admin-add-button:focus-visible {
+    outline: 0.125rem solid #9ff3ef;
+    outline-offset: 0.15rem;
+}
+
+.admin-form-panel {
+    width: min(100%, 34rem);
+    margin: 1.25rem auto 0;
+    padding: 0 1.25rem;
+}
+
+@media (max-width: 29.99rem) {
+    .admin-form-panel {
+        padding: 0;
+    }
+}

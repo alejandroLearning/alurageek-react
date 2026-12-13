@@ -35,17 +35,95 @@
     color: #ffffff;
 }
 
-.header__user {
+/* Menú de cuenta: el correo es el disparador del desplegable. */
+.header__account {
+    position: relative;
+    display: inline-flex;
+}
+
+.header__account-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
     max-width: 16rem;
+    padding: 0.45rem 0.65rem;
+    border: 0;
+    border-radius: 0.45rem;
+    background-color: transparent;
+    color: #9ff3ef;
+    cursor: pointer;
+    font: var(--font-weight-semibold) 0.75rem var(--font-family-ibm-plex);
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.header__account-button:hover,
+.header__account-button[aria-expanded='true'] {
+    background-color: #ffffff26;
+    color: #ffffff;
+}
+
+.header__account-email {
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    color: #9ff3ef;
-    font-size: 0.75rem;
 }
 
-.header__user:hover {
-    text-decoration: underline;
+.header__account-chevron {
+    flex-shrink: 0;
+    font-size: 0.6rem;
+}
+
+.header__menu {
+    position: absolute;
+    top: calc(100% + 0.45rem);
+    right: 0;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    min-width: 12rem;
+    max-width: min(20rem, calc(100vw - 2rem));
+    padding: 0.4rem;
+    border: 0.0625rem solid #ffffff26;
+    border-radius: 0.7rem;
+    background-color: #2a1830f2;
+    box-shadow: #00000080 0.4rem 0.6rem 1.2rem;
+}
+
+.header__menu-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.55rem 0.65rem;
+    border: 0;
+    border-radius: 0.45rem;
+    background-color: transparent;
+    color: #f4eaf3;
+    cursor: pointer;
+    font: var(--font-weight-medium) 0.8rem var(--font-family-ibm-plex);
+    text-align: left;
+}
+
+.header__menu-item:hover {
+    background-color: #ffffff1f;
+    color: #ffffff;
+}
+
+.header__menu-item--danger {
+    color: #ffb3c1;
+}
+
+.header__menu-item--danger:hover {
+    background-color: #ff4d6d26;
+    color: #ffffff;
+}
+
+.header__menu-separator {
+    height: 0.0625rem;
+    margin: 0.3rem 0.35rem;
+    border: 0;
+    background-color: #ffffff1f;
 }
 
 .header__button {

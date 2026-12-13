@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import ProductCard from './ProductCard'
@@ -8,6 +8,7 @@ const PRODUCT = {
   name: 'Robot',
   priceCents: 2500,
   imageUrl: 'https://example.com/robot.png',
+  stock: 4,
 }
 
 describe('ProductCard', () => {
@@ -84,6 +85,76 @@ describe('ProductCard', () => {
     )
 
     expect(onAdd).toHaveBeenCalledWith(PRODUCT)
+  })
+
+  it('muestra el stock y lo resalta cuando quedan pocas unidades', () => {
+    const { rerender } = render(
+      <ProductCard product={{ ...PRODUCT, stock: 3 }} />,
+    )
+
+    expect(screen.getByText('En stock: 3')).toHaveClass(
+      'product-stock__value--low',
+    )
+
+    rerender(<ProductCard product={{ ...PRODUCT, stock: 8 }} />)
+
+    expect(screen.getByText('En stock: 8')).not.toHaveClass(
+      'product-stock__value--low',
+    )
+  })
+
+  it('avisa del cambio de stock con los botones + y -', async () => {
+    const user = userEvent.setup()
+    const onStockChange = vi.fn()
+    render(
+      <ProductCard product={PRODUCT} onStockChange={onStockChange} />,
+    )
+
+    await user.click(
+      screen.getByRole('button', { name: 'Reducir el stock de Robot' }),
+    )
+    await user.click(
+      screen.getByRole('button', { name: 'Aumentar el stock de Robot' }),
+    )
+
+    expect(onStockChange).toHaveBeenNthCalledWith(1, PRODUCT, -1)
+    expect(onStockChange).toHaveBeenNthCalledWith(2, PRODUCT, 1)
+  })
+
+  it('deshabilita el botón de restar cuando no hay stock', () => {
+    render(
+      <ProductCard
+        product={{ ...PRODUCT, stock: 0 }}
+        onStockChange={vi.fn()}
+      />,
+    )
+
+    expect(
+      screen.getByRole('button', { name: 'Reducir el stock de Robot' }),
+    ).toBeDisabled()
+  })
+
+  it('deshabilita los botones mientras se guarda el stock', async () => {
+    const user = userEvent.setup()
+    let resolveRequest: (() => void) | undefined
+    const onStockChange = vi.fn(
+      () => new Promise<void>((resolve) => {
+        resolveRequest = resolve
+      }),
+    )
+    render(
+      <ProductCard product={PRODUCT} onStockChange={onStockChange} />,
+    )
+
+    const increase = screen.getByRole('button', {
+      name: 'Aumentar el stock de Robot',
+    })
+    await user.click(increase)
+
+    expect(increase).toBeDisabled()
+
+    resolveRequest?.()
+    await waitFor(() => expect(increase).toBeEnabled())
   })
 
   it('cierra la imagen ampliada al hacer clic en el fondo', async () => {

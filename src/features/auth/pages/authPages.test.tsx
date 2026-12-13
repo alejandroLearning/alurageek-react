@@ -210,6 +210,29 @@ describe('LoginPage', () => {
     expect(await screen.findByText('panel admin')).toBeInTheDocument()
   })
 
+  it('manda al admin a /admin si no venía de otra ruta', async () => {
+    stub('/auth/login', { body: { user: adminUser } })
+
+    const userEventApi = userEvent.setup()
+    renderWithProviders(
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/admin" element={<p>panel admin</p>} />
+        <Route path="/" element={<p>inicio</p>} />
+      </Routes>,
+      { initialEntries: ['/login'] },
+    )
+
+    await userEventApi.type(screen.getByLabelText('Email'), 'admin@example.com')
+    await userEventApi.type(
+      screen.getByLabelText('Contraseña'),
+      'correct horse battery staple',
+    )
+    await userEventApi.click(screen.getByRole('button', { name: 'Ingresar' }))
+
+    expect(await screen.findByText('panel admin')).toBeInTheDocument()
+  })
+
   it('no manda a un cliente a /admin aunque lo intentara', async () => {
     stub('/auth/login', { body: { user } })
 

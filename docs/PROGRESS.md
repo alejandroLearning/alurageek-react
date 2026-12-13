@@ -19,6 +19,14 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
   rutas privadas y navegación de cuenta.
 - La portada es un catálogo con botón de añadir al carrito; el CRUD vive en
   `/admin`.
+- El header agrupa la cuenta en un menú desplegable (Mi cuenta, Ajustes,
+  Administración/Usuarios según rol y Salir). Tras el login, admin y superadmin
+  aterrizan en `/admin` y el cliente en la portada.
+- `/admin` esconde el alta tras «Agregar producto», deja visibles editar y
+  borrar, y permite subir o bajar el stock desde cada tarjeta. Con 3 unidades o
+  menos el stock se resalta en rojo.
+- La API rechaza con `409 product_name_exists` / `product_image_exists` los
+  nombres (sin distinguir mayúsculas) o las imágenes repetidas.
 - La app lee y escribe productos únicamente contra la API Express.
 - `json-server`, mockAPI y el despliegue a GitHub Pages se retiraron del proyecto.
 - Los campos de producto son `name`, `priceCents` e `imageUrl` en toda la UI.

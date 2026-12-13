@@ -1,12 +1,19 @@
 import { useCallback } from 'react'
 import type { SoundName } from '@/shared/hooks/useSound'
 import { useI18n } from '@/shared/i18n'
-import { createProduct, deleteProduct, updateProduct } from '../api/productService'
-import type { ProductInput } from '../types'
+import {
+  createProduct,
+  deleteProduct,
+  setProductStock,
+  updateProduct,
+} from '../api/productService'
+import type { Product, ProductInput } from '../types'
 import { confirmDelete, showDeleted, showError, showSuccess } from '../lib/alerts'
+import { productErrorKey } from '../lib/errors'
 
 interface UseProductActionsOptions {
   reload: () => void
+  applyStock: (id: string, stock: number) => void
   playSound: (soundName: SoundName) => void
   speak: (message: string) => void
 }
@@ -19,7 +26,7 @@ interface UseProductActionsOptions {
  * Recibe de afuera (App.tsx) tres herramientas: reload, playSound y speak.
  * Así este archivo no necesita saber cómo funcionan; solo las usa.
  */
-export function useProductActions({ reload, playSound, speak }: UseProductActionsOptions) {
+export function useProductActions({ reload, applyStock, playSound, speak }: UseProductActionsOptions) {
   const { t, language } = useI18n()
   // Devuelve true si salió bien, false si falló (el formulario usa ese resultado
   // para saber si debe limpiarse o cerrarse).
@@ -40,7 +47,7 @@ export function useProductActions({ reload, playSound, speak }: UseProductAction
         return true
       } catch (error) {
         console.error(error)
-        showError(t('alerts.addError'), {
+        showError(t(productErrorKey(error) ?? 'alerts.addError'), {
           title: t('common.error'),
           accept: t('common.accept'),
         })
@@ -64,7 +71,7 @@ export function useProductActions({ reload, playSound, speak }: UseProductAction
         return true
       } catch (error) {
         console.error('Error al actualizar el producto:', error)
-        showError(t('alerts.updateError'), {
+        showError(t(productErrorKey(error) ?? 'alerts.updateError'), {
           title: t('common.error'),
           accept: t('common.accept'),
         })
@@ -72,6 +79,26 @@ export function useProductActions({ reload, playSound, speak }: UseProductAction
       }
     },
     [language, reload, playSound, speak, t],
+  )
+
+  const adjustStock = useCallback(
+    async (product: Product, delta: number): Promise<void> => {
+      const stock = Math.max(0, product.stock + delta)
+
+      if (stock === product.stock) return
+
+      try {
+        const updated = await setProductStock(product.id, stock)
+        applyStock(updated.id, updated.stock)
+      } catch (error) {
+        console.error('No se pudo actualizar el stock:', error)
+        showError(t('alerts.stockError'), {
+          title: t('common.error'),
+          accept: t('common.accept'),
+        })
+      }
+    },
+    [applyStock, t],
   )
 
   const removeProduct = useCallback(
@@ -108,5 +135,5 @@ export function useProductActions({ reload, playSound, speak }: UseProductAction
     [language, reload, playSound, speak, t],
   )
 
-  return { addProduct, editProduct, removeProduct }
+  return { addProduct, editProduct, removeProduct, adjustStock }
 }

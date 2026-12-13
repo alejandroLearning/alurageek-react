@@ -37,6 +37,8 @@ export const en: Record<TranslationKey, string> = {
   'header.loggingOut': 'Signing out…',
   'header.login': 'Sign in',
   'header.register': 'Create account',
+  'header.accountMenu': 'Account menu for {email}',
+  'header.myAccount': 'My account',
 
   'footer.credit': 'Developed by Alejandro Corrales M.',
 
@@ -55,6 +57,10 @@ export const en: Record<TranslationKey, string> = {
   'catalog.delete': 'Delete',
   'catalog.lightboxAria': 'Image of {name}',
   'catalog.closeImage': 'Close enlarged image',
+  'catalog.stockCard': 'In stock: {count}',
+  'catalog.lowStock': 'Few units left',
+  'catalog.increaseStock': 'Increase the stock of {name}',
+  'catalog.decreaseStock': 'Decrease the stock of {name}',
 
   'speaker.enable': 'Enable speech',
   'speaker.mute': 'Mute speech',
@@ -101,6 +107,9 @@ export const en: Record<TranslationKey, string> = {
   'alerts.addError': 'There was a problem adding the product.',
   'alerts.updateError': 'The product could not be updated. Try again.',
   'alerts.deleteError': 'There was an error deleting the product.',
+  'alerts.nameExists': 'A product with that name already exists.',
+  'alerts.imageExists': 'A product with that image already exists.',
+  'alerts.stockError': 'The stock could not be updated. Try again.',
 
   'auth.loginTitle': 'Sign in',
   'auth.loginText': 'Use your email and password to return to your account.',
@@ -156,6 +165,8 @@ export const en: Record<TranslationKey, string> = {
   'adminProducts.title': 'Product administration',
   'adminProducts.text':
     'Create, edit, and delete catalog products. Customers only see the store.',
+  'adminProducts.add': 'Add product',
+  'adminProducts.closeForm': 'Close form',
 
   'adminUsers.title': 'Users',
   'adminUsers.text':

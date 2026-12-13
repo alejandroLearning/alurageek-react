@@ -1,4 +1,5 @@
-import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useLogout, useSession } from '@/features/auth/hooks/useAuth'
 import { useCartStore } from '@/features/cart'
 import LanguageToggle from '@/shared/components/LanguageToggle'
@@ -15,11 +16,50 @@ export default function Header() {
   const { t } = useI18n()
   const logout = useLogout()
   const navigate = useNavigate()
+  const location = useLocation()
+
+  const [menuPath, setMenuPath] = useState<string | null>(null)
+  const accountRef = useRef<HTMLDivElement>(null)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+
+  // El menú pertenece a la ruta donde se abrió: al navegar se cierra solo,
+  // sin necesidad de un efecto que sincronice estado.
+  const isMenuOpen = menuPath === location.pathname
+
+  const isAdmin = user?.role === 'admin' || user?.role === 'superadmin'
+  const isSuperadmin = user?.role === 'superadmin'
+
+  // Cierra al hacer clic fuera y devuelve el foco al botón con Escape.
+  useEffect(() => {
+    if (!isMenuOpen) return
+
+    function handlePointerDown(event: MouseEvent) {
+      if (!accountRef.current?.contains(event.target as Node)) {
+        setMenuPath(null)
+      }
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setMenuPath(null)
+        triggerRef.current?.focus()
+      }
+    }
+
+    document.addEventListener('mousedown', handlePointerDown)
+    document.addEventListener('keydown', handleKeyDown)
+
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [isMenuOpen])
 
   async function handleLogout() {
     try {
       await logout.mutateAsync()
     } finally {
+      setMenuPath(null)
       navigate('/', { replace: true })
     }
   }
@@ -43,10 +83,12 @@ export default function Header() {
         </Link>
 
         <nav className="header__nav" aria-label={t('header.navAria')}>
-          <NavLink to="/preferencias" className={navClass}>
-            <i className="fa-solid fa-sliders" aria-hidden="true"></i>{' '}
-            {t('header.preferences')}
-          </NavLink>
+          {!isPending && !user && (
+            <NavLink to="/preferencias" className={navClass}>
+              <i className="fa-solid fa-sliders" aria-hidden="true"></i>{' '}
+              {t('header.preferences')}
+            </NavLink>
+          )}
           <LanguageToggle />
 
           {isPending ? (
@@ -72,29 +114,97 @@ export default function Header() {
                   </span>
                 )}
               </NavLink>
-              {(user.role === 'admin' || user.role === 'superadmin') && (
-                <NavLink to="/admin" className={navClass}>
-                  {t('header.admin')}
-                </NavLink>
-              )}
-              {user.role === 'superadmin' && (
-                <NavLink to="/admin/usuarios" className={navClass}>
-                  {t('header.users')}
-                </NavLink>
-              )}
-              <Link className="header__user" to="/cuenta" title={user.email}>
-                {user.email}
-              </Link>
-              <button
-                type="button"
-                className="header__button"
-                onClick={() => void handleLogout()}
-                disabled={logout.isPending}
-              >
-                {logout.isPending
-                  ? t('header.loggingOut')
-                  : t('header.logout')}
-              </button>
+
+              <div className="header__account" ref={accountRef}>
+                <button
+                  type="button"
+                  ref={triggerRef}
+                  id="account-menu-button"
+                  className="header__account-button"
+                  aria-haspopup="true"
+                  aria-expanded={isMenuOpen}
+                  aria-controls="account-menu"
+                  aria-label={t('header.accountMenu', { email: user.email })}
+                  title={user.email}
+                  onClick={() =>
+                    setMenuPath(isMenuOpen ? null : location.pathname)
+                  }
+                >
+                  <span className="header__account-email">{user.email}</span>
+                  <i
+                    className={`fa-solid fa-chevron-${
+                      isMenuOpen ? 'up' : 'down'
+                    } header__account-chevron`}
+                    aria-hidden="true"
+                  ></i>
+                </button>
+
+                {isMenuOpen && (
+                  <div
+                    className="header__menu"
+                    id="account-menu"
+                    aria-labelledby="account-menu-button"
+                  >
+                    <Link
+                      className="header__menu-item"
+                      to="/cuenta"
+                      onClick={() => setMenuPath(null)}
+                    >
+                      <i className="fa-solid fa-user" aria-hidden="true"></i>{' '}
+                      {t('header.myAccount')}
+                    </Link>
+                    <Link
+                      className="header__menu-item"
+                      to="/preferencias"
+                      onClick={() => setMenuPath(null)}
+                    >
+                      <i className="fa-solid fa-sliders" aria-hidden="true"></i>{' '}
+                      {t('header.preferences')}
+                    </Link>
+
+                    {isAdmin && (
+                      <Link
+                        className="header__menu-item"
+                        to="/admin"
+                        onClick={() => setMenuPath(null)}
+                      >
+                        <i
+                          className="fa-solid fa-user-shield"
+                          aria-hidden="true"
+                        ></i>{' '}
+                        {t('header.admin')}
+                      </Link>
+                    )}
+                    {isSuperadmin && (
+                      <Link
+                        className="header__menu-item"
+                        to="/admin/usuarios"
+                        onClick={() => setMenuPath(null)}
+                      >
+                        <i className="fa-solid fa-users" aria-hidden="true"></i>{' '}
+                        {t('header.users')}
+                      </Link>
+                    )}
+
+                    <hr className="header__menu-separator" />
+
+                    <button
+                      type="button"
+                      className="header__menu-item header__menu-item--danger"
+                      onClick={() => void handleLogout()}
+                      disabled={logout.isPending}
+                    >
+                      <i
+                        className="fa-solid fa-right-from-bracket"
+                        aria-hidden="true"
+                      ></i>{' '}
+                      {logout.isPending
+                        ? t('header.loggingOut')
+                        : t('header.logout')}
+                    </button>
+                  </div>
+                )}
+              </div>
             </>
           ) : (
             <>

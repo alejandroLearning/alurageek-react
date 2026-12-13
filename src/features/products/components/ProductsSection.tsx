@@ -27,6 +27,7 @@ interface ProductsSectionProps {
   onAdd?: (product: Product) => void
   onEdit?: (product: Product) => void
   onDelete?: (id: string) => void
+  onStockChange?: (product: Product, delta: number) => void | Promise<void>
   listRef: Ref<HTMLUListElement>
 }
 
@@ -52,6 +53,7 @@ export default function ProductsSection({
   onAdd,
   onEdit,
   onDelete,
+  onStockChange,
   listRef,
 }: ProductsSectionProps) {
   const { t, language } = useI18n()
@@ -79,7 +81,7 @@ export default function ProductsSection({
       <h2 className="mensaje__Error-Titulo">{t('catalog.empty')}</h2>
     )
   } else {
-    content = <ProductList products={products} onAdd={onAdd} onEdit={onEdit} onDelete={onDelete} listRef={listRef} />
+    content = <ProductList products={products} onAdd={onAdd} onEdit={onEdit} onDelete={onDelete} onStockChange={onStockChange} listRef={listRef} />
   }
 
   return (

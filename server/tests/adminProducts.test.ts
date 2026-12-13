@@ -100,6 +100,33 @@ describe('POST /api/admin/products', () => {
     expect(response.status).toBe(201)
   })
 
+  it('rechaza nombres e imágenes repetidos con 409', async () => {
+    const agent = await authenticatedAgent(
+      app,
+      'admin@example.com',
+      'admin',
+    )
+
+    await createProduct(agent)
+
+    const sameName = await agent.post('/api/admin/products').send({
+      ...validBody(),
+      name: '  robot DE prueba ',
+      imageUrl: 'https://example.com/otra.png',
+    })
+
+    expect(sameName.status).toBe(409)
+    expect(sameName.body).toEqual({ error: 'product_name_exists' })
+
+    const sameImage = await agent.post('/api/admin/products').send({
+      ...validBody(),
+      name: 'Otro robot',
+    })
+
+    expect(sameImage.status).toBe(409)
+    expect(sameImage.body).toEqual({ error: 'product_image_exists' })
+  })
+
   it('mantiene la validación del cuerpo con sesión admin', async () => {
     const agent = await authenticatedAgent(
       app,
@@ -169,6 +196,41 @@ describe('PUT/PATCH/DELETE /api/admin/products', () => {
 
     const afterDelete = await request(app).get(`/api/products/${created.id}`)
     expect(afterDelete.status).toBe(404)
+  })
+
+  it('impide que una edición repita el nombre de otro producto', async () => {
+    const agent = await authenticatedAgent(
+      app,
+      'admin@example.com',
+      'admin',
+    )
+    const first = await createProduct(agent)
+
+    const secondResponse = await agent.post('/api/admin/products').send({
+      name: 'Robot dos',
+      priceCents: 100,
+      imageUrl: 'https://example.com/dos.png',
+      stock: 1,
+    })
+    expect(secondResponse.status).toBe(201)
+
+    const conflict = await agent
+      .put(`/api/admin/products/${secondResponse.body.id}`)
+      .send({
+        name: 'robot de prueba',
+        priceCents: 100,
+        imageUrl: 'https://example.com/dos.png',
+      })
+
+    expect(conflict.status).toBe(409)
+    expect(conflict.body).toEqual({ error: 'product_name_exists' })
+
+    // Editar el propio producto conservando su nombre sí está permitido.
+    const same = await agent
+      .patch(`/api/admin/products/${first.id}`)
+      .send({ name: 'Robot de prueba' })
+
+    expect(same.status).toBe(200)
   })
 
   it('devuelve 400 con ids inválidos y 404 si no existe', async () => {

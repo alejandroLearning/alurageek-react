@@ -42,7 +42,7 @@ beforeEach(() => {
 describe('useProducts', () => {
   it('carga la primera página al montar', async () => {
     const products: Product[] = [
-      { id: '1', name: 'Robot', priceCents: 2500, imageUrl: 'https://x.com/a.png' },
+      { id: '1', name: 'Robot', priceCents: 2500, imageUrl: 'https://x.com/a.png', stock: 4 },
     ]
     vi.mocked(listProducts).mockResolvedValue({ products, totalItems: 1 })
 
@@ -60,7 +60,7 @@ describe('useProducts', () => {
 
   it('busca después del debounce y no pagina los resultados', async () => {
     const found: Product[] = [
-      { id: '2', name: 'Robot', priceCents: 2500, imageUrl: 'https://x.com/a.png' },
+      { id: '2', name: 'Robot', priceCents: 2500, imageUrl: 'https://x.com/a.png', stock: 4 },
     ]
     vi.mocked(searchProducts).mockResolvedValue(found)
     vi.mocked(getTotalCount).mockResolvedValue(9)

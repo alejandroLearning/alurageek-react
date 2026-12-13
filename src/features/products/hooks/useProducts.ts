@@ -9,6 +9,12 @@ import { useDebounce } from '@/shared/hooks/useDebounce'
 import { useI18n } from '@/shared/i18n'
 import { usePreferences } from '@/shared/preferences'
 import { getTotalCount, listProducts, searchProducts } from '../api/productService'
+import type { Product } from '../types'
+
+interface ProductsPageData {
+  products: Product[]
+  totalItems: number
+}
 
 /**
  * Lee productos de la API: lista paginada, búsqueda, total y errores.
@@ -84,6 +90,30 @@ export function useProducts() {
     void queryClient.invalidateQueries({ queryKey: ['products'] })
   }, [queryClient])
 
+  // Actualiza el stock en las listas ya cargadas sin volver a pedir toda la
+  // página (los botones +/- deben responder al instante).
+  const applyStock = useCallback(
+    (id: string, stock: number) => {
+      queryClient.setQueriesData<ProductsPageData>(
+        { queryKey: ['products'] },
+        (current) => {
+          if (!current) return current
+
+          let changed = false
+          const products = current.products.map((product) => {
+            if (product.id !== id || product.stock === stock) return product
+
+            changed = true
+            return { ...product, stock }
+          })
+
+          return changed ? { ...current, products } : current
+        },
+      )
+    },
+    [queryClient],
+  )
+
   return {
     products: data?.products ?? [],
     totalItems: data?.totalItems ?? 0,
@@ -95,5 +125,6 @@ export function useProducts() {
     loading: isPending || isFetching,
     error: isError ? t('catalog.connectionError') : null,
     reload,
+    applyStock,
   }
 }

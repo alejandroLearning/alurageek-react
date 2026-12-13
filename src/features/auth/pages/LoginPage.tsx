@@ -19,8 +19,10 @@ interface LocationState {
 }
 
 /**
- * Tras entrar, vuelve a la ruta de origen si el rol puede verla. Un cliente
- * que intentó abrir `/admin` termina en el catálogo, no en un 403 tras el login.
+ * Tras entrar, vuelve a la ruta de origen si el rol puede verla. Si no venía
+ * de ninguna, el administrador aterriza en su panel y el cliente en el
+ * catálogo. Un cliente que intentó abrir `/admin` termina en el catálogo, no
+ * en un 403 tras el login.
  */
 function destinationAfterLogin(
   user: AuthUserDto,
@@ -28,10 +30,11 @@ function destinationAfterLogin(
 ): string {
   const target =
     from && from.startsWith('/') && !from.startsWith('//') ? from : undefined
+  const isAdmin = user.role === 'admin' || user.role === 'superadmin'
 
-  if (!target) return '/'
+  if (!target) return isAdmin ? '/admin' : '/'
 
-  if (target.startsWith('/admin') && user.role === 'user') {
+  if (target.startsWith('/admin') && !isAdmin) {
     return '/'
   }
 

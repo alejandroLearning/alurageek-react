@@ -38,6 +38,8 @@ export const es = {
   'header.loggingOut': 'Saliendo…',
   'header.login': 'Ingresar',
   'header.register': 'Crear cuenta',
+  'header.accountMenu': 'Menú de la cuenta de {email}',
+  'header.myAccount': 'Mi cuenta',
 
   'footer.credit': 'Desarrollado por Alejandro Corrales M.',
 
@@ -56,6 +58,10 @@ export const es = {
   'catalog.delete': 'Eliminar',
   'catalog.lightboxAria': 'Imagen de {name}',
   'catalog.closeImage': 'Cerrar imagen ampliada',
+  'catalog.stockCard': 'En stock: {count}',
+  'catalog.lowStock': 'Quedan pocas unidades',
+  'catalog.increaseStock': 'Aumentar el stock de {name}',
+  'catalog.decreaseStock': 'Reducir el stock de {name}',
 
   'speaker.enable': 'Activar síntesis de voz',
   'speaker.mute': 'Silenciar síntesis de voz',
@@ -104,6 +110,10 @@ export const es = {
     'No se pudo actualizar el producto. Inténtalo de nuevo.',
   'alerts.deleteError':
     'Ocurrió un error al intentar eliminar el producto.',
+  'alerts.nameExists': 'Ya existe un producto con ese nombre.',
+  'alerts.imageExists': 'Ya existe un producto con esa imagen.',
+  'alerts.stockError':
+    'No se pudo actualizar el stock. Inténtalo de nuevo.',
 
   'auth.loginTitle': 'Ingresar',
   'auth.loginText': 'Usa tu email y contraseña para volver a tu cuenta.',
@@ -159,6 +169,8 @@ export const es = {
   'adminProducts.title': 'Administración de productos',
   'adminProducts.text':
     'Crea, edita y elimina productos del catálogo. Los clientes solo ven la tienda.',
+  'adminProducts.add': 'Agregar producto',
+  'adminProducts.closeForm': 'Cerrar formulario',
 
   'adminUsers.title': 'Usuarios',
   'adminUsers.text':
