@@ -382,3 +382,10 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
   (sin el widget de Zeno, que inserta anuncios) y se enlaza la ficha para
   atribución. Riesgos asumidos: la emisora es de terceros y puede cambiar de URL
   o caerse; hay error visible y reintento. 128 kbps ≈ 58 MB/hora.
+
+- 2026-12-14: la portada se reorganiza en secciones (hero, anclas, catálogo y
+  lateral) siguiendo la plantilla visual aportada, pero sin inventar datos: no
+  hay categorías, valoraciones ni «más vendidos» porque el catálogo solo guarda
+  nombre, precio, imagen y stock. El hero usa el producto más reciente y la
+  «sorpresa» rota de forma determinista con la página (sin Math.random), así
+  los tests y la hidratación son estables. El stock sigue oculto en la portada.

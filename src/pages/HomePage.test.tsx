@@ -47,7 +47,8 @@ describe('HomePage', () => {
 
     renderWithProviders(<HomePage />)
 
-    expect(await screen.findByText('Robot de prueba')).toBeInTheDocument()
+    // El producto aparece en el hero, en la tarjeta y en «sorpresa».
+    expect((await screen.findAllByText('Robot de prueba')).length).toBeGreaterThanOrEqual(1)
     expect(screen.queryByText('MIS PRODUCTOS:')).not.toBeInTheDocument()
     expect(screen.queryByText(/En stock:/)).not.toBeInTheDocument()
     expect(screen.queryByText('AGREGAR PRODUCTO:')).not.toBeInTheDocument()
@@ -80,7 +81,7 @@ describe('HomePage', () => {
 
     renderWithProviders(<HomePage />)
 
-    expect(await screen.findByText('Robot de prueba')).toBeInTheDocument()
+    expect((await screen.findAllByText('Robot de prueba')).length).toBeGreaterThanOrEqual(1)
     expect(screen.queryByText(/stock/i)).not.toBeInTheDocument()
     expect(screen.queryByText('MIS PRODUCTOS:')).not.toBeInTheDocument()
   })

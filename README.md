@@ -116,6 +116,17 @@ npm run lint:openapi
   cambian estado se validan por `Origin`. Los límites de peticiones y el bloqueo
   por intentos fallidos viven en la API.
 
+## Portada en secciones
+
+- `/` organiza el catálogo como una tienda: un hero con el producto más reciente,
+  una barra de anclas (Destacado, Catálogo, Sorpresa, Envíos) y una rejilla con
+  el buscador y la paginación. En escritorio, una columna lateral muestra un
+  producto sorpresa y las ventajas de compra; en móvil pasa debajo.
+- La portada no inventa categorías ni valoraciones: usa los datos reales del
+  catálogo (nombre, precio e imagen) y oculta el stock, igual que antes.
+- Al buscar, el hero y su ancla se ocultan para que los resultados queden
+  arriba; se muestra el número de coincidencias.
+
 ## Carrito
 
 - Un carrito por cuenta en MongoDB (`Cart`), con `userId` único. Los endpoints

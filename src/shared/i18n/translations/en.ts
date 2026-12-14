@@ -59,6 +59,27 @@ export const en: Record<TranslationKey, string> = {
   'catalog.increaseStock': 'Increase the stock of {name}',
   'catalog.decreaseStock': 'Decrease the stock of {name}',
 
+  'home.sectionsAria': 'Store sections',
+  'home.navFeatured': 'Featured',
+  'home.navCatalog': 'Catalog',
+  'home.navSurprise': 'Surprise',
+  'home.navTrust': 'Shipping and purchases',
+  'home.featured': 'Featured',
+  'home.featuredText':
+    'A hand-picked piece from the collection. Add it to your cart and take a classic home.',
+  'home.viewCatalog': 'View catalog',
+  'home.catalogTitle': 'Explore the catalog',
+  'home.catalogText':
+    'Search by name, open the image and add your favorites to the cart.',
+  'home.results': 'Results: {count}',
+  'home.asideAria': 'Surprise product and purchase benefits',
+  'home.surpriseTitle': 'Surprise product',
+  'home.surpriseText': 'A random recommendation from the catalog.',
+  'home.trustTitle': 'Shipping and purchases',
+  'home.trustPayment': 'Secure payment with Stripe',
+  'home.trustOrders': 'Tracked orders',
+  'home.trustData': 'Protected data',
+
   'radio.play': 'Play {station}',
   'radio.pause': 'Pause {station}',
   'radio.openPanel': 'Radio settings for {station}',

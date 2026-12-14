@@ -35,6 +35,9 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 - `json-server`, mockAPI y el despliegue a GitHub Pages se retiraron del proyecto.
 - Los campos de producto son `name`, `priceCents`, `imageUrl` y `stock`; el
   formulario de alta pide la cantidad inicial y la edición normal no la toca.
+- La portada se divide en secciones al estilo de una tienda: hero con el
+  producto destacado, barra de anclas, catálogo con buscador y columna lateral
+  (producto sorpresa y ventajas). Sin categorías ni valoraciones inventadas.
 - La cabecera incluye un reproductor de radio (K-DST, GTA San Andreas) que sigue
   sonando al navegar; la voz sintetizada y Piper se retiraron.
 - Lightbox y botón "Limpiar" ya están implementados y commiteados.

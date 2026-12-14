@@ -60,6 +60,27 @@ export const es = {
   'catalog.increaseStock': 'Aumentar el stock de {name}',
   'catalog.decreaseStock': 'Reducir el stock de {name}',
 
+  'home.sectionsAria': 'Secciones de la tienda',
+  'home.navFeatured': 'Destacado',
+  'home.navCatalog': 'Catálogo',
+  'home.navSurprise': 'Sorpresa',
+  'home.navTrust': 'Envíos y compras',
+  'home.featured': 'Destacado',
+  'home.featuredText':
+    'Una pieza elegida de la colección. Añádela al carrito y llévate un clásico a casa.',
+  'home.viewCatalog': 'Ver catálogo',
+  'home.catalogTitle': 'Explora el catálogo',
+  'home.catalogText':
+    'Busca por nombre, abre la imagen y añade tus favoritos al carrito.',
+  'home.results': 'Resultados: {count}',
+  'home.asideAria': 'Producto sorpresa y ventajas de compra',
+  'home.surpriseTitle': 'Producto sorpresa',
+  'home.surpriseText': 'Una recomendación al azar del catálogo.',
+  'home.trustTitle': 'Envíos y compras',
+  'home.trustPayment': 'Pago seguro con Stripe',
+  'home.trustOrders': 'Pedidos con seguimiento',
+  'home.trustData': 'Datos protegidos',
+
   'radio.play': 'Reproducir {station}',
   'radio.pause': 'Pausar {station}',
   'radio.openPanel': 'Ajustes de la radio {station}',
