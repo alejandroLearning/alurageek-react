@@ -200,7 +200,10 @@ export const es = {
 
   'preferences.title': 'Ajustes',
   'preferences.text':
-    'Elige cómo se ve la tienda y cuántos productos quieres ver en cada página.',
+    'Elige el idioma, cómo se ve la tienda y cuántos productos quieres ver en cada página.',
+  'preferences.language': 'Idioma',
+  'preferences.languageSpanish': 'Español',
+  'preferences.languageEnglish': 'English',
   'preferences.theme': 'Tema',
   'preferences.themeSystem': 'Sistema',
   'preferences.themeSystemHint': 'Sigue el tema configurado en tu dispositivo.',

@@ -195,7 +195,10 @@ export const en: Record<TranslationKey, string> = {
 
   'preferences.title': 'Settings',
   'preferences.text':
-    'Choose how the store looks and how many products to show per page.',
+    'Choose the language, how the store looks and how many products to show per page.',
+  'preferences.language': 'Language',
+  'preferences.languageSpanish': 'Español',
+  'preferences.languageEnglish': 'English',
   'preferences.theme': 'Theme',
   'preferences.themeSystem': 'System',
   'preferences.themeSystemHint':

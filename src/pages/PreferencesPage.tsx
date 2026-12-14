@@ -4,7 +4,16 @@ import {
   type Theme,
 } from '@/shared/preferences'
 import { useI18n } from '@/shared/i18n'
-import type { TranslationKey } from '@/shared/i18n'
+import type { Language, TranslationKey } from '@/shared/i18n'
+
+/** Los nombres de idioma se muestran siempre en su propio idioma. */
+const LANGUAGE_OPTIONS: ReadonlyArray<{
+  value: Language
+  label: TranslationKey
+}> = [
+  { value: 'es', label: 'preferences.languageSpanish' },
+  { value: 'en', label: 'preferences.languageEnglish' },
+]
 
 const THEME_OPTIONS: ReadonlyArray<{
   value: Theme
@@ -21,7 +30,7 @@ const THEME_OPTIONS: ReadonlyArray<{
  * no hace falta una cuenta ni un botón de guardar.
  */
 export default function PreferencesPage() {
-  const { t } = useI18n()
+  const { t, language, setLanguage } = useI18n()
   const { theme, setTheme, itemsPerPage, setItemsPerPage } = usePreferences()
 
   return (
@@ -29,6 +38,26 @@ export default function PreferencesPage() {
       <div className="auth-card preferences-card">
         <h2 className="auth-title">{t('preferences.title')}</h2>
         <p className="auth-text">{t('preferences.text')}</p>
+
+        <fieldset className="preferences-group">
+          <legend>{t('preferences.language')}</legend>
+          <div className="preferences-options">
+            {LANGUAGE_OPTIONS.map((option) => (
+              <label key={option.value} className="preferences-option">
+                <input
+                  type="radio"
+                  name="language"
+                  value={option.value}
+                  checked={language === option.value}
+                  onChange={() => setLanguage(option.value)}
+                />
+                <span>
+                  <strong>{t(option.label)}</strong>
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
 
         <fieldset className="preferences-group">
           <legend>{t('preferences.theme')}</legend>

@@ -261,10 +261,11 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
   inglés se oculta el altavoz y no se llama a `speak`; los efectos `.mp3` y los
   demás textos sí siguen el idioma. Añadir una voz inglesa queda para un bloque
   posterior.
-- 2026-12-09: las preferencias (tema y productos por página) viven en
+- 2026-12-09: las preferencias visuales (tema y productos por página) viven en
   `src/shared/preferences/` con un contexto propio, igual que i18n, y se guardan
   juntas en `localStorage` (`alurageek_prefs`) como JSON saneado. No se añade
-  dependencia de estado global para dos valores.
+  dependencia de estado global para dos valores. El idioma sigue en
+  `alurageek_lang` y también puede cambiarse desde `/preferencias`.
 - 2026-12-09: el tema se aplica con `data-theme` en `<html>` y `color-scheme`.
   `system` escucha `prefers-color-scheme`; claro y oscuro son explícitos. Un
   script mínimo aplica el tema antes del primer pintado para evitar el destello;
@@ -367,3 +368,6 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
 - 2026-12-12: el fondo de `body` usa `background-attachment: fixed` en ambos
   temas. Con `cover` y sin fijar, cambiar de idioma modificaba la altura del
   documento y reescalaba la imagen; ahora queda anclada al viewport.
+- 2026-12-13: `/preferencias` incluye el selector de idioma como grupo de radios
+  (Español/English) además del conmutador ES/EN del header. Ambos leen y escriben
+  el mismo estado de i18n y la misma clave `alurageek_lang`.

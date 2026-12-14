@@ -37,9 +37,9 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
   formulario de alta pide la cantidad inicial y la edición normal no la toca.
 - Voz natural, lightbox y botón "Limpiar" ya están implementados y commiteados.
 - Interfaz bilingüe español/inglés con diccionarios tipados, selector ES/EN en el
-  header y preferencia persistida en `localStorage`.
-- Preferencias de tema (sistema, claro u oscuro) y productos por página (6, 12 o
-  24) en `/preferencias`, también persistidas en `localStorage`.
+  header y en `/preferencias`, y preferencia persistida en `localStorage`.
+- Preferencias de idioma, tema (sistema, claro u oscuro) y productos por página
+  (6, 12 o 24) en `/preferencias`, persistidas en `localStorage`.
 - Carrito backend por usuario en Mongo: fusión de líneas, stock validado y
   totales calculados en la API desde el precio actual del producto.
 - Carrito frontend con Zustand: contador en el header, página `/carrito`,
