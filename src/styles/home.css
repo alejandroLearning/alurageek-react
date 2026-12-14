@@ -400,6 +400,20 @@
         flex: 1 1 calc(50% - 0.5rem);
         max-width: none;
     }
+
+    /* Con muchas páginas, la paginación debe caber en una fila. */
+    .home-catalog .paginacion {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.25rem;
+    }
+
+    .home-catalog .paginacion a {
+        float: none;
+        margin: 0;
+        padding: 0.4rem 0.65rem;
+    }
 }
 
 /* ===== Tema claro ===== */
