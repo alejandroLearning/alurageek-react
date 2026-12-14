@@ -133,9 +133,10 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
   `base-uri 'none'`, `frame-ancestors 'none'`, `form-action 'none'` y
   `Referrer-Policy: no-referrer`. No hay `script-src` porque no sirve HTML.
 - El frontend aplica su CSP desde `vercel.json`. La allowlist cubre Google Fonts,
-  Font Awesome, Lordicon y los CDN de Piper/ONNX. `script-src` no incluye
-  `'unsafe-eval'`; sí `'wasm-unsafe-eval'` y `blob:` para la voz local.
-  `style-src` mantiene `'unsafe-inline'` por los estilos de React.
+  Font Awesome, Lordicon y el stream de la radio (`media-src`). `script-src` no
+  incluye `'unsafe-eval'`. Tras retirar Piper ya no hacen falta
+  `'wasm-unsafe-eval'`, `worker-src`, `blob:` en scripts ni los CDN de
+  HuggingFace. `style-src` mantiene `'unsafe-inline'` por los estilos de React.
 - Al añadir un recurso externo hay que ampliar `vercel.json`; si no, el navegador
   lo bloquea. Se aplica de verdad (no `Report-Only`): no hay servicio de reportes
   y el objetivo es bloquear.
@@ -160,7 +161,7 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
 
 - Tarjetas responsivas, truncado a 3 líneas y lightbox de imagen.
 - Botón "Limpiar" deshabilitado sin datos.
-- Voz natural: Web Speech en Edge/Chrome y Piper local (`es_MX-claude-high`) en el resto, con caché de audio.
+- Radio K-DST en la cabecera (stream de Zeno.FM), sin autoplay y con el volumen persistido.
 - CI básico y documentación de bloques.
 - API base en `server/`: Express 5 + TS, `helmet`, `cors` con allowlist, body de 100 kb,
   healthcheck en `/health` y `/api/health`, conexión Mongoose con cierre ordenado.
@@ -260,7 +261,7 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
 - 2026-12-09: la voz natural solo existe en español (`es_MX-claude-high`). En
   inglés se oculta el altavoz y no se llama a `speak`; los efectos `.mp3` y los
   demás textos sí siguen el idioma. Añadir una voz inglesa queda para un bloque
-  posterior.
+  posterior. (Sustituido el 2026-12-13: la voz y Piper se retiraron.)
 - 2026-12-09: las preferencias visuales (tema y productos por página) viven en
   `src/shared/preferences/` con un contexto propio, igual que i18n, y se guardan
   juntas en `localStorage` (`alurageek_prefs`) como JSON saneado. No se añade
@@ -371,3 +372,12 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
 - 2026-12-13: `/preferencias` incluye el selector de idioma como grupo de radios
   (Español/English) además del conmutador ES/EN del header. Ambos leen y escriben
   el mismo estado de i18n y la misma clave `alurageek_lang`.
+- 2026-12-13: la síntesis de voz y Piper se retiraron. En su lugar, la cabecera
+  reproduce K-DST (GTA San Andreas) desde el stream público de Zeno.FM. Se eligió
+  un `HTMLAudioElement` (no Web Audio) porque un MP3 en directo no se decodifica
+  de antemano; un singleton fuera de React mantiene la música al navegar. Sin
+  autoplay: el primer clic es el gesto que exigen los navegadores; solo se
+  persiste el volumen (`alurageek_radio_volume`). El stream se pide directamente
+  (sin el widget de Zeno, que inserta anuncios) y se enlaza la ficha para
+  atribución. Riesgos asumidos: la emisora es de terceros y puede cambiar de URL
+  o caerse; hay error visible y reintento. 128 kbps ≈ 58 MB/hora.

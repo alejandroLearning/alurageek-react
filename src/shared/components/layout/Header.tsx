@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useLogout, useSession } from '@/features/auth/hooks/useAuth'
 import { useCartStore } from '@/features/cart'
 import LanguageToggle from '@/shared/components/LanguageToggle'
+import RadioPlayer from '@/shared/components/RadioPlayer'
 import { publicAsset } from '@/shared/config'
 import { useI18n } from '@/shared/i18n'
 
@@ -89,6 +90,7 @@ export default function Header() {
               {t('header.preferences')}
             </NavLink>
           )}
+          <RadioPlayer />
           <LanguageToggle />
 
           {isPending ? (

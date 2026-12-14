@@ -1,0 +1,270 @@
+/* Reproductor de radio de la cabecera. */
+
+.radio {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.radio__button {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background-color: rgb(69, 78, 185);
+    color: #ffffff;
+    font-size: 0.85rem;
+    cursor: pointer;
+    box-shadow: 0 0 0.65rem rgba(253, 38, 242, 0.5);
+    transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.radio__button:hover {
+    background-color: rgb(88, 96, 205);
+}
+
+.radio__button:active {
+    transform: scale(0.9);
+}
+
+.radio__button--on {
+    background-color: rgb(203, 45, 140);
+    box-shadow: 0 0 0.7rem rgba(255, 120, 200, 0.75);
+}
+
+.radio__station {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.3rem 0.4rem;
+    border: 0;
+    border-radius: 0.45rem;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.radio__station:hover {
+    background-color: #ffffff1f;
+}
+
+.radio__chevron {
+    font-size: 0.6rem;
+    opacity: 0.7;
+    transition: transform 0.2s ease;
+}
+
+.radio__station[aria-expanded='true'] .radio__chevron {
+    transform: rotate(180deg);
+}
+
+.radio__button:focus-visible,
+.radio__station:focus-visible,
+.radio__volume input:focus-visible,
+.radio__retry:focus-visible,
+.radio__source:focus-visible {
+    outline: 0.125rem solid #9ff3ef;
+    outline-offset: 0.15rem;
+}
+
+/* Panel de ajustes: estado, volumen y atribución. */
+.radio__panel {
+    position: absolute;
+    top: calc(100% + 0.6rem);
+    right: 0;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    width: min(17rem, calc(100vw - 2rem));
+    padding: 0.9rem 1rem;
+    border: 1px solid #ffffff33;
+    border-radius: 0.8rem;
+    background-color: #261b3d;
+    color: #ffd7e2;
+    box-shadow: 0 0.8rem 2rem #00000066;
+    animation: radio-panel-in 0.15s ease-out;
+}
+
+.radio__panel-name {
+    margin: 0;
+    font-family: var(--font-family-ibm-plex);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.radio__panel-subtitle {
+    margin: 0;
+    color: #d9c7ff;
+    font-size: 0.75rem;
+}
+
+.radio__status {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0.25rem 0;
+    font-size: 0.75rem;
+}
+
+.radio__dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background-color: currentColor;
+}
+
+.radio__status--idle {
+    color: #c9b8ff;
+}
+
+.radio__status--loading {
+    color: #ffd166;
+}
+
+.radio__status--playing {
+    color: #6ef3b0;
+}
+
+.radio__status--playing .radio__dot {
+    animation: radio-pulse 1.6s ease-in-out infinite;
+}
+
+.radio__status--error {
+    color: #ff8fa3;
+}
+
+.radio__volume {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: 0.72rem;
+}
+
+/* El reset global de `input` es para los campos del formulario: aquí sobra. */
+.radio__volume input[type='range'] {
+    width: 100%;
+    height: 1.1rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
+    accent-color: #f0a6ff;
+    cursor: pointer;
+}
+
+.radio__retry {
+    align-self: flex-start;
+    margin-top: 0.15rem;
+    padding: 0.35rem 0.7rem;
+    border: 1px solid #ff8fa3;
+    border-radius: 0.45rem;
+    background: none;
+    color: #ffd7e2;
+    font: inherit;
+    font-size: 0.72rem;
+    cursor: pointer;
+}
+
+.radio__retry:hover {
+    background-color: #ff8fa31f;
+}
+
+.radio__source {
+    margin-top: 0.15rem;
+    color: #9ff3ef;
+    font-size: 0.7rem;
+    text-decoration: underline;
+}
+
+.radio__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+@keyframes radio-panel-in {
+    from {
+        opacity: 0;
+        transform: translateY(-0.3rem);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes radio-pulse {
+    0%,
+    100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.3;
+    }
+}
+
+/* En móvil el panel se ancla abajo para que nunca se salga de la pantalla. */
+@media (max-width: 700px) {
+    .radio__panel {
+        position: fixed;
+        top: auto;
+        right: 1rem;
+        bottom: 1rem;
+        left: 1rem;
+        width: auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .radio__panel {
+        animation: none;
+    }
+
+    .radio__status--playing .radio__dot {
+        animation: none;
+    }
+}
+
+[data-theme='light'] .radio__panel {
+    border-color: #b3245a33;
+    background-color: #fff5f8;
+    color: #45102e;
+    box-shadow: 0 0.8rem 2rem #5a2a4a33;
+}
+
+[data-theme='light'] .radio__panel-subtitle {
+    color: #6a2a4a;
+}
+
+[data-theme='light'] .radio__retry {
+    border-color: #b3245a;
+    color: #45102e;
+}
+
+[data-theme='light'] .radio__source {
+    color: #0a7d7a;
+}
+
+[data-theme='light'] .radio__status--idle {
+    color: #6a2a4a;
+}
+
+[data-theme='light'] .radio__station:hover {
+    background-color: #b3245a1a;
+}

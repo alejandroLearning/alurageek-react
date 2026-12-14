@@ -12,8 +12,7 @@ import { useI18n } from '@/shared/i18n'
  * Añadir exige sesión: un invitado va a `/login` y vuelve aquí.
  */
 export default function HomePage() {
-  const { isMuted, toggleMute, voiceStatus, voiceProgress, playSound, speak } =
-    useSound()
+  const { playSound } = useSound()
   const { t } = useI18n()
   const { data: user } = useSession()
   const addItem = useCartStore((state) => state.addItem)
@@ -52,7 +51,6 @@ export default function HomePage() {
     }
 
     playSound('send_message')
-    speak(t('cart.addedSpeech'))
     void showCartToast(t('cart.added', { name: product.name }))
   }
 
@@ -68,10 +66,6 @@ export default function HomePage() {
       isSearching={isSearching}
       loading={loading}
       error={error}
-      isMuted={isMuted}
-      onToggleMute={toggleMute}
-      voiceStatus={voiceStatus}
-      voiceProgress={voiceProgress}
       onAdd={handleAdd}
       listRef={listRef}
       showTitle={false}

@@ -1,10 +1,8 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode, Ref } from 'react'
 import Pagination from '@/shared/components/Pagination'
-import SpeakerToggle from '@/shared/components/SpeakerToggle'
 import Spinner from '@/shared/components/Spinner'
 import { useI18n } from '@/shared/i18n'
-import type { PiperStatus } from '@/shared/lib/piper'
 import { usePreferences } from '@/shared/preferences'
 import type { Product } from '../types'
 import ProductList from './ProductList'
@@ -22,10 +20,6 @@ interface ProductsSectionProps {
   isSearching: boolean
   loading: boolean
   error: string | null
-  isMuted: boolean
-  onToggleMute: () => void
-  voiceStatus?: PiperStatus
-  voiceProgress?: number
   onAdd?: (product: Product) => void
   onEdit?: (product: Product) => void
   onDelete?: (id: string) => void
@@ -38,8 +32,8 @@ interface ProductsSectionProps {
 }
 
 /**
- * Sección "MIS PRODUCTOS": contador de stock, interruptor de voz, buscador,
- * lista (o spinner / error / "no hay resultados") y paginación.
+ * Sección "MIS PRODUCTOS": contador de stock, buscador, lista (o spinner /
+ * error / "no hay resultados") y paginación.
  * Es solo presentación: todos los datos y acciones llegan por props desde App.tsx.
  */
 export default function ProductsSection({
@@ -53,10 +47,6 @@ export default function ProductsSection({
   isSearching,
   loading,
   error,
-  isMuted,
-  onToggleMute,
-  voiceStatus,
-  voiceProgress,
   onAdd,
   onEdit,
   onDelete,
@@ -65,7 +55,7 @@ export default function ProductsSection({
   showTitle = true,
   showStock = true,
 }: ProductsSectionProps) {
-  const { t, language } = useI18n()
+  const { t } = useI18n()
   const { itemsPerPage } = usePreferences()
   const slotRef = useRef<HTMLDivElement>(null)
   // Alto de la lista antes de mostrar el spinner, para que la página no se encoja.
@@ -105,23 +95,10 @@ export default function ProductsSection({
         </h2>
       )}
 
-      {(showStock || language === 'es') && (
-        <div className="toggle-container">
-          {showStock && (
-            <h3 className="stockQuantity">
-              {t('catalog.stockTotal')} <span>{stockTotal}</span>
-            </h3>
-          )}
-          {/* La voz natural actual solo está disponible en español. */}
-          {language === 'es' && (
-            <SpeakerToggle
-              isMuted={isMuted}
-              onToggle={onToggleMute}
-              voiceStatus={voiceStatus}
-              voiceProgress={voiceProgress}
-            />
-          )}
-        </div>
+      {showStock && (
+        <h3 className="stockQuantity">
+          {t('catalog.stockTotal')} <span>{stockTotal}</span>
+        </h3>
       )}
 
       <ProductSearch value={search} onChange={onSearchChange} />

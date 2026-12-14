@@ -35,7 +35,9 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 - `json-server`, mockAPI y el despliegue a GitHub Pages se retiraron del proyecto.
 - Los campos de producto son `name`, `priceCents`, `imageUrl` y `stock`; el
   formulario de alta pide la cantidad inicial y la edición normal no la toca.
-- Voz natural, lightbox y botón "Limpiar" ya están implementados y commiteados.
+- La cabecera incluye un reproductor de radio (K-DST, GTA San Andreas) que sigue
+  sonando al navegar; la voz sintetizada y Piper se retiraron.
+- Lightbox y botón "Limpiar" ya están implementados y commiteados.
 - Interfaz bilingüe español/inglés con diccionarios tipados, selector ES/EN en el
   header y en `/preferencias`, y preferencia persistida en `localStorage`.
 - Preferencias de idioma, tema (sistema, claro u oscuro) y productos por página
@@ -76,12 +78,26 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 
 Bloque 18d: pruebas E2E con Playwright.
 
+## Radio de la cabecera (2026-12-13)
+
+- El header monta `RadioPlayer`: play/pausa, nombre de la emisora y un panel con
+  estado, volumen y enlace a Zeno.FM. No arranca solo.
+- `useRadio` es un singleton con `HTMLAudioElement`; la música sigue al cambiar
+  de ruta porque el elemento vive fuera de React.
+- Solo hay una emisora (K-DST, GTA San Andreas): `stream.zeno.fm/tk2wnlyanpstv`.
+  Si Zeno la mueve, se cambia en `src/shared/radio/stations.ts`.
+- El volumen se guarda en `alurageek_radio_volume`; el estado de reproducción no,
+  para respetar el bloqueo de autoplay.
+- Se eliminaron la síntesis de voz, Piper, `SpeakerToggle` y la dependencia
+  `@diffusionstudio/vits-web`; los efectos `.mp3` de las acciones se mantienen.
+
 ## Notas del bloque 18 (18a–18c)
 
 - El frontend aplica CSP desde `vercel.json`: `default-src 'self'`, sin
-  `'unsafe-eval'`; permite Google Fonts, Font Awesome, Lordicon y los CDN que
-  usa Piper/ONNX (`huggingface.co`, `cdn.jsdelivr.net`, `cdnjs.cloudflare.com`).
-  `worker-src` y `script-src` admiten `blob:` para la voz local.
+  `'unsafe-eval'` ni `'wasm-unsafe-eval'`; permite Google Fonts, Font Awesome y
+  Lordicon. `media-src` autoriza el stream de la radio (`stream.zeno.fm` y
+  `*.surfernetwork.com`). Al retirar Piper desaparecieron los CDN de HuggingFace,
+  `worker-src` y `blob:` en scripts.
 - El script que aplica el tema antes del primer pintado salió del `index.html`
   a `public/theme-init.js`; así no hace falta `'unsafe-inline'` en scripts.
   Los estilos sí permiten `'unsafe-inline'` porque React los usa a diario.
@@ -243,8 +259,9 @@ Bloque 18d: pruebas E2E con Playwright.
 - Validación y errores: `fieldErrorsOf` ya no muestra `issue.message`; elige la
   clave por campo/código. La API sigue devolviendo códigos y el frontend traduce
   `authErrorMessage`/`oauthErrorMessage`.
-- Voz: el modelo natural solo existe en español; en inglés se oculta el altavoz y
-  no se intenta hablar. Los avisos de éxito/error sí se traducen.
+- Voz: entonces el modelo natural solo existía en español y en inglés se
+  ocultaba el altavoz. Desde 2026-12-13 la voz se sustituyó por la radio de la
+  cabecera; los avisos de éxito/error siguen traduciéndose.
 - Tests: API 99 en 10 archivos; frontend 142 en 24. Lint, tipos y builds OK.
 
 ## Notas del bloque 12

@@ -15,19 +15,18 @@ interface UseProductActionsOptions {
   reload: () => void
   applyStock: (id: string, stock: number) => void
   playSound: (soundName: SoundName) => void
-  speak: (message: string) => void
 }
 
 /**
  * Hook que se encarga de ESCRIBIR datos: crear, editar y borrar.
  * Cada acción hace lo mismo que hacían postProducts.js, updateProduct.js y deleteProducts.js:
- *   llamar a la API -> sonido -> refrescar la lista -> mensaje de voz -> alerta.
+ *   llamar a la API -> sonido -> refrescar la lista -> alerta.
  *
- * Recibe de afuera (App.tsx) tres herramientas: reload, playSound y speak.
+ * Recibe de afuera (App.tsx) dos herramientas: reload y playSound.
  * Así este archivo no necesita saber cómo funcionan; solo las usa.
  */
-export function useProductActions({ reload, applyStock, playSound, speak }: UseProductActionsOptions) {
-  const { t, language } = useI18n()
+export function useProductActions({ reload, applyStock, playSound }: UseProductActionsOptions) {
+  const { t } = useI18n()
   // Devuelve true si salió bien, false si falló (el formulario usa ese resultado
   // para saber si debe limpiarse o cerrarse).
   const addProduct = useCallback(
@@ -36,8 +35,6 @@ export function useProductActions({ reload, applyStock, playSound, speak }: UseP
         await createProduct(data)
         playSound('send_message')
         reload()
-        // La voz natural disponible sigue siendo española; en inglés no hablamos.
-        if (language === 'es') speak('Producto registrado en la base de datos')
         showSuccess(t('alerts.added'), {
           title: t('common.success'),
           confirmButtonText: t('common.accept'),
@@ -54,7 +51,7 @@ export function useProductActions({ reload, applyStock, playSound, speak }: UseP
         return false
       }
     },
-    [language, reload, playSound, speak, t],
+    [reload, playSound, t],
   )
 
   const editProduct = useCallback(
@@ -63,7 +60,6 @@ export function useProductActions({ reload, applyStock, playSound, speak }: UseP
         await updateProduct(id, data)
         playSound('send_message')
         reload()
-        if (language === 'es') speak('El producto ha sido actualizado')
         showSuccess(t('alerts.updated'), {
           title: t('common.success'),
           confirmButtonText: t('common.accept'),
@@ -78,7 +74,7 @@ export function useProductActions({ reload, applyStock, playSound, speak }: UseP
         return false
       }
     },
-    [language, reload, playSound, speak, t],
+    [reload, playSound, t],
   )
 
   const adjustStock = useCallback(
@@ -116,7 +112,6 @@ export function useProductActions({ reload, applyStock, playSound, speak }: UseP
         await deleteProduct(id)
         playSound('eliminate')
         reload()
-        if (language === 'es') speak('Producto eliminado de la base de datos')
         showDeleted(
           {
             title: t('alerts.deletedTitle'),
@@ -132,7 +127,7 @@ export function useProductActions({ reload, applyStock, playSound, speak }: UseP
         })
       }
     },
-    [language, reload, playSound, speak, t],
+    [reload, playSound, t],
   )
 
   return { addProduct, editProduct, removeProduct, adjustStock }

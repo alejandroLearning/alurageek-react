@@ -17,8 +17,7 @@ import { useI18n } from '@/shared/i18n'
  */
 export default function AdminProductsPage() {
   const { t } = useI18n()
-  const { isMuted, toggleMute, playSound, speak, voiceStatus, voiceProgress } =
-    useSound()
+  const { playSound } = useSound()
 
   const {
     products,
@@ -40,7 +39,6 @@ export default function AdminProductsPage() {
       reload,
       applyStock,
       playSound,
-      speak,
     })
 
   const [editingProduct, setEditingProduct] = useState<Product | null>(null)
@@ -103,10 +101,6 @@ export default function AdminProductsPage() {
         isSearching={isSearching}
         loading={loading}
         error={error}
-        isMuted={isMuted}
-        onToggleMute={toggleMute}
-        voiceStatus={voiceStatus}
-        voiceProgress={voiceProgress}
         onEdit={setEditingProduct}
         onDelete={removeProduct}
         onStockChange={adjustStock}

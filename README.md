@@ -108,7 +108,7 @@ npm run lint:openapi
 - La API usa Helmet con una CSP cerrada (`default-src 'none'`), `nosniff`,
   `Referrer-Policy: no-referrer` y sin `X-Powered-By`.
 - El frontend aplica su CSP desde `vercel.json`, con una allowlist explícita
-  para Google Fonts, Font Awesome, Lordicon y los CDN de Piper/ONNX. Si añades
+  para Google Fonts, Font Awesome, Lordicon y el stream de la radio. Si añades
   un recurso externo, actualiza esa lista.
 - No hay scripts inline: el arranque del tema vive en `public/theme-init.js`,
   así `script-src` no necesita `'unsafe-inline'`.
@@ -229,8 +229,9 @@ campo `role` de esa cuenta en Atlas).
   español define las claves y el inglés está tipado para que no falte ninguna.
 - Precios y fechas usan `Intl` con el locale activo. Los códigos de error de la
   API se traducen en el frontend.
-- La voz natural (Piper) solo está disponible en español; en inglés se oculta el
-  altavoz.
+- El header incluye un reproductor de radio (K-DST, GTA San Andreas) con el
+  stream público de Zeno.FM. No arranca solo, recuerda el volumen y sigue
+  sonando al cambiar de página.
 
 ## Tema y preferencias
 

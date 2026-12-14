@@ -29,11 +29,10 @@ function setup() {
   const reload = vi.fn()
   const applyStock = vi.fn()
   const playSound = vi.fn()
-  const speak = vi.fn()
   const { result } = renderHook(() =>
-    useProductActions({ reload, applyStock, playSound, speak }),
+    useProductActions({ reload, applyStock, playSound }),
   )
-  return { result, reload, applyStock, playSound, speak }
+  return { result, reload, applyStock, playSound }
 }
 
 beforeEach(() => {
@@ -46,7 +45,7 @@ beforeEach(() => {
 
 describe('addProduct', () => {
   it('crea, avisa, recarga y devuelve true', async () => {
-    const { result, reload, playSound, speak } = setup()
+    const { result, reload, playSound } = setup()
 
     const ok = await result.current.addProduct(PRODUCT)
 
@@ -54,7 +53,6 @@ describe('addProduct', () => {
     expect(createProduct).toHaveBeenCalledWith(PRODUCT)
     expect(playSound).toHaveBeenCalledWith('send_message')
     expect(reload).toHaveBeenCalled()
-    expect(speak).toHaveBeenCalledWith('Producto registrado en la base de datos')
     expect(showSuccess).toHaveBeenCalled()
   })
 
@@ -73,7 +71,7 @@ describe('addProduct', () => {
 
 describe('editProduct', () => {
   it('actualiza y devuelve true', async () => {
-    const { result, reload, playSound, speak } = setup()
+    const { result, reload, playSound } = setup()
 
     const ok = await result.current.editProduct('1', PRODUCT)
 
@@ -81,7 +79,6 @@ describe('editProduct', () => {
     expect(updateProduct).toHaveBeenCalledWith('1', PRODUCT)
     expect(playSound).toHaveBeenCalledWith('send_message')
     expect(reload).toHaveBeenCalled()
-    expect(speak).toHaveBeenCalledWith('El producto ha sido actualizado')
     expect(showSuccess).toHaveBeenCalled()
   })
 
@@ -108,14 +105,13 @@ describe('removeProduct', () => {
   })
 
   it('borra, suena, recarga y confirma', async () => {
-    const { result, reload, playSound, speak } = setup()
+    const { result, reload, playSound } = setup()
 
     await result.current.removeProduct('1')
 
     expect(deleteProduct).toHaveBeenCalledWith('1')
     expect(playSound).toHaveBeenCalledWith('eliminate')
     expect(reload).toHaveBeenCalled()
-    expect(speak).toHaveBeenCalledWith('Producto eliminado de la base de datos')
     expect(showDeleted).toHaveBeenCalled()
   })
 
