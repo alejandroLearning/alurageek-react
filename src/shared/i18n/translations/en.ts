@@ -22,10 +22,6 @@ export const en: Record<TranslationKey, string> = {
   'common.role': 'Role',
   'common.memberSince': 'Member since',
 
-  'language.label': 'Language',
-  'language.es': 'Spanish',
-  'language.en': 'English',
-
   'header.brandAria': 'AluraGeek, go to home',
   'header.navAria': 'Account',
   'header.cart': 'Cart',

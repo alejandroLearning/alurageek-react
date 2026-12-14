@@ -23,10 +23,6 @@ export const es = {
   'common.role': 'Rol',
   'common.memberSince': 'Miembro desde',
 
-  'language.label': 'Idioma',
-  'language.es': 'Español',
-  'language.en': 'Inglés',
-
   'header.brandAria': 'AluraGeek, ir al inicio',
   'header.navAria': 'Cuenta',
   'header.cart': 'Carrito',

@@ -38,8 +38,8 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 - La cabecera incluye un reproductor de radio (K-DST, GTA San Andreas) que sigue
   sonando al navegar; la voz sintetizada y Piper se retiraron.
 - Lightbox y botón "Limpiar" ya están implementados y commiteados.
-- Interfaz bilingüe español/inglés con diccionarios tipados, selector ES/EN en el
-  header y en `/preferencias`, y preferencia persistida en `localStorage`.
+- Interfaz bilingüe español/inglés con diccionarios tipados; el selector de
+  idioma vive en `/preferencias` y la preferencia se persiste en `localStorage`.
 - Preferencias de idioma, tema (sistema, claro u oscuro) y productos por página
   (6, 12 o 24) en `/preferencias`, persistidas en `localStorage`.
 - Carrito backend por usuario en Mongo: fusión de líneas, stock validado y
@@ -254,8 +254,8 @@ Bloque 18d: pruebas E2E con Playwright.
   `<html lang>` y `document.title`.
 - `useI18n()` expone `language`, `locale`, `setLanguage` y `t`. El provider se
   monta en `main.tsx`, `renderWithProviders` y los tests fijan español.
-- `LanguageToggle` (ES/EN con `aria-pressed`) vive en el header. Todos los textos
-  visibles, `aria-label`, placeholders y alertas usan claves.
+- El selector de idioma (radios Español/English) vive en `/preferencias`. Todos
+  los textos visibles, `aria-label`, placeholders y alertas usan claves.
 - Validación y errores: `fieldErrorsOf` ya no muestra `issue.message`; elige la
   clave por campo/código. La API sigue devolviendo códigos y el frontend traduce
   `authErrorMessage`/`oauthErrorMessage`.

@@ -370,8 +370,9 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
   temas. Con `cover` y sin fijar, cambiar de idioma modificaba la altura del
   documento y reescalaba la imagen; ahora queda anclada al viewport.
 - 2026-12-13: `/preferencias` incluye el selector de idioma como grupo de radios
-  (Español/English) además del conmutador ES/EN del header. Ambos leen y escriben
-  el mismo estado de i18n y la misma clave `alurageek_lang`.
+  (Español/English). Hasta ese día también había un conmutador ES/EN en el header;
+  se retiró y el título de la marca pasó a la izquierda. El estado de i18n y la
+  clave `alurageek_lang` no cambian.
 - 2026-12-13: la síntesis de voz y Piper se retiraron. En su lugar, la cabecera
   reproduce K-DST (GTA San Andreas) desde el stream público de Zeno.FM. Se eligió
   un `HTMLAudioElement` (no Web Audio) porque un MP3 en directo no se decodifica

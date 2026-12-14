@@ -147,25 +147,6 @@
     color: #6a4a60;
 }
 
-[data-theme='light'] .language-toggle {
-    border-color: #b3245a33;
-    background-color: #ffffff;
-}
-
-[data-theme='light'] .language-toggle__option {
-    color: #6a2a4a;
-}
-
-[data-theme='light'] .language-toggle__option[aria-pressed='true'] {
-    background-color: #b3245a;
-    color: #ffffff;
-}
-
-[data-theme='light'] .language-toggle__option:hover:not([aria-pressed='true']) {
-    background-color: #b3245a1a;
-    color: #45102e;
-}
-
 [data-theme='light'] input {
     background-color: #ffffff;
     color: #6b1240;

@@ -221,8 +221,9 @@ campo `role` de esa cuenta en Atlas).
 ## Idiomas (es/en)
 
 - La interfaz está en español e inglés; los datos de producto no se traducen.
-- El selector **ES/EN** del header cambia el idioma al instante y guarda la
-  preferencia en `localStorage` (`alurageek_lang`).
+- El selector de idioma vive en **Ajustes / Settings** (`/preferencias`) como
+  grupo de radios. Cambia el idioma al instante y guarda la preferencia en
+  `localStorage` (`alurageek_lang`).
 - Idioma inicial: la preferencia guardada, después el navegador si está en
   inglés, y español como fallback.
 - Las traducciones viven en `src/shared/i18n/translations/`. El diccionario
