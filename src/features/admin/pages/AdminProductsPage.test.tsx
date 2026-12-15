@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ProductListResponse } from '@shared/products'
@@ -34,7 +34,7 @@ afterEach(() => {
 })
 
 describe('AdminProductsPage', () => {
-  it('esconde el alta hasta pulsar el botón y muestra las acciones de la tarjeta', async () => {
+  it('esconde el alta hasta pulsar el botón y muestra los productos en una tabla', async () => {
     fetchMock.mockImplementation(async (input: unknown) => {
       const url = String(input)
 
@@ -64,17 +64,25 @@ describe('AdminProductsPage', () => {
     ).toBeInTheDocument()
 
     expect(await screen.findByText('Robot de prueba')).toBeInTheDocument()
-    expect(screen.getByText('En stock: 4')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'En stock: 4' })).toBeInTheDocument()
     expect(
-      screen.getByRole('button', { name: 'Editar' }),
+      screen.getByRole('columnheader', { name: 'Producto' }),
     ).toBeInTheDocument()
     expect(
-      screen.getByRole('button', { name: 'Eliminar' }),
+      screen.getByRole('columnheader', { name: 'Stock' }),
+    ).toBeInTheDocument()
+
+    const row = screen.getByRole('row', { name: /Robot de prueba/ })
+    expect(within(row).getByText('4')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'En stock: 4' })).toBeInTheDocument()
+    expect(
+      within(row).getByRole('button', { name: 'Editar' }),
+    ).toBeInTheDocument()
+    expect(
+      within(row).getByRole('button', { name: 'Eliminar' }),
     ).toBeInTheDocument()
   })
 
-  it('sube el stock desde la tarjeta y refresca el dato', async () => {
+  it('sube el stock desde la fila y refresca el dato', async () => {
     fetchMock.mockImplementation(
       async (input: unknown, init?: { method?: string }) => {
         const url = String(input)
@@ -95,13 +103,15 @@ describe('AdminProductsPage', () => {
     const userEventApi = userEvent.setup()
     renderWithProviders(<AdminProductsPage />)
 
+    const row = await screen.findByRole('row', { name: /Robot de prueba/ })
+
     await userEventApi.click(
-      await screen.findByRole('button', {
+      within(row).getByRole('button', {
         name: 'Aumentar el stock de Robot de prueba',
       }),
     )
 
-    expect(await screen.findByText('En stock: 5')).toBeInTheDocument()
+    expect(await within(row).findByText('5')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'En stock: 5' })).toBeInTheDocument()
   })
 })

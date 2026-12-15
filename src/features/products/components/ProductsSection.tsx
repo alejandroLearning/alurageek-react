@@ -7,6 +7,7 @@ import { usePreferences } from '@/shared/preferences'
 import type { Product } from '../types'
 import ProductList from './ProductList'
 import ProductSearch from './ProductSearch'
+import ProductTable from './ProductTable'
 
 interface ProductsSectionProps {
   products: Product[]
@@ -24,17 +25,19 @@ interface ProductsSectionProps {
   onEdit?: (product: Product) => void
   onDelete?: (id: string) => void
   onStockChange?: (product: Product, delta: number) => void | Promise<void>
-  listRef: Ref<HTMLUListElement>
+  listRef: Ref<HTMLElement>
   /** El catálogo público oculta el título; el panel de administración lo conserva. */
   showTitle?: boolean
   /** El stock solo se muestra a admin y superadmin. */
   showStock?: boolean
+  /** Tarjetas en la portada; tabla, más legible, en administración. */
+  layout?: 'cards' | 'table'
 }
 
 /**
- * Sección "MIS PRODUCTOS": contador de stock, buscador, lista (o spinner /
- * error / "no hay resultados") y paginación.
- * Es solo presentación: todos los datos y acciones llegan por props desde App.tsx.
+ * Sección del catálogo: contador de stock, buscador, lista (o spinner / error /
+ * "no hay resultados") y paginación. En administración se dibuja como tabla.
+ * Es solo presentación: los datos y acciones llegan por props desde la página.
  */
 export default function ProductsSection({
   products,
@@ -54,6 +57,7 @@ export default function ProductsSection({
   listRef,
   showTitle = true,
   showStock = true,
+  layout = 'cards',
 }: ProductsSectionProps) {
   const { t } = useI18n()
   const { itemsPerPage } = usePreferences()
@@ -79,12 +83,31 @@ export default function ProductsSection({
     content = (
       <h2 className="mensaje__Error-Titulo">{t('catalog.empty')}</h2>
     )
+  } else if (layout === 'table') {
+    content = (
+      <ProductTable
+        products={products}
+        onEdit={onEdit}
+        onDelete={onDelete}
+        onStockChange={onStockChange}
+      />
+    )
   } else {
-    content = <ProductList products={products} onAdd={onAdd} onEdit={onEdit} onDelete={onDelete} onStockChange={onStockChange} showStock={showStock} listRef={listRef} />
+    content = (
+      <ProductList
+        products={products}
+        onAdd={onAdd}
+        onEdit={onEdit}
+        onDelete={onDelete}
+        onStockChange={onStockChange}
+        showStock={showStock}
+      />
+    )
   }
 
   return (
     <section
+      ref={listRef}
       aria-labelledby={showTitle ? 'product-list-title' : undefined}
       aria-label={showTitle ? undefined : t('catalog.sectionLabel')}
       className="my-products"

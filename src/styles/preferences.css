@@ -134,6 +134,16 @@
     color: #0a7d7a;
 }
 
+[data-theme='light'] .header__account-button {
+    color: #0a7d7a;
+}
+
+[data-theme='light'] .header__account-button:hover,
+[data-theme='light'] .header__account-button[aria-expanded='true'] {
+    background-color: #b3245a1a;
+    color: #45102e;
+}
+
 [data-theme='light'] .header__button {
     background-color: #b3245a1f;
     color: #6a2a4a;
@@ -290,6 +300,45 @@
 [data-theme='light'] .admin-table th {
     background-color: #fbeaf1;
     color: #7a2a4a;
+}
+
+[data-theme='light'] .admin-table__image-button {
+    border-color: #b3245a1f;
+    background-color: #fbeaf1;
+}
+
+[data-theme='light'] .admin-products-table tbody tr:hover {
+    background-color: #fbeaf1;
+}
+
+/* Botones de stock y acciones: legibles también sobre blanco. */
+[data-theme='light'] .stock-button,
+[data-theme='light'] .update-button,
+[data-theme='light'] .delete-button {
+    border-color: #b3245a33;
+    background-color: #ffffff;
+    color: #7a2a4a;
+}
+
+[data-theme='light'] .stock-button:hover:not(:disabled),
+[data-theme='light'] .update-button:hover {
+    background-color: #b3245a1a;
+    color: #2b1a33;
+}
+
+[data-theme='light'] .delete-button:hover {
+    background-color: #ff4d6d1f;
+    color: #b3245a;
+}
+
+[data-theme='light'] .stock-button:focus-visible,
+[data-theme='light'] .update-button:focus-visible,
+[data-theme='light'] .delete-button:focus-visible {
+    outline-color: #b3245a;
+}
+
+[data-theme='light'] .product-stock__value--low {
+    color: #c2185b;
 }
 
 [data-theme='light'] .admin-badge {

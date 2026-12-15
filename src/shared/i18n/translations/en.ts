@@ -192,6 +192,11 @@ export const en: Record<TranslationKey, string> = {
     'Create, edit, and delete catalog products. Customers only see the store.',
   'adminProducts.add': 'Add product',
   'adminProducts.closeForm': 'Close form',
+  'adminProducts.tableImage': 'Image',
+  'adminProducts.tableName': 'Product',
+  'adminProducts.tablePrice': 'Price',
+  'adminProducts.tableStock': 'Stock',
+  'adminProducts.tableActions': 'Actions',
 
   'adminUsers.title': 'Users',
   'adminUsers.text':

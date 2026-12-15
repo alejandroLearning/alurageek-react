@@ -34,7 +34,7 @@ export default function HomePage() {
     error,
   } = useProducts()
 
-  const listRef = useRef<HTMLUListElement>(null)
+  const listRef = useRef<HTMLElement>(null)
 
   // Mientras se busca, el catálogo manda: la portada no debe empujar los resultados.
   const featured = !isSearching && products.length > 0 ? products[0] : null

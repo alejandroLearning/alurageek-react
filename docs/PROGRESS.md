@@ -25,10 +25,11 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 - El header agrupa la cuenta en un menú desplegable (Mi cuenta, Ajustes,
   Administración/Usuarios según rol y Salir). Tras el login, admin y superadmin
   aterrizan en `/admin` y el cliente en la portada.
-- `/admin` esconde el alta tras «Agregar producto», deja visibles editar y
-  borrar, y permite subir o bajar el stock desde cada tarjeta. El alta pide la
-  cantidad inicial de unidades. Con 3 unidades o menos el stock se resalta en
-  rojo.
+- `/admin` esconde el alta tras «Agregar producto» y muestra el catálogo en una
+  tabla (miniatura, nombre, precio, stock y acciones) para que sea más fácil
+  comparar productos. La edición, el borrado y el ajuste de stock con `+`/`-`
+  viven en cada fila. El alta pide la cantidad inicial de unidades. Con 3
+  unidades o menos el stock se resalta en rojo.
 - La API rechaza con `409 product_name_exists` / `product_image_exists` los
   nombres (sin distinguir mayúsculas) o las imágenes repetidas.
 - La app lee y escribe productos únicamente contra la API Express.
@@ -93,6 +94,17 @@ Bloque 18d: pruebas E2E con Playwright.
   para respetar el bloqueo de autoplay.
 - Se eliminaron la síntesis de voz, Piper, `SpeakerToggle` y la dependencia
   `@diffusionstudio/vits-web`; los efectos `.mp3` de las acciones se mantienen.
+
+## Vista de tabla en administración (2026-12-14)
+
+- `/admin` muestra los productos en una tabla de una sola vista (miniatura,
+  nombre, precio, stock con `+`/`-` y acciones de editar/borrar). La portada
+  pública sigue usando tarjetas; `ProductsSection` elige el layout con la prop
+  `layout`.
+- La tabla ocupa el ancho del panel en escritorio y hace scroll horizontal
+  dentro de su contenedor en móvil, sin desbordar la página.
+- En tema claro se ajustaron los botones de stock y de acciones, que heredaban
+  colores pensados para el fondo oscuro y quedaban casi invisibles.
 
 ## Notas del bloque 18 (18a–18c)
 

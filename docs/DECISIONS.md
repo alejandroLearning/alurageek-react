@@ -389,3 +389,7 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
   nombre, precio, imagen y stock. El hero usa el producto más reciente y la
   «sorpresa» rota de forma determinista con la página (sin Math.random), así
   los tests y la hidratación son estables. El stock sigue oculto en la portada.
+- 2026-12-14: `/admin` pasa de tarjetas a una tabla con una fila por producto.
+  Es más legible para comparar precios y stock, y permite editar, borrar y
+  ajustar unidades sin cambiar de vista. La portada mantiene las tarjetas;
+  `ProductsSection` decide el layout con `layout: 'cards' | 'table'`.

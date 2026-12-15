@@ -196,6 +196,11 @@ export const es = {
     'Crea, edita y elimina productos del catálogo. Los clientes solo ven la tienda.',
   'adminProducts.add': 'Agregar producto',
   'adminProducts.closeForm': 'Cerrar formulario',
+  'adminProducts.tableImage': 'Imagen',
+  'adminProducts.tableName': 'Producto',
+  'adminProducts.tablePrice': 'Precio',
+  'adminProducts.tableStock': 'Stock',
+  'adminProducts.tableActions': 'Acciones',
 
   'adminUsers.title': 'Usuarios',
   'adminUsers.text':

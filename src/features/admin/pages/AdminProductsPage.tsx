@@ -13,7 +13,7 @@ import { useI18n } from '@/shared/i18n'
 /**
  * Panel de administración de productos.
  * El alta vive en un panel plegable para que el catálogo mande en la pantalla;
- * la edición y el borrado se hacen desde cada tarjeta.
+ * la edición, el borrado y el stock se manejan desde la tabla.
  */
 export default function AdminProductsPage() {
   const { t } = useI18n()
@@ -43,7 +43,7 @@ export default function AdminProductsPage() {
 
   const [editingProduct, setEditingProduct] = useState<Product | null>(null)
   const [isFormOpen, setIsFormOpen] = useState(false)
-  const listRef = useRef<HTMLUListElement>(null)
+  const listRef = useRef<HTMLElement>(null)
 
   async function handleAdd(productData: ProductInput): Promise<boolean> {
     const wasCreated = await addProduct(productData)
@@ -60,7 +60,7 @@ export default function AdminProductsPage() {
   }
 
   return (
-    <>
+    <div className="admin-products">
       <header className="admin-header">
         <h2 className="admin-title">{t('adminProducts.title')}</h2>
         <p className="admin-text">{t('adminProducts.text')}</p>
@@ -105,6 +105,7 @@ export default function AdminProductsPage() {
         onDelete={removeProduct}
         onStockChange={adjustStock}
         listRef={listRef}
+        layout="table"
       />
 
       {editingProduct && (
@@ -115,6 +116,6 @@ export default function AdminProductsPage() {
           onSubmit={editProduct}
         />
       )}
-    </>
+    </div>
   )
 }
