@@ -170,7 +170,7 @@ describe('CartPage', () => {
     renderWithProviders(<CartPage />)
 
     expect(
-      await screen.findByText('Solo quedan 2 unidades disponibles.'),
+      await screen.findByText('Unidades disponibles: 2.'),
     ).toBeInTheDocument()
     expect(
       screen.getByRole('button', { name: 'Añadir una unidad de Robot' }),

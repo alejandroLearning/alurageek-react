@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import type { OrderDto } from '@shared/orders'
 import { formatPrice } from '@/features/products'
 import PageLoader from '@/shared/components/PageLoader'
-import { useI18n } from '@/shared/i18n'
+import { itemCountKey, useI18n } from '@/shared/i18n'
 import type { TranslationKey } from '@/shared/i18n'
 import { fetchOrders } from '../api/ordersApi'
 import { formatDateTime } from '../lib/format'
@@ -88,7 +88,11 @@ export default function OrdersPage() {
               </span>
 
               <div className="order-summary-card__totals">
-                <span>{t('cart.totalItems', { count: order.totalItems })}</span>
+                <span>
+                  {t(itemCountKey(order.totalItems), {
+                    count: order.totalItems,
+                  })}
+                </span>
                 <strong>{formatPrice(order.totalPriceCents, locale)}</strong>
               </div>
 

@@ -5,7 +5,7 @@ import { useSession } from '@/features/auth/hooks/useAuth'
 import { createOrder, orderErrorMessage, toOrderError } from '@/features/orders'
 import { formatPrice } from '@/features/products'
 import PageLoader from '@/shared/components/PageLoader'
-import { useI18n } from '@/shared/i18n'
+import { itemCountKey, useI18n } from '@/shared/i18n'
 import { confirmClearCart, showCartError } from '../lib/alerts'
 import { cartErrorMessage, type CartError } from '../lib/cartErrors'
 import { useCartStore } from '../store/cartStore'
@@ -91,10 +91,15 @@ export default function CartPage() {
   return (
     <section className="cart-page" aria-labelledby="cart-title">
       <header className="cart-header">
-        <h2 id="cart-title" className="cart-title">
-          {t('cart.title')}
-        </h2>
-        <p className="cart-text">{t('cart.text')}</p>
+        <span className="cart-header__icon" aria-hidden="true">
+          <i className="fa-solid fa-bag-shopping"></i>
+        </span>
+        <div className="cart-header__text">
+          <h2 id="cart-title" className="cart-title">
+            {t('cart.title')}
+          </h2>
+          <p className="cart-text">{t('cart.text')}</p>
+        </div>
       </header>
 
       {error && !cart ? (
@@ -110,10 +115,13 @@ export default function CartPage() {
         </div>
       ) : !cart || cart.items.length === 0 ? (
         <div className="cart-empty">
-          <i className="fa-solid fa-cart-shopping" aria-hidden="true"></i>
+          <span className="cart-empty__icon" aria-hidden="true">
+            <i className="fa-solid fa-cart-shopping"></i>
+          </span>
           <h3>{t('cart.empty')}</h3>
           <p>{t('cart.emptyHint')}</p>
           <Link className="cart-button cart-button--primary" to="/">
+            <i className="fa-solid fa-store" aria-hidden="true"></i>{' '}
             {t('cart.browse')}
           </Link>
         </div>
@@ -125,24 +133,43 @@ export default function CartPage() {
 
               return (
                 <li key={item.productId} className="cart-item">
-                  <img
-                    className="cart-item__image"
-                    src={item.imageUrl}
-                    alt={item.name}
-                    loading="lazy"
-                  />
+                  <div className="cart-item__media">
+                    <img
+                      className="cart-item__image"
+                      src={item.imageUrl}
+                      alt={item.name}
+                      loading="lazy"
+                    />
+                    <span className="cart-item__qty" aria-hidden="true">
+                      ×{item.quantity}
+                    </span>
+                  </div>
 
                   <div className="cart-item__info">
                     <h3 className="cart-item__name">{item.name}</h3>
                     <p className="cart-item__meta">
-                      {t('cart.unitPrice')}:{' '}
-                      {formatPrice(item.priceCents, locale)}
+                      <span>{t('cart.unitPrice')}</span>
+                      <strong>{formatPrice(item.priceCents, locale)}</strong>
                     </p>
                     {outOfStock && (
                       <p className="cart-item__warning" role="status">
+                        <i
+                          className="fa-solid fa-triangle-exclamation"
+                          aria-hidden="true"
+                        ></i>{' '}
                         {t('cart.stockWarning', { count: item.stock })}
                       </p>
                     )}
+                    <button
+                      type="button"
+                      className="cart-item__remove"
+                      aria-label={t('cart.removeAria', { name: item.name })}
+                      disabled={isMutating}
+                      onClick={() => void run(() => removeItem(item.productId))}
+                    >
+                      <i className="fa-solid fa-trash" aria-hidden="true"></i>{' '}
+                      {t('cart.remove')}
+                    </button>
                   </div>
 
                   <div className="cart-item__controls">
@@ -185,20 +212,14 @@ export default function CartPage() {
                       </button>
                     </div>
 
-                    <p className="cart-item__total">
-                      {formatPrice(item.lineTotalCents, locale)}
-                    </p>
-
-                    <button
-                      type="button"
-                      className="cart-item__remove"
-                      aria-label={t('cart.removeAria', { name: item.name })}
-                      disabled={isMutating}
-                      onClick={() => void run(() => removeItem(item.productId))}
-                    >
-                      <i className="fa-solid fa-trash" aria-hidden="true"></i>{' '}
-                      {t('cart.remove')}
-                    </button>
+                    <div className="cart-item__amount">
+                      <span className="cart-item__amount-label">
+                        {t('cart.lineTotal')}
+                      </span>
+                      <p className="cart-item__total">
+                        {formatPrice(item.lineTotalCents, locale)}
+                      </p>
+                    </div>
                   </div>
                 </li>
               )
@@ -207,13 +228,18 @@ export default function CartPage() {
 
           <aside className="cart-summary" aria-labelledby="cart-summary-title">
             <h3 id="cart-summary-title" className="cart-summary__title">
+              <i className="fa-solid fa-receipt" aria-hidden="true"></i>{' '}
               {t('cart.summary')}
             </h3>
 
             <dl className="cart-summary__list">
               <div className="cart-summary__row">
                 <dt>{t('cart.quantity')}</dt>
-                <dd>{t('cart.totalItems', { count: cart.totalItems })}</dd>
+                <dd>
+                  {t(itemCountKey(cart.totalItems), {
+                    count: cart.totalItems,
+                  })}
+                </dd>
               </div>
               <div className="cart-summary__row cart-summary__row--total">
                 <dt>{t('cart.total')}</dt>
@@ -228,6 +254,10 @@ export default function CartPage() {
                 disabled={isMutating || isCheckingOut}
                 onClick={() => void handleCheckout()}
               >
+                <i
+                  className="fa-solid fa-lock"
+                  aria-hidden="true"
+                ></i>{' '}
                 {isCheckingOut
                   ? t('checkout.processing')
                   : t('cart.checkout')}
@@ -238,14 +268,30 @@ export default function CartPage() {
                 disabled={isMutating || isCheckingOut}
                 onClick={() => void handleClear()}
               >
+                <i className="fa-solid fa-trash-can" aria-hidden="true"></i>{' '}
                 {t('cart.clear')}
               </button>
               <Link className="cart-button cart-button--ghost" to="/">
+                <i className="fa-solid fa-arrow-left" aria-hidden="true"></i>{' '}
                 {t('cart.continue')}
               </Link>
             </div>
 
-            <p className="cart-checkout-note">{t('checkout.note')}</p>
+            <ul className="cart-perks">
+              <li>
+                <i className="fa-solid fa-boxes-stacked" aria-hidden="true"></i>
+                <span>{t('cart.stockChecked')}</span>
+              </li>
+              <li>
+                <i className="fa-solid fa-receipt" aria-hidden="true"></i>
+                <span>{t('cart.orderSaved')}</span>
+              </li>
+            </ul>
+
+            <p className="cart-checkout-note">
+              <i className="fa-solid fa-shield-halved" aria-hidden="true"></i>
+              <span>{t('checkout.note')}</span>
+            </p>
           </aside>
         </div>
       )}

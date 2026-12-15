@@ -17,6 +17,8 @@ import './styles/preferences.css'
 import './styles/home.css'
 import './styles/cart.css'
 import './styles/orders.css'
+// Capa final: tokens, superficies y estados compartidos por todas las pantallas.
+import './styles/polish.css'
 
 import App from './App'
 import { queryClient } from './shared/lib/queryClient'

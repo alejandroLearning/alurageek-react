@@ -36,6 +36,11 @@ export function localeOf(language: Language): string {
   return language === 'es' ? 'es' : 'en-US'
 }
 
+/** Clave con singular real para "1 unidad" / "1 item". */
+export function itemCountKey(count: number): TranslationKey {
+  return count === 1 ? 'cart.totalItemsOne' : 'cart.totalItemsMany'
+}
+
 function readStoredLanguage(): Language | null {
   if (typeof window === 'undefined') return null
 

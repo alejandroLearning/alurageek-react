@@ -3,7 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import type { OrderDto, OrderStatus } from '@shared/orders'
 import { formatPrice } from '@/features/products'
 import PageLoader from '@/shared/components/PageLoader'
-import { useI18n } from '@/shared/i18n'
+import { itemCountKey, useI18n } from '@/shared/i18n'
 import type { TranslationKey } from '@/shared/i18n'
 import { cancelOrder, confirmOrder, fetchOrder } from '../api/ordersApi'
 import { formatDateTime } from '../lib/format'
@@ -170,7 +170,11 @@ export default function OrderPage() {
         <dl className="order-totals">
           <div>
             <dt>{t('orders.totalItems')}</dt>
-            <dd>{t('cart.totalItems', { count: order.totalItems })}</dd>
+            <dd>
+              {t(itemCountKey(order.totalItems), {
+                count: order.totalItems,
+              })}
+            </dd>
           </div>
           <div className="order-totals__total">
             <dt>{t('orders.total')}</dt>

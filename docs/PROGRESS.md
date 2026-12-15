@@ -50,6 +50,8 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
   totales calculados en la API desde el precio actual del producto.
 - Carrito frontend con Zustand: contador en el header, página `/carrito`,
   cantidades, avisos de stock y errores traducidos.
+- Acabado visual unificado en `src/styles/polish.css` (tokens de superficie,
+  sombra y foco para claro/oscuro) y carrito rediseñado con resumen y ventajas.
 - La API vive en `server/` (Express 5 + TS) con healthcheck, conexión a Mongo y CRUD de productos.
 
 ## Bloques
@@ -105,6 +107,20 @@ Bloque 18d: pruebas E2E con Playwright.
   dentro de su contenedor en móvil, sin desbordar la página.
 - En tema claro se ajustaron los botones de stock y de acciones, que heredaban
   colores pensados para el fondo oscuro y quedaban casi invisibles.
+
+## Acabado visual y carrito (2026-12-14)
+
+- `src/styles/polish.css` se importa al final y centraliza tokens de superficie,
+  borde, sombra, radio y foco para claro/oscuro. Ajusta cabecera, pie, tarjetas,
+  formularios, pedidos, administración y 404 sin tocar la lógica.
+- El carrito pasa a una composición más cuidada: cabecera con icono, línea con
+  miniatura y contador de unidades, «Quitar» bajo el precio, total de línea
+  etiquetado y resumen con ventajas y aviso de pago de prueba.
+- Contadores con singular real: `itemCountKey` elige `1 unidad` / `N unidades`
+  (y su equivalente en inglés).
+- Contraste revisado en claro: precio de la tarjeta, correo del header, menú de
+  cuenta (ahora superficie clara), aviso de stock y botones con degradado.
+- 404 con código degradado, icono y CTA; las cabeceras de pedido se apilan.
 
 ## Notas del bloque 18 (18a–18c)
 

@@ -4,6 +4,7 @@ export type { I18nContextValue } from './context'
 export {
   LANGUAGE_STORAGE_KEY,
   detectLanguage,
+  itemCountKey,
   localeOf,
   persistLanguage,
   translate,

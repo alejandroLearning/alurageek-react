@@ -4,6 +4,7 @@ import {
   detectLanguage,
   en,
   es,
+  itemCountKey,
   localeOf,
   persistLanguage,
   translate,
@@ -40,6 +41,15 @@ describe('localeOf', () => {
   it('usa es y en-US para Intl', () => {
     expect(localeOf('es')).toBe('es')
     expect(localeOf('en')).toBe('en-US')
+  })
+})
+
+describe('itemCountKey', () => {
+  it('usa el singular solo con una unidad', () => {
+    expect(translate('es', itemCountKey(1), { count: 1 })).toBe('1 unidad')
+    expect(translate('en', itemCountKey(1), { count: 1 })).toBe('1 item')
+    expect(translate('es', itemCountKey(7), { count: 7 })).toBe('7 unidades')
+    expect(translate('en', itemCountKey(7), { count: 7 })).toBe('7 items')
   })
 })
 
