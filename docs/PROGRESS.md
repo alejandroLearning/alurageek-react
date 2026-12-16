@@ -108,6 +108,17 @@ Bloque 18d: pruebas E2E con Playwright.
 - En tema claro se ajustaron los botones de stock y de acciones, que heredaban
   colores pensados para el fondo oscuro y quedaban casi invisibles.
 
+## Marca animada en la cabecera (2026-12-15)
+
+- «ALURA_GEEK» se escribe y se borra en bucle, carácter a carácter, con una
+  pausa al completarse y un cursor cian parpadeante. El texto vive en un
+  pseudo-elemento y el `<h1>` conserva `aria-label`, así que el lector de
+  pantalla sigue anunciando la marca completa.
+- El cursor mantiene el ancho de la línea sin saltos y, con
+  `prefers-reduced-motion`, la animación se detiene con la marca completa.
+- En pantallas de 320 px el tamaño baja a `0.8rem` para no provocar scroll
+  horizontal junto a los corazones.
+
 ## Modales, diálogos y visor (2026-12-15)
 
 - El modal de edición pasa a un panel centrado tipo consola: borde degradado
