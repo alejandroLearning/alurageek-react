@@ -108,6 +108,22 @@ Bloque 18d: pruebas E2E con Playwright.
 - En tema claro se ajustaron los botones de stock y de acciones, que heredaban
   colores pensados para el fondo oscuro y quedaban casi invisibles.
 
+## Carrito sincronizado tras pagar (2026-12-15)
+
+- Al volver de Stripe se recarga la app y la carga inicial del carrito podía
+  terminar antes que la confirmación del pago, dejando en Zustand los artículos
+  que la API ya había vaciado. El header y `/carrito` seguían mostrándolos
+  hasta recargar a mano.
+- `cartStore` gana `refresh()`, que consulta siempre el carrito canónico y
+  descarta respuestas antiguas mediante un contador de peticiones. Las
+  mutaciones también invalidan cargas en vuelo.
+- `OrderPage` llama a `refresh()` cuando el pedido queda pagado, tanto al
+  confirmar la sesión como al consultar un pedido ya pagado. Cancelar o no
+  completar el pago no toca el carrito. Se refresca con `GET` (nunca vaciando
+  en local) para no borrar artículos nuevos al abrir un pedido antiguo.
+- Pruebas nuevas del store y de `OrderPage`: el carrito queda vacío tras un
+  pago y no se consulta en pedidos pendientes o cancelados.
+
 ## Marca animada en la cabecera (2026-12-15)
 
 - «ALURA_GEEK» se escribe y se borra en bucle, carácter a carácter, con una

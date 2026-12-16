@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import type { OrderDto, OrderStatus } from '@shared/orders'
+import { useCartStore } from '@/features/cart'
 import { formatPrice } from '@/features/products'
 import PageLoader from '@/shared/components/PageLoader'
 import { itemCountKey, useI18n } from '@/shared/i18n'
@@ -40,6 +41,7 @@ export default function OrderPage() {
   const sessionId = searchParams.get('session_id')
   const cancelled = searchParams.get('cancelled') === '1'
   const { t, locale } = useI18n()
+  const refreshCart = useCartStore((state) => state.refresh)
 
   const [order, setOrder] = useState<OrderDto | null>(null)
   const [loading, setLoading] = useState(true)
@@ -52,14 +54,23 @@ export default function OrderPage() {
     if (loadedFor.current === loadKey) return
     loadedFor.current = loadKey
 
+    /** Muestra el pedido y, si ya está pagado, resincroniza el carrito. */
+    function applyOrder(next: OrderDto) {
+      setOrder(next)
+
+      // Al confirmar el pago la API vacía el carrito. Sin esta recarga, la
+      // copia que dejó la carga inicial seguiría en el header y en /carrito.
+      if (next.status === 'paid') void refreshCart()
+    }
+
     async function load() {
       try {
         if (sessionId) {
-          setOrder(await confirmOrder(id, sessionId))
+          applyOrder(await confirmOrder(id, sessionId))
         } else if (cancelled) {
-          setOrder(await cancelOrder(id))
+          applyOrder(await cancelOrder(id))
         } else {
-          setOrder(await fetchOrder(id))
+          applyOrder(await fetchOrder(id))
         }
       } catch (caught) {
         const failure = toOrderError(caught)
@@ -67,7 +78,7 @@ export default function OrderPage() {
 
         // Un fallo de confirmación no debe ocultar el pedido: se muestra su estado.
         try {
-          setOrder(await fetchOrder(id))
+          applyOrder(await fetchOrder(id))
         } catch {
           // El error principal ya está en pantalla.
         }
@@ -77,7 +88,7 @@ export default function OrderPage() {
     }
 
     void load()
-  }, [cancelled, id, loadKey, sessionId, t])
+  }, [cancelled, id, loadKey, refreshCart, sessionId, t])
 
   if (!id) {
     return (

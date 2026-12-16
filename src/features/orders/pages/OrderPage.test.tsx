@@ -1,7 +1,9 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import { Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { CartDto } from '@shared/cart'
 import type { OrderDto } from '@shared/orders'
+import { useCartStore } from '@/features/cart'
 import { jsonResponse } from '@/test/mocks'
 import { renderWithProviders } from '@/test/renderWithProviders'
 import OrderPage from './OrderPage'
@@ -28,12 +30,21 @@ const order: OrderDto = {
 
 const fetchMock = vi.fn()
 
+const emptyCart: CartDto = {
+  items: [],
+  totalItems: 0,
+  totalPriceCents: 0,
+  updatedAt: null,
+}
+
 beforeEach(() => {
   fetchMock.mockReset()
   vi.stubGlobal('fetch', fetchMock)
+  useCartStore.getState().reset()
 })
 
 afterEach(() => {
+  useCartStore.getState().reset()
   vi.unstubAllGlobals()
 })
 
@@ -47,7 +58,29 @@ function renderOrder(path: string) {
 }
 
 describe('OrderPage', () => {
-  it('confirma la sesión de Stripe y muestra el pedido pagado', async () => {
+  it('confirma la sesión de Stripe, muestra el pedido y vacía la copia local del carrito', async () => {
+    // Copia obsoleta: es la que dejó la carga inicial antes de confirmar.
+    useCartStore.setState({
+      cart: {
+        items: [
+          {
+            productId: 'p1',
+            name: 'Robot',
+            imageUrl: 'https://example.com/robot.png',
+            priceCents: 2500,
+            quantity: 2,
+            stock: 5,
+            lineTotalCents: 5000,
+            inStock: true,
+          },
+        ],
+        totalItems: 2,
+        totalPriceCents: 5000,
+        updatedAt: '2026-12-09T09:59:00.000Z',
+      },
+      ready: true,
+    })
+
     fetchMock.mockImplementation(async (input: unknown, init?: RequestInit) => {
       const url = String(input)
 
@@ -56,6 +89,10 @@ describe('OrderPage', () => {
         init?.method === 'POST'
       ) {
         return jsonResponse(order)
+      }
+
+      if (url.includes('/api/cart') && init?.method === 'GET') {
+        return jsonResponse(emptyCart)
       }
 
       throw new Error(`fetch inesperado: ${url}`)
@@ -81,6 +118,14 @@ describe('OrderPage', () => {
         body: JSON.stringify({ sessionId: 'cs_test_1' }),
       }),
     )
+
+    // El servidor vació el carrito al confirmar: el header debe enterarse.
+    await waitFor(() => expect(useCartStore.getState().cart).toEqual(emptyCart))
+    expect(
+      fetchMock.mock.calls.some(([input]) =>
+        String(input).includes('/api/cart'),
+      ),
+    ).toBe(true)
   })
 
   it('muestra un pedido pendiente al consultarlo sin sesión de Stripe', async () => {
@@ -94,6 +139,12 @@ describe('OrderPage', () => {
       await screen.findByText('Pedido pendiente'),
     ).toBeInTheDocument()
     expect(screen.queryByText(/Pago de prueba/)).not.toBeInTheDocument()
+    // Un pedido pendiente no toca el carrito.
+    expect(
+      fetchMock.mock.calls.some(([input]) =>
+        String(input).includes('/api/cart'),
+      ),
+    ).toBe(false)
   })
 
   it('cancela el pedido cuando Stripe vuelve con cancelled=1', async () => {
