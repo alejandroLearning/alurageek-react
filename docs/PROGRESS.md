@@ -108,6 +108,23 @@ Bloque 18d: pruebas E2E con Playwright.
 - En tema claro se ajustaron los botones de stock y de acciones, que heredaban
   colores pensados para el fondo oscuro y quedaban casi invisibles.
 
+## Modales, diálogos y visor (2026-12-15)
+
+- El modal de edición pasa a un panel centrado tipo consola: borde degradado
+  violeta→rosa→cian, rejilla tenue, antetítulo con pulso, descripción, vista
+  previa con nombre y precio, campos y pie con «Cancelar»/«Actualizar».
+- El modal bloquea el scroll del fondo, enfoca el primer campo, cierra con
+  Escape o clic en el fondo y restaura el foco al salir. Descartar cambios pide
+  confirmación con SweetAlert en lugar de `window.confirm`.
+- SweetAlert2 hereda el lenguaje neón: fondo con degradado y filo luminoso,
+  iconos cian/rosa/ámbar, botones tipo píldora y aviso toast con barra de
+  progreso. El tema claro usa superficies blancas con los mismos acentos.
+- El visor de imagen gana marco neón, antetítulo, nombre del producto y pista
+  de cierre; en móvil la vista previa del modal se compacta en una fila.
+- Nuevas claves `modal.eyebrow`, `modal.text`, `modal.preview`, `modal.saving`,
+  `modal.discardTitle`, `modal.discardConfirm`, `lightbox.eyebrow` y
+  `lightbox.hint`. Cuatro pruebas nuevas cubren el modal (217 en total).
+
 ## Rediseño neón y carrito consola (2026-12-15)
 
 - La capa `polish.css` sube el contraste neón: halos fijos sobre el fondo,

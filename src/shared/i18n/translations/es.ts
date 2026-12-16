@@ -59,6 +59,8 @@ export const es = {
   'catalog.lowStock': 'Quedan pocas unidades',
   'catalog.increaseStock': 'Aumentar el stock de {name}',
   'catalog.decreaseStock': 'Reducir el stock de {name}',
+  'lightbox.eyebrow': 'Vista ampliada',
+  'lightbox.hint': 'Pulsa Esc o toca fuera para cerrar',
 
   'home.sectionsAria': 'Secciones de la tienda',
   'home.navFeatured': 'Destacado',
@@ -114,6 +116,11 @@ export const es = {
   'productForm.cleanAria': 'Limpiar formulario',
 
   'modal.title': 'ACTUALIZAR PRODUCTO',
+  'modal.eyebrow': 'Editor de catálogo',
+  'modal.text':
+    'Ajusta los datos del producto. El stock se gestiona desde la tabla.',
+  'modal.preview': 'Vista previa',
+  'modal.saving': 'Guardando…',
   'modal.name': 'Nombre del producto:',
   'modal.price': 'Precio:',
   'modal.image': 'URL de la imagen:',
@@ -121,6 +128,8 @@ export const es = {
   'modal.close': 'Cerrar',
   'modal.discard':
     '¿Estás seguro de que deseas cerrar sin guardar los cambios?',
+  'modal.discardTitle': '¿Descartar cambios?',
+  'modal.discardConfirm': 'Sí, descartar',
   'modal.required': 'Todos los campos son obligatorios.',
 
   'alerts.added': 'El producto se ha añadido correctamente.',

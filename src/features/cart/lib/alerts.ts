@@ -42,10 +42,9 @@ export async function confirmClearCart(
     text: labels.text,
     icon: 'warning',
     showCancelButton: true,
-    confirmButtonColor: '#b3244d',
-    cancelButtonColor: '#6b7280',
     confirmButtonText: labels.confirm,
     cancelButtonText: labels.cancel,
+    reverseButtons: true,
   })
 
   return result.isConfirmed

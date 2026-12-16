@@ -7,48 +7,120 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 1.5rem;
-    background-color: rgba(0, 0, 0, 0.88);
+    padding: clamp(1rem, 4vw, 2rem);
+    overflow: auto;
+    background:
+        radial-gradient(55% 45% at 20% 12%, #7c3aed33, transparent 62%),
+        radial-gradient(50% 45% at 85% 90%, #22d3ee26, transparent 62%),
+        #05010be6;
+    backdrop-filter: blur(8px);
     animation: lightboxFadeIn 0.25s ease;
 }
 
+.lightbox__panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: auto;
+    max-width: min(92vw, 60rem);
+    margin: auto;
+    padding: 0.7rem;
+    border: 0.0625rem solid transparent;
+    border-radius: 1.1rem;
+    background:
+        linear-gradient(#120818f5, #1b0c26f5) padding-box,
+        linear-gradient(135deg, #a855f7, #ff4d9d 55%, #22e6ff) border-box;
+    box-shadow:
+        0 1.6rem 3rem #000000a6,
+        0 0 2.4rem #ff2d8733;
+    animation: lightboxZoomIn 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+
+.lightbox__figure {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    min-width: 0;
+}
+
 .lightbox__image {
-    max-width: 92vw;
-    max-height: 85vh;
+    display: block;
     width: auto;
     height: auto;
+    max-width: 100%;
+    max-height: 74vh;
     object-fit: contain;
-    border-radius: 0.5rem;
-    box-shadow: 0 0 2rem #000000cc;
-    animation: lightboxZoomIn 0.25s ease;
+    border-radius: 0.7rem;
+    background: #0a0410;
+}
+
+.lightbox__caption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.3rem 1rem;
+    padding: 0.8rem 0.35rem 0.25rem;
+    font-family: var(--font-family-ibm-plex), monospace;
+}
+
+.lightbox__eyebrow {
+    color: #a5f3fc;
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+}
+
+.lightbox__name {
+    flex: 1 1 12rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: #f6eef5;
+    font-size: 0.92rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.lightbox__hint {
+    margin-left: auto;
+    color: #cbb8c8;
+    font-size: 0.7rem;
 }
 
 .lightbox__close {
     position: absolute;
-    top: 1rem;
-    right: 1rem;
+    top: 0.85rem;
+    right: 0.85rem;
+    z-index: 1;
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 2.75rem;
-    height: 2.75rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 0.0625rem solid #ff4d9d4d;
     border-radius: 50%;
-    background-color: rgba(255, 255, 255, 0.14);
+    background: #0a0410a6;
     color: #ffffff;
-    font-size: 2rem;
+    font-size: 1.05rem;
     line-height: 1;
     cursor: pointer;
-    transition: background-color 0.2s ease, transform 0.2s ease;
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.2s ease;
 }
 
 .lightbox__close:hover,
 .lightbox__close:focus-visible {
-    background-color: rgba(255, 255, 255, 0.28);
+    border-color: #ff4d9dcc;
+    background: #ff2d8733;
+    box-shadow: 0 0 1.1rem #ff2d8773;
     transform: scale(1.08);
 }
 
 .lightbox__close:focus-visible {
-    outline: 0.125rem solid #ffffff;
+    outline: 0.125rem solid var(--polish-focus, #9ff3ef);
     outline-offset: 0.125rem;
 }
 
@@ -64,7 +136,7 @@
 @keyframes lightboxZoomIn {
     from {
         opacity: 0;
-        transform: scale(0.92);
+        transform: scale(0.94);
     }
     to {
         opacity: 1;
@@ -72,9 +144,67 @@
     }
 }
 
+/* Tema claro: panel blanco con el mismo filo neón. */
+[data-theme='light'] .lightbox {
+    background:
+        radial-gradient(55% 45% at 20% 12%, #7c2ec426, transparent 62%),
+        radial-gradient(50% 45% at 85% 90%, #0a7d7a1f, transparent 62%),
+        #2b1a33a6;
+}
+
+[data-theme='light'] .lightbox__panel {
+    background:
+        linear-gradient(#ffffff, #fff7fa) padding-box,
+        linear-gradient(135deg, #7c2ec4, #c9226a 55%, #0e7d78) border-box;
+    box-shadow:
+        0 1.6rem 2.8rem #7c144633,
+        0 0 2rem #b3245a1f;
+}
+
+[data-theme='light'] .lightbox__image {
+    background: #fdf4f8;
+}
+
+[data-theme='light'] .lightbox__eyebrow {
+    color: #0a7d7a;
+}
+
+[data-theme='light'] .lightbox__name {
+    color: #2b1a33;
+}
+
+[data-theme='light'] .lightbox__hint {
+    color: #6a5266;
+}
+
+[data-theme='light'] .lightbox__close {
+    border-color: #b3245a40;
+    background: #ffffffd9;
+    color: #b3245a;
+}
+
+[data-theme='light'] .lightbox__close:hover,
+[data-theme='light'] .lightbox__close:focus-visible {
+    border-color: #b3245a99;
+    background: #fbeaf1;
+    box-shadow: 0 0 1rem #b3245a40;
+    color: #8e1548;
+}
+
+@media (max-width: 30rem) {
+    .lightbox__hint {
+        margin-left: 0;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .lightbox,
-    .lightbox__image {
+    .lightbox__panel {
         animation: none;
+    }
+
+    .lightbox__close:hover,
+    .lightbox__close:focus-visible {
+        transform: none;
     }
 }

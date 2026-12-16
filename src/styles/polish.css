@@ -2234,3 +2234,254 @@ input:focus {
 [data-theme='light'] .admin-table tbody tr:hover {
     background-color: #fbeaf1;
 }
+
+/* Diálogos de SweetAlert2 con el mismo lenguaje neón que el resto de la app.
+   Se apunta a `html ...` para superar la especificidad del CSS que la librería
+   inyecta en tiempo de ejecución. */
+
+html .swal2-container.swal2-backdrop-show {
+    background:
+        radial-gradient(55% 45% at 18% 10%, #7c3aed33, transparent 62%),
+        radial-gradient(50% 45% at 86% 90%, #22d3ee26, transparent 62%),
+        #08020ec9;
+    backdrop-filter: blur(6px);
+}
+
+html .swal2-popup.swal2-modal {
+    width: min(92vw, 28rem);
+    padding: 1.7rem clamp(1.2rem, 4vw, 1.9rem) 1.4rem;
+    border: 0.0625rem solid transparent;
+    border-radius: 1.15rem;
+    background:
+        linear-gradient(#170b20f7, #1d0e2af7) padding-box,
+        linear-gradient(135deg, #a855f7, #ff4d9d 55%, #22e6ff) border-box;
+    box-shadow:
+        0 1.6rem 3rem #05010bcc,
+        0 0 2.4rem #ff2d873d;
+    color: #f6eef5;
+    font-family: var(--font-family-ibm-plex), monospace;
+}
+
+html .swal2-title {
+    margin: 0.2rem 0 0.55rem;
+    padding: 0;
+    color: #ffe3ec;
+    font-family: var(--font-family-ibm-plex), monospace;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-shadow: 0 0 1rem #ff2d8759;
+}
+
+html .swal2-html-container {
+    margin: 0;
+    padding: 0.2rem 0 0;
+    color: #dcc6d8;
+    font-family: var(--font-family-ibm-plex), monospace;
+    font-size: 0.92rem;
+    line-height: 1.6;
+}
+
+html .swal2-icon {
+    margin: 1.2rem auto 0.2rem;
+    border-width: 0.2rem;
+    filter: drop-shadow(0 0 0.9rem currentColor);
+}
+
+html .swal2-icon.swal2-success {
+    border-color: #22e6ff;
+    color: #22e6ff;
+}
+
+html .swal2-icon.swal2-success .swal2-success-ring {
+    border-color: #22e6ff59;
+}
+
+html .swal2-icon.swal2-success [class^='swal2-success-line'] {
+    background-color: #22e6ff;
+}
+
+html .swal2-icon.swal2-error {
+    border-color: #ff4d9d;
+    color: #ff4d9d;
+}
+
+html .swal2-icon.swal2-error [class^='swal2-x-mark-line'] {
+    background-color: #ff4d9d;
+}
+
+html .swal2-icon.swal2-warning {
+    border-color: #fbbf24;
+    color: #fbbf24;
+}
+
+html .swal2-icon.swal2-info,
+html .swal2-icon.swal2-question {
+    border-color: #a855f7;
+    color: #a855f7;
+}
+
+html .swal2-actions {
+    gap: 0.65rem;
+    width: 100%;
+    margin-top: 1.35rem;
+}
+
+html .swal2-styled {
+    margin: 0;
+    padding: 0.74rem 1.35rem;
+    border-radius: 999px;
+    font-family: var(--font-family-ibm-plex), monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition:
+        box-shadow 0.18s ease,
+        background-color 0.18s ease,
+        border-color 0.18s ease,
+        transform 0.18s ease;
+}
+
+html .swal2-styled.swal2-confirm {
+    border: 0.0625rem solid #ffffff2e;
+    background: linear-gradient(120deg, #6d28d9, #c9226a 55%, #8e1548);
+    box-shadow:
+        0 0 1.2rem #ff2d8740,
+        0 0.6rem 1.4rem #05010b80,
+        inset 0 0.0625rem 0 #ffffff52;
+    color: #ffffff;
+}
+
+html .swal2-styled.swal2-confirm:hover:not(:disabled) {
+    box-shadow:
+        0 0 1.7rem #ff2d876b,
+        0 0.75rem 1.6rem #05010b8c,
+        inset 0 0.0625rem 0 #ffffff66;
+    transform: translateY(-0.0625rem);
+}
+
+html .swal2-styled.swal2-confirm:focus-visible {
+    outline: 0.125rem solid var(--polish-focus, #9ff3ef);
+    outline-offset: 0.15rem;
+    box-shadow: 0 0 0 0.18rem #22d3ee40;
+}
+
+html .swal2-styled.swal2-cancel {
+    border: 0.0625rem solid #ffffff26;
+    background: #ffffff0f;
+    color: #e9c9e2;
+}
+
+html .swal2-styled.swal2-cancel:hover:not(:disabled) {
+    border-color: #ff4d9d66;
+    background: #ff4d9d17;
+    color: #ffffff;
+}
+
+/* Avisos breves (toast) del carrito. */
+html .swal2-popup.swal2-toast {
+    width: auto;
+    max-width: min(92vw, 24rem);
+    padding: 0.8rem 1rem 0.95rem;
+    border: 0.0625rem solid transparent;
+    border-radius: 0.85rem;
+    background:
+        linear-gradient(#170b20f7, #1d0e2af7) padding-box,
+        linear-gradient(120deg, #22e6ff, #ff4d9d) border-box;
+    box-shadow:
+        0 0 1.4rem #22d3ee33,
+        0 1rem 2rem #05010ba6;
+}
+
+html .swal2-toast .swal2-title {
+    margin: 0;
+    padding: 0;
+    color: #f6eef5;
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-align: left;
+    text-shadow: none;
+}
+
+html .swal2-toast .swal2-timer-progress-bar {
+    height: 0.18rem;
+    background: linear-gradient(90deg, #22e6ff, #ff4d9d);
+}
+
+/* Tema claro. */
+[data-theme='light'] .swal2-container.swal2-backdrop-show {
+    background:
+        radial-gradient(55% 45% at 18% 10%, #7c2ec426, transparent 62%),
+        radial-gradient(50% 45% at 86% 90%, #0a7d7a1f, transparent 62%),
+        #2b1a3359;
+}
+
+[data-theme='light'] .swal2-popup.swal2-modal {
+    background:
+        linear-gradient(#ffffff, #fff7fa) padding-box,
+        linear-gradient(135deg, #7c2ec4, #c9226a 55%, #0e7d78) border-box;
+    box-shadow:
+        0 1.6rem 2.8rem #7c144633,
+        0 0 2rem #b3245a1f;
+    color: #2b1a33;
+}
+
+[data-theme='light'] .swal2-title {
+    color: #6a1b45;
+    text-shadow: none;
+}
+
+[data-theme='light'] .swal2-html-container {
+    color: #4a3550;
+}
+
+[data-theme='light'] .swal2-styled.swal2-confirm {
+    background: linear-gradient(120deg, #7c2ec4, #b3244f 58%, #8e1548);
+    box-shadow:
+        0 0 1rem #b3245a2e,
+        0 0.6rem 1.4rem #7c144626,
+        inset 0 0.0625rem 0 #ffffff52;
+}
+
+[data-theme='light'] .swal2-styled.swal2-confirm:hover:not(:disabled) {
+    box-shadow:
+        0 0 1.4rem #b3245a4d,
+        0 0.75rem 1.6rem #7c144633,
+        inset 0 0.0625rem 0 #ffffff66;
+}
+
+[data-theme='light'] .swal2-styled.swal2-cancel {
+    border-color: #b3245a33;
+    background: #ffffffcc;
+    color: #6a2a4a;
+}
+
+[data-theme='light'] .swal2-styled.swal2-cancel:hover:not(:disabled) {
+    border-color: #b3245a66;
+    background: #fbeaf1;
+    color: #8e1548;
+}
+
+[data-theme='light'] .swal2-popup.swal2-toast {
+    background:
+        linear-gradient(#ffffff, #fff7fa) padding-box,
+        linear-gradient(120deg, #0a7d7a, #b3244f) border-box;
+    box-shadow:
+        0 0 1.2rem #b3245a1f,
+        0 1rem 2rem #7c14461f;
+}
+
+[data-theme='light'] .swal2-toast .swal2-title {
+    color: #2b1a33;
+}
+
+[data-theme='light'] .swal2-toast .swal2-timer-progress-bar {
+    background: linear-gradient(90deg, #0a7d7a, #b3244f);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html .swal2-styled.swal2-confirm:hover:not(:disabled) {
+        transform: none;
+    }
+}

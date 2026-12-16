@@ -58,6 +58,8 @@ export const en: Record<TranslationKey, string> = {
   'catalog.lowStock': 'Few units left',
   'catalog.increaseStock': 'Increase the stock of {name}',
   'catalog.decreaseStock': 'Decrease the stock of {name}',
+  'lightbox.eyebrow': 'Zoomed view',
+  'lightbox.hint': 'Press Esc or tap outside to close',
 
   'home.sectionsAria': 'Store sections',
   'home.navFeatured': 'Featured',
@@ -113,6 +115,11 @@ export const en: Record<TranslationKey, string> = {
   'productForm.cleanAria': 'Clear form',
 
   'modal.title': 'UPDATE PRODUCT',
+  'modal.eyebrow': 'Catalog editor',
+  'modal.text':
+    'Tune the product details. Stock is managed from the table.',
+  'modal.preview': 'Preview',
+  'modal.saving': 'Saving…',
   'modal.name': 'Product name:',
   'modal.price': 'Price:',
   'modal.image': 'Image URL:',
@@ -120,6 +127,8 @@ export const en: Record<TranslationKey, string> = {
   'modal.close': 'Close',
   'modal.discard':
     'Are you sure you want to close without saving your changes?',
+  'modal.discardTitle': 'Discard changes?',
+  'modal.discardConfirm': 'Yes, discard',
   'modal.required': 'All fields are required.',
 
   'alerts.added': 'The product was added successfully.',

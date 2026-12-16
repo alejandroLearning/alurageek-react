@@ -47,16 +47,26 @@ export default function ImageLightbox({ src, alt, onClose }: ImageLightboxProps)
       aria-label={t('catalog.lightboxAria', { name: alt })}
       onClick={(event) => event.target === event.currentTarget && onClose()}
     >
-      <button
-        ref={closeButtonRef}
-        type="button"
-        className="lightbox__close"
-        onClick={onClose}
-        aria-label={t('catalog.closeImage')}
-      >
-        &times;
-      </button>
-      <img src={src} alt={alt} className="lightbox__image" />
+      <div className="lightbox__panel">
+        <button
+          ref={closeButtonRef}
+          type="button"
+          className="lightbox__close"
+          onClick={onClose}
+          aria-label={t('catalog.closeImage')}
+        >
+          <i className="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+
+        <figure className="lightbox__figure">
+          <img src={src} alt={alt} className="lightbox__image" />
+          <figcaption className="lightbox__caption">
+            <span className="lightbox__eyebrow">{t('lightbox.eyebrow')}</span>
+            <span className="lightbox__name">{alt}</span>
+            <span className="lightbox__hint">{t('lightbox.hint')}</span>
+          </figcaption>
+        </figure>
+      </div>
     </div>,
     document.body,
   )

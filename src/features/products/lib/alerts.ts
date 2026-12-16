@@ -56,10 +56,23 @@ export async function confirmDelete(labels?: ConfirmLabels): Promise<boolean> {
     text: labels?.text ?? '¡No podrás revertir esta acción!',
     icon: 'warning',
     showCancelButton: true,
-    confirmButtonColor: '#3085d6',
-    cancelButtonColor: '#d33',
     confirmButtonText: labels?.confirm ?? 'Sí, eliminar',
     cancelButtonText: labels?.cancel ?? 'Cancelar',
+    reverseButtons: true,
+  })
+  return result.isConfirmed
+}
+
+/** Confirma que se pueden perder los cambios sin guardar del formulario. */
+export async function confirmDiscard(labels: ConfirmLabels): Promise<boolean> {
+  const result = await Swal.fire({
+    title: labels.title,
+    text: labels.text,
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonText: labels.confirm,
+    cancelButtonText: labels.cancel,
+    reverseButtons: true,
   })
   return result.isConfirmed
 }
