@@ -95,6 +95,10 @@ export default function CartPage() {
           <i className="fa-solid fa-bag-shopping"></i>
         </span>
         <div className="cart-header__text">
+          <p className="cart-header__eyebrow">
+            <span className="cart-header__pulse" aria-hidden="true"></span>
+            {t('cart.testBadge')}
+          </p>
           <h2 id="cart-title" className="cart-title">
             {t('cart.title')}
           </h2>
@@ -127,110 +131,140 @@ export default function CartPage() {
         </div>
       ) : (
         <div className="cart-layout">
-          <ul className="cart-list">
-            {cart.items.map((item) => {
-              const outOfStock = item.stock < item.quantity
+          <div className="cart-console">
+            <div className="cart-console__head">
+              <h3 id="cart-list-title" className="cart-console__title">
+                <i className="fa-solid fa-layer-group" aria-hidden="true"></i>{' '}
+                {t('cart.selection')}
+              </h3>
+              <span className="cart-console__tag" aria-hidden="true">
+                <span className="cart-console__dot"></span>
+                {t('cart.live')}
+              </span>
+            </div>
 
-              return (
-                <li key={item.productId} className="cart-item">
-                  <div className="cart-item__media">
-                    <img
-                      className="cart-item__image"
-                      src={item.imageUrl}
-                      alt={item.name}
-                      loading="lazy"
-                    />
-                    <span className="cart-item__qty" aria-hidden="true">
-                      ×{item.quantity}
-                    </span>
-                  </div>
+            <ul className="cart-list" aria-labelledby="cart-list-title">
+              {cart.items.map((item, index) => {
+                const outOfStock = item.stock < item.quantity
 
-                  <div className="cart-item__info">
-                    <h3 className="cart-item__name">{item.name}</h3>
-                    <p className="cart-item__meta">
-                      <span>{t('cart.unitPrice')}</span>
-                      <strong>{formatPrice(item.priceCents, locale)}</strong>
-                    </p>
-                    {outOfStock && (
-                      <p className="cart-item__warning" role="status">
-                        <i
-                          className="fa-solid fa-triangle-exclamation"
-                          aria-hidden="true"
-                        ></i>{' '}
-                        {t('cart.stockWarning', { count: item.stock })}
+                return (
+                  <li
+                    key={item.productId}
+                    className={`cart-item${outOfStock ? ' cart-item--warning' : ''}`}
+                  >
+                    <div className="cart-item__media">
+                      <span className="cart-item__index" aria-hidden="true">
+                        {String(index + 1).padStart(2, '0')}
+                      </span>
+                      <img
+                        className="cart-item__image"
+                        src={item.imageUrl}
+                        alt={item.name}
+                        loading="lazy"
+                      />
+                      <span className="cart-item__qty" aria-hidden="true">
+                        ×{item.quantity}
+                      </span>
+                    </div>
+
+                    <div className="cart-item__info">
+                      <h3 className="cart-item__name">{item.name}</h3>
+                      <p className="cart-item__meta">
+                        <span>{t('cart.unitPrice')}</span>
+                        <strong>{formatPrice(item.priceCents, locale)}</strong>
                       </p>
-                    )}
-                    <button
-                      type="button"
-                      className="cart-item__remove"
-                      aria-label={t('cart.removeAria', { name: item.name })}
-                      disabled={isMutating}
-                      onClick={() => void run(() => removeItem(item.productId))}
-                    >
-                      <i className="fa-solid fa-trash" aria-hidden="true"></i>{' '}
-                      {t('cart.remove')}
-                    </button>
-                  </div>
-
-                  <div className="cart-item__controls">
-                    <div className="cart-quantity">
+                      {outOfStock && (
+                        <p className="cart-item__warning" role="status">
+                          <i
+                            className="fa-solid fa-triangle-exclamation"
+                            aria-hidden="true"
+                          ></i>{' '}
+                          {t('cart.stockWarning', { count: item.stock })}
+                        </p>
+                      )}
                       <button
                         type="button"
-                        aria-label={t('cart.decrease', { name: item.name })}
+                        className="cart-item__remove"
+                        aria-label={t('cart.removeAria', { name: item.name })}
                         disabled={isMutating}
                         onClick={() =>
-                          void run(() =>
-                            item.quantity <= 1
-                              ? removeItem(item.productId)
-                              : setQuantity(item.productId, item.quantity - 1),
-                          )
+                          void run(() => removeItem(item.productId))
                         }
                       >
-                        −
-                      </button>
-                      <span
-                        className="cart-quantity__value"
-                        aria-label={t('cart.quantity')}
-                      >
-                        {item.quantity}
-                      </span>
-                      <button
-                        type="button"
-                        aria-label={t('cart.increase', { name: item.name })}
-                        disabled={
-                          isMutating ||
-                          item.quantity >= item.stock ||
-                          item.quantity >= CART_MAX_QUANTITY
-                        }
-                        onClick={() =>
-                          void run(() =>
-                            setQuantity(item.productId, item.quantity + 1),
-                          )
-                        }
-                      >
-                        +
+                        <i className="fa-solid fa-trash" aria-hidden="true"></i>{' '}
+                        {t('cart.remove')}
                       </button>
                     </div>
 
-                    <div className="cart-item__amount">
-                      <span className="cart-item__amount-label">
-                        {t('cart.lineTotal')}
-                      </span>
-                      <p className="cart-item__total">
-                        {formatPrice(item.lineTotalCents, locale)}
-                      </p>
+                    <div className="cart-item__controls">
+                      <div className="cart-quantity">
+                        <button
+                          type="button"
+                          aria-label={t('cart.decrease', { name: item.name })}
+                          disabled={isMutating}
+                          onClick={() =>
+                            void run(() =>
+                              item.quantity <= 1
+                                ? removeItem(item.productId)
+                                : setQuantity(
+                                    item.productId,
+                                    item.quantity - 1,
+                                  ),
+                            )
+                          }
+                        >
+                          −
+                        </button>
+                        <span
+                          className="cart-quantity__value"
+                          aria-label={t('cart.quantity')}
+                        >
+                          {item.quantity}
+                        </span>
+                        <button
+                          type="button"
+                          aria-label={t('cart.increase', { name: item.name })}
+                          disabled={
+                            isMutating ||
+                            item.quantity >= item.stock ||
+                            item.quantity >= CART_MAX_QUANTITY
+                          }
+                          onClick={() =>
+                            void run(() =>
+                              setQuantity(item.productId, item.quantity + 1),
+                            )
+                          }
+                        >
+                          +
+                        </button>
+                      </div>
+
+                      <div className="cart-item__amount">
+                        <span className="cart-item__amount-label">
+                          {t('cart.lineTotal')}
+                        </span>
+                        <p className="cart-item__total">
+                          {formatPrice(item.lineTotalCents, locale)}
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                </li>
-              )
-            })}
-          </ul>
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
 
           <aside className="cart-summary" aria-labelledby="cart-summary-title">
-            <h3 id="cart-summary-title" className="cart-summary__title">
-              <i className="fa-solid fa-receipt" aria-hidden="true"></i>{' '}
-              {t('cart.summary')}
-            </h3>
+            <div className="cart-summary__top">
+              <h3 id="cart-summary-title" className="cart-summary__title">
+                <i className="fa-solid fa-receipt" aria-hidden="true"></i>{' '}
+                {t('cart.summary')}
+              </h3>
+              <span className="cart-summary__badge">
+                <span className="cart-summary__dot" aria-hidden="true"></span>
+                {t('cart.testBadge')}
+              </span>
+            </div>
 
             <dl className="cart-summary__list">
               <div className="cart-summary__row">
@@ -292,6 +326,8 @@ export default function CartPage() {
               <i className="fa-solid fa-shield-halved" aria-hidden="true"></i>
               <span>{t('checkout.note')}</span>
             </p>
+
+            <div className="cart-summary__barcode" aria-hidden="true"></div>
           </aside>
         </div>
       )}

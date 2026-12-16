@@ -108,6 +108,22 @@ Bloque 18d: pruebas E2E con Playwright.
 - En tema claro se ajustaron los botones de stock y de acciones, que heredaban
   colores pensados para el fondo oscuro y quedaban casi invisibles.
 
+## Rediseño neón y carrito consola (2026-12-15)
+
+- La capa `polish.css` sube el contraste neón: halos fijos sobre el fondo,
+  cabecera con línea luminosa, hero con doble halo cian/magenta, navegación y
+  tarjetas con bordes de neón, y botones con degradado violeta→rosa y
+  resplandor. El tema claro usa los mismos acentos con tintes más suaves.
+- El carrito se replantea como consola: marco con degradado, rejilla tenue,
+  líneas numeradas (`01`, `02`…), barra de cantidad cian y resumen tipo recibo
+  con insignia «Modo prueba», total en degradado y código de barras decorativo.
+- El panel de administración recibe título con degradado y tabla coronada por
+  una línea rosa; el estado vacío del carrito y la 404 usan el mismo lenguaje.
+- Nuevas claves i18n `cart.selection`, `cart.live` y `cart.testBadge`; «LIVE»
+  también se traduce. El aviso de stock se compacta para caber en una línea.
+- Verificado en claro/oscuro y escritorio/móvil: sin desbordes horizontales y
+  sin texto por debajo de 4.5:1 en las rutas auditadas.
+
 ## Acabado visual y carrito (2026-12-14)
 
 - `src/styles/polish.css` se importa al final y centraliza tokens de superficie,
