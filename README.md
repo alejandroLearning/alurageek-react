@@ -54,6 +54,8 @@ Si usas Atlas y la API responde `db: "disconnected"`, añade tu IP pública en
 | `npm run lint` | oxlint |
 | `npm run typecheck` | Tipos del frontend |
 | `npm test` | Tests del frontend |
+| `npm run test:e2e` | E2E de Playwright con API simulada |
+| `npm run test:e2e:ui` | E2E en modo interactivo |
 | `npm run check` | Lint + tipos + tests del frontend |
 | `npm run check:api` | Tipos + tests de la API |
 | `npm run lint:openapi` | Valida `docs/openapi.yaml` con Redocly |
@@ -316,13 +318,26 @@ alurageek-react/
 
 ## Tests
 
-- Frontend: Vitest + Testing Library (190 tests en 32 archivos, con español por
+- Frontend: Vitest + Testing Library (219 tests en 35 archivos, con español por
   defecto y casos específicos de cambio de idioma, tema, paginación, carrito,
   pedidos y verificación de email).
-- API: Vitest + Supertest + `mongodb-memory-server` (158 tests en 14 archivos,
+- API: Vitest + Supertest + `mongodb-memory-server` (161 tests en 14 archivos,
   no necesita Mongo real).
+- E2E: Playwright + Chromium (8 escenarios en `e2e/`) contra una API falsa
+  determinista (`e2e/mock-api.mjs`). Cubren portada y buscador, preferencias,
+  guardas de rol, alta y cantidades del carrito, checkout y vaciado tras pagar.
+  No necesitan Mongo, Stripe ni red.
 - OpenAPI: Redocly valida `docs/openapi.yaml` en local y en CI.
-- CI: lint, tipos, OpenAPI, tests y build de ambos paquetes en GitHub Actions.
+- CI: lint, tipos, OpenAPI, tests y build de ambos paquetes, más los E2E en
+  GitHub Actions.
+
+Para ejecutar los E2E en local, los puertos `4000` y `5173` deben estar libres
+(Playwright levanta su propia API y su propio Vite):
+
+```bash
+npx playwright install chromium
+npm run test:e2e
+```
 
 ## Despliegue (gratis)
 

@@ -4,7 +4,7 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 
 ## Estado actual
 
-- Bloques 0 a 17 completados; el 18 está en curso (18a–18c hechos).
+- Bloques 0 a 18 completados, incluido el 18d (E2E con Playwright).
 - Frontend desplegado en https://alurageek-react.vercel.app y API en
   https://alurageek-api-alejandro.onrender.com.
 - Auth backend listo: registro, login, logout, `logout-all`, `me`, argon2id,
@@ -74,15 +74,19 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 - [x] 15. Carrito backend (stock, totales, fusión)
 - [x] 16. Carrito frontend
 - [x] 17. Órdenes y Stripe test
-- [ ] 18. Endurecer y documentar
+- [x] 18. Endurecer y documentar
   - [x] 18a. CSP y cabeceras de seguridad
   - [x] 18b. OpenAPI y validación en CI
   - [x] 18c. Verificación de email
-  - [ ] 18d. E2E con Playwright
+  - [x] 18d. E2E con Playwright
 
 ## Siguiente paso
 
-Bloque 18d: pruebas E2E con Playwright.
+El plan de bloques está completo. Quedan tareas operativas fuera del plan:
+limpiar los índices sparse en Atlas, rotar la URI de Atlas y el secreto de
+Yahoo, y probar el consentimiento real de Google/Yahoo cuando haya
+credenciales. Yahoo en local no funciona porque su app solo admite el callback
+de Vercel.
 
 ## Radio de la cabecera (2026-12-13)
 
@@ -182,7 +186,7 @@ Bloque 18d: pruebas E2E con Playwright.
   cuenta (ahora superficie clara), aviso de stock y botones con degradado.
 - 404 con código degradado, icono y CTA; las cabeceras de pedido se apilan.
 
-## Notas del bloque 18 (18a–18c)
+## Notas del bloque 18 (18a–18d)
 
 - El frontend aplica CSP desde `vercel.json`: `default-src 'self'`, sin
   `'unsafe-eval'` ni `'wasm-unsafe-eval'`; permite Google Fonts, Font Awesome y
@@ -221,6 +225,25 @@ Bloque 18d: pruebas E2E con Playwright.
   email. Una cuenta local solo se vincula si su email está verificado.
 - Frontend: `/verificar-email` envía el token por POST, lo borra de la URL y
   muestra el resultado; "Mi cuenta" muestra el estado y permite reenviar.
+
+### E2E con Playwright (18d)
+
+- `playwright.config.ts` levanta dos servidores: la API falsa de
+  `e2e/mock-api.mjs` en `:4000` y Vite en `:5173`, reutilizando el proxy `/api`
+  habitual. No hacen falta Mongo, Stripe ni red.
+- La API falsa implementa sesión, catálogo, carrito, pedidos y confirmación. El
+  checkout devuelve la URL real `/pedido/:id?session_id=...`, así el navegador
+  recorre el mismo camino que al volver de Stripe, incluida la carrera entre la
+  carga inicial del carrito y la confirmación del pago.
+- Ocho escenarios en `e2e/`: portada sin datos de administración, buscador,
+  preferencias persistentes, guardas de rol, administrador en `/admin`, cliente
+  sin acceso al panel, compra que vacía el carrito sin recargar y cancelación
+  que lo conserva.
+- `workers: 1` y un `POST /api/__test/reset` al inicio de cada prueba mantienen
+  el estado aislado. CI instala Chromium con `--with-deps`, cachea los
+  navegadores y sube el informe si algo falla.
+- Vitest excluye `e2e/**`; los specs de Playwright se ejecutan solo con
+  `npm run test:e2e`.
 
 ## Notas del bloque 17
 

@@ -33,6 +33,7 @@ export default defineConfig({
     clearMocks: true,
     restoreMocks: true,
     // La API tiene sus propias pruebas (su propio Vitest en server/).
-    exclude: ['server/**', '**/node_modules/**', '**/dist/**'],
+    // Los specs de Playwright se ejecutan con `npm run test:e2e`.
+    exclude: ['server/**', 'e2e/**', '**/node_modules/**', '**/dist/**'],
   },
 })
