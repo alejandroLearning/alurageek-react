@@ -82,10 +82,28 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 
 ## Siguiente paso
 
-El plan de bloques está completo. Quedan tareas operativas fuera del plan:
-rotar la URI de Atlas y el secreto de Yahoo, y probar el consentimiento real de
-Google/Yahoo cuando haya credenciales. Yahoo en local no funciona porque su app
-solo admite el callback de Vercel.
+El plan de bloques está completo y no hay tareas de desarrollo pendientes. La
+rotación de la URI de Atlas ya se hizo y el consentimiento real de Google y
+Yahoo está probado en producción. La rotación del secreto de Yahoo queda
+aplazada porque YDN no ofrece regenerarlo y falla al borrar la app; ver
+«Estado operativo final». Yahoo en local no se prueba porque su app solo admite
+el callback de producción.
+
+## Estado operativo final (2026-12-16)
+
+- Contraseña de MongoDB Atlas rotada y `MONGODB_URI` actualizada en Render.
+  `npm run smoke:prod` confirma `db: connected`, 24 productos, proxy `/api` y
+  SPA funcionando.
+- Consentimiento real probado en producción: se inició sesión correctamente con
+  Google y con Yahoo usando cuentas ya creadas.
+- Secreto de Yahoo: YDN no muestra opción de regenerarlo y la eliminación de la
+  app no se completa; se deja como riesgo residual aceptado. Mitigaciones ya
+  presentes: callback fijado a Render, `state` ligado a cookie y PKCE S256.
+  Si se retoma, la vía es crear una app nueva y actualizar `YAHOO_CLIENT_ID` y
+  `YAHOO_CLIENT_SECRET` en Render (podría requerir ajustar `yahooId` de la
+  cuenta existente en Atlas), o retirar `YAHOO_*` para ocultar Yahoo.
+- Yahoo en local sigue sin probarse porque la app actual solo admite el callback
+  de producción.
 
 ## Limpieza de índices OAuth heredados (2026-12-16)
 
@@ -520,8 +538,8 @@ solo admite el callback de Vercel.
   - Google y Yahoo responden `503 oauth_not_configured` hasta configurar;
     Facebook y GitHub responden `404` al ya no ser proveedores.
   - El resto de auth sigue igual (`me` sin sesión `401`).
-- Pendiente: probar el consentimiento real de Google y Yahoo cuando existan
-  credenciales en Render y en `server/.env`.
+- Probado en producción el 2026-12-16: consentimiento real de Google y Yahoo,
+  con inicio de sesión correcto usando cuentas ya creadas.
 
 ## Notas del bloque 9
 

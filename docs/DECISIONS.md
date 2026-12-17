@@ -220,6 +220,14 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
   2026-12-16 con `npm run db:drop-legacy-indexes` (idempotente y con
   `--dry-run`). Yahoo es OIDC estándar, gratuito, con PKCE S256 y
   `email_verified`.
+- 2026-12-16: se rota la contraseña de Atlas y se actualiza `MONGODB_URI` en
+  Render; el consentimiento real de Google y Yahoo se verifica en producción con
+  cuentas ya creadas. El secreto de Yahoo no se puede regenerar desde YDN y la
+  eliminación de la app no completa, así que se acepta como riesgo residual: el
+  callback está fijado a Render, `state` va ligado a cookie y se usa PKCE S256.
+  Si se retoma, se creará una app nueva (y se ajustará `yahooId` en Atlas si el
+  `sub` cambia) o se retirarán `YAHOO_CLIENT_ID/SECRET` de Render para ocultar
+  Yahoo.
 - 2026-12-09: para que el desarrollo local no dependa de la whitelist de Atlas,
   `npm start` levanta un MongoDB de `mongodb-memory-server` en `127.0.0.1:27017`
   con `dbPath` persistente en `server/.data/mongo` (ignorado por git). Usa el
