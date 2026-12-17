@@ -20,6 +20,7 @@
     "dev:api": "npm --prefix server run dev",
     "seed:api": "npm --prefix server run seed",
     "role:set": "npm --prefix server run role:set --",
+    "db:drop-legacy-indexes": "npm --prefix server run db:drop-legacy-indexes --",
     "check:api": "npm --prefix server run check",
     "build:api": "npm --prefix server run build",
     "smoke:prod": "node scripts/check-production.mjs"

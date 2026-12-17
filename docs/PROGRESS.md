@@ -83,10 +83,19 @@ Estado del desarrollo por bloques. Leer junto a `docs/DECISIONS.md`.
 ## Siguiente paso
 
 El plan de bloques está completo. Quedan tareas operativas fuera del plan:
-limpiar los índices sparse en Atlas, rotar la URI de Atlas y el secreto de
-Yahoo, y probar el consentimiento real de Google/Yahoo cuando haya
-credenciales. Yahoo en local no funciona porque su app solo admite el callback
-de Vercel.
+rotar la URI de Atlas y el secreto de Yahoo, y probar el consentimiento real de
+Google/Yahoo cuando haya credenciales. Yahoo en local no funciona porque su app
+solo admite el callback de Vercel.
+
+## Limpieza de índices OAuth heredados (2026-12-16)
+
+- `server/src/services/legacyIndexes.ts` detecta y borra `githubId_1` y
+  `facebookId_1` de `users` sin tocar el resto de índices; si la colección no
+  existe devuelve listas vacías y es idempotente.
+- Script `npm run db:drop-legacy-indexes` (con `--dry-run` para simular).
+- Ejecutado contra Atlas: `githubId_1` y `facebookId_1` eliminados; una segunda
+  pasada en simulación confirma que no quedan índices obsoletos.
+- Tests: API 164 en 15 archivos (`server/tests/legacyIndexes.test.ts`).
 
 ## Radio de la cabecera (2026-12-13)
 
@@ -433,10 +442,10 @@ de Vercel.
 - En YDN se configura un *callback domain*. Si solo admite uno por app, harán
   falta dos apps (local y producción). Si rechaza `localhost`, Yahoo se deja
   solo en producción (sin `YAHOO_*` en local).
-- Sin credenciales ni cuentas de GitHub/Facebook que migrar. Quedan índices
-  obsoletos `githubId_1` y `facebookId_1` (sparse, inofensivos); la limpieza
-  local sigue bloqueada por la whitelist de IP de Atlas. `yahooId_1` lo crea
-  `User.init()` al arrancar.
+- Sin credenciales ni cuentas de GitHub/Facebook que migrar. Los índices
+  obsoletos `githubId_1` y `facebookId_1` se borraron de Atlas el 2026-12-16
+  con `npm run db:drop-legacy-indexes`. `yahooId_1` lo crea `User.init()` al
+  arrancar.
 - Frontend: botón de Yahoo y tests actualizados.
 - Tests: API 96 en 9 archivos; frontend 112 en 19. Lint, tipos y builds OK.
 

@@ -216,8 +216,10 @@ Frontend en Vercel y API en Render son dominios distintos. Para evitar cookies d
   segundo proveedor; Google se mantiene. La cuenta de Facebook del usuario quedó
   bloqueada, así que se descarta. No había credenciales ni cuentas que migrar; se
   eliminan los restos (`FACEBOOK_*`, `facebookId`) y quedan índices obsoletos
-  `githubId_1` y `facebookId_1` (sparse, inofensivos) pendientes de borrar en
-  Atlas. Yahoo es OIDC estándar, gratuito, con PKCE S256 y `email_verified`.
+  `githubId_1` y `facebookId_1` (sparse, inofensivos), borrados de Atlas el
+  2026-12-16 con `npm run db:drop-legacy-indexes` (idempotente y con
+  `--dry-run`). Yahoo es OIDC estándar, gratuito, con PKCE S256 y
+  `email_verified`.
 - 2026-12-09: para que el desarrollo local no dependa de la whitelist de Atlas,
   `npm start` levanta un MongoDB de `mongodb-memory-server` en `127.0.0.1:27017`
   con `dbPath` persistente en `server/.data/mongo` (ignorado por git). Usa el

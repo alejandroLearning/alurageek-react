@@ -49,6 +49,7 @@ Si usas Atlas y la API responde `db: "disconnected"`, añade tu IP pública en
 | `npm run dev:api` | Solo la API (tsx watch) |
 | `npm run seed:api` | Borra y recarga los productos desde `server/db.json` |
 | `npm run role:set -- --email ... --role ...` | Asigna un rol a una cuenta existente |
+| `npm run db:drop-legacy-indexes` | Borra índices OAuth heredados de `users` (`--dry-run` para simular) |
 | `npm run build` | Build del frontend |
 | `npm run build:api` | Build de la API |
 | `npm run lint` | oxlint |
@@ -321,7 +322,7 @@ alurageek-react/
 - Frontend: Vitest + Testing Library (219 tests en 35 archivos, con español por
   defecto y casos específicos de cambio de idioma, tema, paginación, carrito,
   pedidos y verificación de email).
-- API: Vitest + Supertest + `mongodb-memory-server` (161 tests en 14 archivos,
+- API: Vitest + Supertest + `mongodb-memory-server` (164 tests en 15 archivos,
   no necesita Mongo real).
 - E2E: Playwright + Chromium (8 escenarios en `e2e/`) contra una API falsa
   determinista (`e2e/mock-api.mjs`). Cubren portada y buscador, preferencias,
