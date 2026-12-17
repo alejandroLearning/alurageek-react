@@ -464,33 +464,57 @@ Vercel en `/api`). Contrato completo y códigos de error en
 
 ## 7. Tecnologías utilizadas
 
-| Área | Tecnología | Versión / notas |
-|---|---|---|
-| Lenguaje | TypeScript | 7.0 (modo estricto) |
-| Frontend | React | 19.3 |
-| Bundler | Vite | 8.4 + `@vitejs/plugin-react` 6 |
-| Rutas | React Router | 7.18 (`BrowserRouter`) |
-| Datos remotos | TanStack Query | 5.108 |
-| Estado UI carrito | Zustand | 5.1 |
-| Validación | Zod | 4.6 (compartido frontend/API) |
-| UI / alertas | SweetAlert2 | 11.26 (tematizado) |
-| Estilos | CSS propio | Hojas por feature + tokens neón, sin framework UI |
-| Iconos / fuentes | Font Awesome, Lordicon, Google Fonts | CDN permitidos por CSP |
-| API | Node.js | ≥22 (Render 22, CI 24) |
-| Framework API | Express | 5.3 |
-| Base de datos | MongoDB Atlas M0 | Mongoose 9.13 |
-| Auth | `@node-rs/argon2` | argon2id |
-| Seguridad API | Helmet 8.3, CORS, cookie-parser, express-rate-limit 8.7 | — |
-| Pagos | Stripe SDK | 23.3, solo `sk_test_` / Checkout alojado |
-| Email | Resend | API HTTP con `fetch`, sin SDK |
-| Dev API | tsx 4.23, tsup 9 | watch y build |
-| Tests frontend/API | Vitest 5.1 + Testing Library 16 + jsdom 31; Supertest 7.3 + mongodb-memory-server 12 | — |
-| E2E | Playwright 1.66 + Chromium | API falsa determinista |
-| Lint / tipos | oxlint 1.94, `tsc --noEmit` | — |
-| OpenAPI | Redocly CLI 2.90 | validación del contrato |
-| CI/CD | GitHub Actions | 3 jobs: frontend, API y E2E |
-| Hosting | Vercel (frontend) + Render free (API) + Atlas M0 | proxy `/api` |
-| Mongo local | `mongodb-memory-server` | script `dev:db`, datos en `server/.data/mongo` |
+### 7.1 Base y herramientas de desarrollo
+
+- **TypeScript 7.0** en modo estricto para frontend, API y contratos.
+- **Node.js ≥22** (`Render` usa 22; CI usa Node 24) y **npm**.
+- **Git + GitHub** para versionado, ramas, commits y CI.
+- **oxlint 1.94** para lint y **`tsc --noEmit`** para tipos.
+- **`concurrently` 10.1** para `npm start`; **tsx 4.23** para desarrollo
+  (`watch`); **tsup 9** para el build de la API; **dotenv 18** para `.env`.
+
+### 7.2 Frontend
+
+- **React 19.3** + **React DOM 19.3**.
+- **Vite 8.4** + `@vitejs/plugin-react` 6.
+- **React Router DOM 7.18** (`BrowserRouter`).
+- **TanStack Query 5.108** para datos del servidor y caché.
+- **Zustand 5.1** para la copia de UI del carrito.
+- **Zod 4.6** para validaciones y contratos compartidos.
+- **SweetAlert2 11.26** para diálogos, confirmaciones y toasts tematizados.
+- **CSS propio** en `src/styles/` (tokens neón, temas claro/oscuro, modales,
+  carrito, home, admin, pedidos, radio, auth y 404), sin framework de UI.
+- **Fuentes e iconos externos:** Google Fonts, Font Awesome y Lordicon (CDN
+  permitidos por la CSP).
+
+### 7.3 Backend y datos
+
+- **Express 5.3** + **TypeScript** sobre Node.
+- **Mongoose 9.13** con **MongoDB Atlas M0** en producción.
+- **MongoDB local de desarrollo:** `mongodb-memory-server` 12 con datos
+  persistentes en `server/.data/mongo`.
+- **`@node-rs/argon2` 2.2** para contraseñas (argon2id).
+- **Helmet 8.3**, **cors 2.8**, **cookie-parser 1.4** y
+  **express-rate-limit 8.7** para cabeceras, CORS, cookies y límites.
+- **Zod 4.6** para validar cuerpos, query y variables de entorno.
+
+### 7.4 Servicios externos
+
+- **Stripe SDK 23.3** (solo `sk_test_...` y Checkout alojado).
+- **Resend** por API HTTP con `fetch` (sin SDK) para verificación de email.
+- **Google OAuth** y **Yahoo OAuth** (OIDC, PKCE S256; Yahoo añade `nonce`).
+- **Zeno.FM** para el stream público de la radio K-DST.
+- **Vercel** (frontend + proxy `/api`) y **Render free** (API).
+
+### 7.5 Pruebas y calidad
+
+- **Vitest 5.1** como runner común.
+- **Frontend:** Testing Library (`@testing-library/react` 16, `user-event` 14,
+  `jest-dom` 8) + **jsdom 31**.
+- **API:** **Supertest 7.3** + **mongodb-memory-server 12**.
+- **E2E:** **Playwright 1.66** + Chromium y `e2e/mock-api.mjs`.
+- **OpenAPI:** **Redocly CLI 2.90** sobre `docs/openapi.yaml`.
+- **CI/CD:** **GitHub Actions** con 3 jobs (`check`, `api`, `e2e`).
 
 ## 8. Variables de entorno
 
@@ -618,3 +642,143 @@ Render free duerme el servicio por inactividad: la primera petición puede tarda
 - **Resend:** sin dominio verificado solo entrega al email de la cuenta; sin
   clave el registro funciona sin enviar correos.
 - **Render free:** arranque en frío de 30–60 s tras inactividad.
+
+## 13. Diagrama de tecnologías y conexiones
+
+Resumen visual de todas las piezas del proyecto y cómo se conectan, tanto en
+desarrollo local como en producción, con servicios externos, pruebas y
+despliegue.
+
+### 13.1 Diagrama general
+
+```mermaid
+flowchart TB
+
+  subgraph CLIENTE["Cliente"]
+    UI["Navegador<br/>React 19 + TypeScript<br/>React Router · TanStack Query · Zustand<br/>Zod · SweetAlert2 · i18n propia · CSS neón"]
+  end
+
+  subgraph LOCAL["Desarrollo local"]
+    VITE["Vite 8 :5173<br/>proxy /api"]
+    API_DEV["Express 5 :4000<br/>tsx watch · dotenv"]
+    MONGO_DEV[("mongodb-memory-server<br/>server/.data/mongo")]
+    VITE -->|proxy /api| API_DEV
+    API_DEV -->|Mongoose| MONGO_DEV
+  end
+
+  subgraph PROD["Producción (gratis)"]
+    VERCEL["Vercel<br/>build Vite · rewrites SPA<br/>proxy /api/* · CSP"]
+    RENDER["Render free · Node 22<br/>API Express 5<br/>Helmet · CORS · rate limit · Zod"]
+    ATLAS[("MongoDB Atlas M0<br/>products · users · sessions<br/>carts · orders · oauthstates")]
+  end
+
+  subgraph EXT["Servicios externos"]
+    GOOGLE["Google OAuth<br/>OIDC + PKCE"]
+    YAHOO["Yahoo OAuth<br/>OIDC + PKCE + nonce"]
+    STRIPE["Stripe Checkout<br/>solo modo test sk_test_"]
+    RESEND["Resend API HTTP<br/>verificación de email"]
+    ZENO["Zeno.FM<br/>stream radio K-DST"]
+    CDN["CDNs<br/>Google Fonts<br/>Font Awesome · Lordicon"]
+  end
+
+  subgraph DELIVERY["Herramientas, calidad y despliegue"]
+    NPM["npm scripts<br/>concurrently · tsx · tsup · dotenv"]
+    GIT["Git + GitHub"]
+    CI["GitHub Actions<br/>jobs: check · api · e2e"]
+    QUALITY["oxlint · tsc<br/>Redocly OpenAPI"]
+    TESTS["Vitest<br/>Testing Library + jsdom<br/>Supertest + mongodb-memory-server"]
+    E2E["Playwright + Chromium<br/>e2e/mock-api.mjs"]
+    SMOKE["scripts/check-production.mjs<br/>npm run smoke:prod"]
+  end
+
+  UI -->|HTTPS| VERCEL
+  UI -.->|dev local| VITE
+  VERCEL -->|proxy /api/*| RENDER
+  RENDER -->|Mongoose| ATLAS
+  RENDER -->|OAuth| GOOGLE
+  RENDER -->|OAuth| YAHOO
+  RENDER -->|Checkout y verificación| STRIPE
+  RENDER -->|envío de email| RESEND
+  UI -->|audio CSP media-src| ZENO
+  UI -->|fuentes e iconos CSP| CDN
+
+  NPM --> VITE
+  NPM --> API_DEV
+  GIT -->|push / PR| CI
+  CI -->|lint, tipos, OpenAPI| QUALITY
+  CI -->|tests unitarios| TESTS
+  CI -->|8 escenarios| E2E
+  GIT -->|auto deploy| VERCEL
+  GIT -->|auto deploy| RENDER
+  SMOKE -.->|health, proxy, productos, SPA| VERCEL
+  SMOKE -.->|GET /health| RENDER
+```
+
+### 13.2 Lista de piezas y conexiones
+
+- **Cliente / navegador**
+  - SPA en **React 19 + TypeScript** con **Vite 8**.
+  - Navegación con **React Router 7**; datos con **TanStack Query 5**;
+    carrito UI con **Zustand 5**.
+  - Validación con **Zod 4**, alertas con **SweetAlert2 11**, i18n y
+    preferencias propias, estilos CSS neón propios.
+  - Consume la API siempre por `/api` (mismo origen).
+
+- **Desarrollo local** (`npm start`)
+  - **concurrently** levanta a la vez MongoDB local, Vite y la API.
+  - **Vite** en `:5173` con proxy `/api` → `http://localhost:4000`.
+  - **Express** en `:4000` con `tsx watch` y `dotenv`.
+  - **mongodb-memory-server** persistente en `server/.data/mongo` (sin instalar
+    MongoDB).
+
+- **Producción**
+  - **Vercel:** sirve el build de Vite, aplica la CSP y reescribe `/api/*` hacia
+    Render; el resto de rutas sirve `index.html`.
+  - **Render free (Node 22):** ejecuta la API **Express 5** con Helmet, CORS por
+    allowlist, validación de Origin, rate limits, Zod y cookie-parser.
+  - **MongoDB Atlas M0:** base `alurageek` con **Mongoose 9**; colecciones
+    `products`, `users`, `sessions`, `loginattempts`, `oauthstates`, `carts` y
+    `orders`.
+
+- **Servicios externos**
+  - **Google OAuth:** OIDC con PKCE S256 y `state` ligado a cookie.
+  - **Yahoo OAuth:** OIDC con PKCE S256, `state` y `nonce`.
+  - **Stripe Checkout** (solo `sk_test_...`): crea sesiones de pago y se verifica
+    server-side al volver a `/pedido/:id`.
+  - **Resend:** envía el enlace de verificación por API HTTP; opcional.
+  - **Zeno.FM:** stream de audio de la radio K-DST consumido directamente por el
+    navegador (permitido en `media-src` de la CSP).
+  - **CDNs:** Google Fonts, Font Awesome y Lordicon (permitidos en la CSP del
+    frontend).
+
+- **Desarrollo, pruebas y calidad**
+  - **npm scripts:** `check`, `check:api`, `build`, `build:api`, `test:e2e`,
+    `lint:openapi`, `smoke:prod`, `seed:api`, `role:set`,
+    `db:drop-legacy-indexes`.
+  - **oxlint + TypeScript (`tsc --noEmit`):** lint y tipos.
+  - **Redocly:** valida `docs/openapi.yaml` (30 operaciones).
+  - **Vitest + Testing Library + jsdom:** 219 tests del frontend.
+  - **Vitest + Supertest + mongodb-memory-server:** 164 tests de la API.
+  - **Playwright + Chromium + `e2e/mock-api.mjs`:** 8 escenarios E2E aislados.
+  - **GitHub Actions:** ejecuta `check`, `api` y `e2e`; también valida OpenAPI y
+    los builds.
+  - **Git + GitHub:** origen del código; los pushes disparan CI y los deploys de
+    Vercel/Render.
+  - **`scripts/check-production.mjs`:** smoke test contra producción (frontend,
+    proxy, health, productos, OAuth y SPA).
+
+### 13.3 Flujos principales en una línea
+
+- **Petición normal en producción:** navegador → Vercel → proxy `/api/*` →
+  Render → Atlas → respuesta JSON.
+- **Desarrollo local:** navegador → Vite `:5173` → proxy `/api` → Express
+  `:4000` → MongoDB local.
+- **Login/OAuth:** navegador → Render → Google/Yahoo → callback por Vercel →
+  Render crea sesión y cookie.
+- **Compra:** carrito → Render crea pedido y sesión Stripe → Stripe Checkout →
+  vuelta a `/pedido/:id` → Render verifica pago, descuenta stock y vacía carrito.
+- **Verificación de email:** registro → Resend → enlace a `/verificar-email` →
+  POST a Render → token consumido.
+- **Radio:** navegador → stream directo de Zeno.FM (sin pasar por la API).
+- **Cambio de código:** Git → GitHub Actions (calidad, tests y E2E) → deploy en
+  Vercel/Render → `smoke:prod`.
